@@ -22,13 +22,11 @@ replacement ``ar`` and two costs:
 We take the Gompertz process fitted on the SF6 gas refills of circuit breakers dataset:
 
 >>> import numpy as np
->>> import pandas as pd
 >>> from assetlife.datasets import load_gas_refill_circuit_breaker
 >>> from assetlife.lifetime_models import Gompertz
 >>> from assetlife.policies import RecurrentEventAgeReplacementPolicy
 >>> from assetlife.stochastic_processes import NonHomogeneousPoissonProcess
 >>> failures, assets = load_gas_refill_circuit_breaker()
->>> failures, assets = pd.DataFrame(failures), pd.DataFrame(assets)
 >>> nhpp = NonHomogeneousPoissonProcess(Gompertz()).fit(failures, assets)
 >>> policy = RecurrentEventAgeReplacementPolicy(nhpp)
 
@@ -62,13 +60,11 @@ optimal age computed in the next section:
 
     >>> import matplotlib.pyplot as plt
     >>> import numpy as np
-    >>> import pandas as pd
     >>> from assetlife.datasets import load_gas_refill_circuit_breaker
     >>> from assetlife.lifetime_models import Gompertz
     >>> from assetlife.policies import RecurrentEventAgeReplacementPolicy
     >>> from assetlife.stochastic_processes import NonHomogeneousPoissonProcess
     >>> failures, assets = load_gas_refill_circuit_breaker()
-    >>> failures, assets = pd.DataFrame(failures), pd.DataFrame(assets)
     >>> nhpp = NonHomogeneousPoissonProcess(Gompertz()).fit(failures, assets)
     >>> policy = RecurrentEventAgeReplacementPolicy(nhpp)
     >>> ar_star = policy.compute_optimal_ar(cr=1., cp=10.)

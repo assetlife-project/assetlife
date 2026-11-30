@@ -24,23 +24,21 @@ each asset. This information comes as two tables:
   observation began and ended. An asset without any event appears in this table only.
 
 The *gas refill circuit breaker* dataset, about SF6 refills, is loaded directly in this format,
-as two NumPy structured arrays:
+as two polars DataFrames:
 
 >>> import numpy as np
->>> import pandas as pd
+>>> import polars as pl
 >>> from assetlife.datasets import load_gas_refill_circuit_breaker
 >>> failures, assets = load_gas_refill_circuit_breaker()
->>> print(failures[:3])
-[(4, 43.088) (4, 47.37 ) (4, 49.325)]
->>> print(assets[3:5])
-[(3, 42., 51.) (4, 42., 51.)]
+>>> failures.head(3).rows()
+[(4, 43.088), (4, 47.37), (4, 49.325)]
+>>> assets.slice(3, 2).rows()
+[(3, 42.0, 51.0), (4, 42.0, 51.0)]
 
 Equipment 3 was observed from 42 to 51 years without any refill. Equipment 4, observed over the
-same ages, was refilled three times. ``fit`` expects pandas DataFrames, so the two arrays are
-converted first:
+same ages, was refilled three times.
 
->>> failures, assets = pd.DataFrame(failures), pd.DataFrame(assets)
->>> len(assets), len(failures), failures["id"].nunique()
+>>> assets.height, failures.height, failures["id"].n_unique()
 (35695, 14154, 6329)
 
 Out of 35,695 circuit breakers, 14,1546 happened in total and 6,329 had at least one refill over 
@@ -89,7 +87,7 @@ BIC           : 50412.8
 The Gompertz intensity, :math:`c \lambda e^{\lambda t}`, fits better.
 
 The intensity can also depend on covariates: add them as columns of ``assets`` and pass their
-names to ``fit`` with ``covariates=[...]``, the process being then built on a :doc:`parametric
+names to ``fit`` as third argument, ``covar_columns``, the process being then built on a :doc:`parametric
 regression <../unique_events/parametric_regressions>` such as
 ``ParametricProportionalHazard(Gompertz())``.
 
@@ -118,13 +116,11 @@ This expected number is the area under the intensity between the two ages:
     :context: close-figs
 
     >>> import numpy as np
-    >>> import pandas as pd
     >>> import matplotlib.pyplot as plt
     >>> from assetlife.datasets import load_gas_refill_circuit_breaker
     >>> from assetlife.lifetime_models import Gompertz, Weibull
     >>> from assetlife.stochastic_processes import NonHomogeneousPoissonProcess
     >>> failures, assets = load_gas_refill_circuit_breaker()
-    >>> failures, assets = pd.DataFrame(failures), pd.DataFrame(assets)
     >>> nhpp = NonHomogeneousPoissonProcess(Gompertz()).fit(failures, assets)
     >>> timeline = np.linspace(0., 55., 200)
     >>> _ = plt.plot(timeline, nhpp.intensity(timeline), label="Gompertz intensity")
@@ -147,12 +143,12 @@ asset still appears in ``assets`` with its whole observation window, which the p
 cover. With one more breaker, observed from 40 to 50 years, with one refill in the first 5 years
 and two in the next 5:
 
->>> partial = pd.DataFrame({
+>>> partial = pl.DataFrame({
 ...     "id": [35698, 35698], "start": [40., 45.], "end": [45., 50.], "count": [1, 2],
 ... })
->>> new_asset = pd.DataFrame({"id": [35698], "start": [40.], "end": [50.]})
+>>> new_asset = pl.DataFrame({"id": [35698], "start": [40.], "end": [50.]})
 >>> nhpp_partial = NonHomogeneousPoissonProcess(Gompertz()).fit(
-...     failures, pd.concat([assets, new_asset]), partial_observations=partial
+...     failures, pl.concat([assets, new_asset]), partial_observations=partial
 ... )
 >>> print(nhpp_partial.fitting_results)
 fitted params : [0.000101162, 0.194425]
