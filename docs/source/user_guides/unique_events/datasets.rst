@@ -58,5 +58,5 @@ model (:doc:`semi_parametric_regressions`).
 
 Your own data does not need to be in polars: ``fit`` and the non-parametric estimators accept
 any eager dataframe supported by `narwhals <https://narwhals-dev.github.io/narwhals/>`_, such as
-pandas or pyarrow. Columns may also have other names, mapped with ``field_column_names``, e.g.
-``field_column_names={"time": "duration", "event": "failed"}``.
+pandas or pyarrow. Columns may also have other names, mapped with ``lifetime_columns``, e.g.
+``lifetime_columns={"time": "duration", "event": "failed"}``.

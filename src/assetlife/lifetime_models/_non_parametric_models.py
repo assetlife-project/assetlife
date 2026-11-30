@@ -105,7 +105,7 @@ class ECDF(NonParametricLifetimeModel[Literal["sf", "cdf"]]):
         supported by narwhals (polars, pandas, pyarrow...), with a ``time``
         column of floats. All times are taken as complete lifetimes: ``event``,
         ``entry`` and other columns are ignored.
-    field_column_names : mapping of str to str, optional
+    lifetime_columns : mapping of str to str, optional
         Column name of the ``"time"`` field in ``dataset``, as
         ``{"time": column_name}``. If not given, ``time`` is looked up under
         its own name.
@@ -115,10 +115,10 @@ class ECDF(NonParametricLifetimeModel[Literal["sf", "cdf"]]):
         self,
         dataset: IntoDataFrame,
         *,
-        field_column_names: Mapping[str, str] | None = None,
+        lifetime_columns: Mapping[str, str] | None = None,
     ) -> None:
         super().__init__()
-        time = validate_complete_time(dataset, field_column_names=field_column_names)
+        time = validate_complete_time(dataset, lifetime_columns=lifetime_columns)
         timeline, counts = np.unique(time, return_counts=True)
         timeline = np.insert(timeline, 0, 0)
         cdf = np.insert(np.cumsum(counts), 0, 0) / np.sum(counts)
@@ -170,7 +170,7 @@ class KaplanMeier(NonParametricLifetimeModel[Literal["sf"]]):
         floats holds left truncation values (``0.`` if missing): an observation
         is at risk at time ``t`` if ``entry < t <= time``. Other columns are
         ignored.
-    field_column_names : mapping of str to str, optional
+    lifetime_columns : mapping of str to str, optional
         Column name of each lifetime field in ``dataset``, as
         ``{field: column_name}``, e.g. ``{"time": "duration", "event": "failed"}``.
         Fields are ``"time"``, ``"event"`` and ``"entry"``. Fields not given
@@ -211,12 +211,10 @@ class KaplanMeier(NonParametricLifetimeModel[Literal["sf"]]):
         self,
         dataset: IntoDataFrame,
         *,
-        field_column_names: Mapping[str, str] | None = None,
+        lifetime_columns: Mapping[str, str] | None = None,
     ) -> None:
         super().__init__()
-        data = validate_non_parametric_data(
-            dataset, field_column_names=field_column_names
-        )
+        data = validate_non_parametric_data(dataset, lifetime_columns=lifetime_columns)
         timeline, n, d = data.timeline, data.nb_at_risk, data.nb_failures
         sf = (1 - d / n).cumprod()
         # Greenwood terms, 0 where everyone at risk fails (sf is then 0)
@@ -263,7 +261,7 @@ class NelsonAalen(NonParametricLifetimeModel[Literal["chf"]]):
         floats holds left truncation values (``0.`` if missing): an observation
         is at risk at time ``t`` if ``entry < t <= time``. Other columns are
         ignored.
-    field_column_names : mapping of str to str, optional
+    lifetime_columns : mapping of str to str, optional
         Column name of each lifetime field in ``dataset``, as
         ``{field: column_name}``, e.g. ``{"time": "duration", "event": "failed"}``.
         Fields are ``"time"``, ``"event"`` and ``"entry"``. Fields not given
@@ -306,12 +304,10 @@ class NelsonAalen(NonParametricLifetimeModel[Literal["chf"]]):
         self,
         dataset: IntoDataFrame,
         *,
-        field_column_names: Mapping[str, str] | None = None,
+        lifetime_columns: Mapping[str, str] | None = None,
     ) -> None:
         super().__init__()
-        data = validate_non_parametric_data(
-            dataset, field_column_names=field_column_names
-        )
+        data = validate_non_parametric_data(dataset, lifetime_columns=lifetime_columns)
         timeline, n, d = data.timeline, data.nb_at_risk, data.nb_failures
         chf = (d / n).cumsum()
         var = (d / n**2).cumsum()

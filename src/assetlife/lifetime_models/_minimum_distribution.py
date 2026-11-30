@@ -201,6 +201,6 @@ class MinimumDistribution(FittableParametricLifetimeModel[*CovarTs]):
             The fitted model. Estimated parameters are set in place.
         """
         data = validate_lifetime_data(
-            dataset, covar_column_names, field_column_names=field_column_names
+            dataset, covar_column_names, lifetime_columns=field_column_names
         )
         return LifetimeLikelihood.from_model(self, data, **kwargs).fit(self)

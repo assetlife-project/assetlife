@@ -197,7 +197,7 @@ def test_isf(
 
 
 def test_fit(insulator_string_data: pl.DataFrame) -> None:
-    covar_column_names = ["pHCl", "pH2SO4", "HNO3"]
+    covar_columns = ["pHCl", "pH2SO4", "HNO3"]
     # covariates normalized with a Box-Cox transform, then standardized
     dataset = pl.DataFrame({
         "time": insulator_string_data["time"],
@@ -205,15 +205,13 @@ def test_fit(insulator_string_data: pl.DataFrame) -> None:
         "entry": insulator_string_data["entry"],
         **{
             name: zscore(boxcox(insulator_string_data[name].to_numpy())[0])
-            for name in covar_column_names
+            for name in covar_columns
         },
     })
     weibull_aft = ParametricAcceleratedFailureTime(Weibull()).fit(
-        dataset, covar_column_names
+        dataset, covar_columns
     )
-    weibull_pph = ParametricProportionalHazard(Weibull()).fit(
-        dataset, covar_column_names
-    )
+    weibull_pph = ParametricProportionalHazard(Weibull()).fit(dataset, covar_columns)
 
     assert_allclose(
         weibull_pph.baseline.get_params(),
