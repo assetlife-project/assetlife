@@ -52,12 +52,6 @@ Weibull
             ~Weibull.ichf
         
         
-            ~Weibull.init_likelihood
-        
-        
-            ~Weibull.init_params_from_time
-        
-        
             ~Weibull.is_fitted
         
         

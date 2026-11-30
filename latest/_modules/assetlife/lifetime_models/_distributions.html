@@ -31,7 +31,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/plot_directive.css" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=0ebd861e" />
   
   <!-- So that users can add custom icons -->
@@ -45,7 +45,7 @@
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../../_static/copybutton.js?v=f281be69"></script>
-    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/assetlife/lifetime_models/_distributions';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4.1" />
+  <meta name="docsearch:version" content="0.5.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -450,7 +450,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">TYPE_CHECKING</span><span class="p">,</span>
     <span class="n">Any</span><span class="p">,</span>
@@ -467,28 +467,26 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._base</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">FittableParametricLifetimeModel</span><span class="p">,</span>
-    <span class="n">LifetimeData</span><span class="p">,</span>
-    <span class="n">LifetimeLikelihood</span><span class="p">,</span>
     <span class="n">ParametricLifetimeModel</span><span class="p">,</span>
     <span class="n">document_args</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">FitConfig</span><span class="p">,</span> <span class="n">FittingResults</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.quadratures</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._datasets_validation</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate_lifetime_data</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._likelihoods</span><span class="w"> </span><span class="kn">import</span> <span class="n">LifetimeLikelihood</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">assetlife._quadratures</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">laguerre_quadrature</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">optype.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">onp</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">narwhals.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntoDataFrame</span>
 
-    <span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoercibleFloat64_ND</span><span class="p">,</span> <span class="n">Float64_ND</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">assetlife._typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoercibleFloat64_ND</span><span class="p">,</span> <span class="n">Float64_ND</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">LifetimeDistribution</span><span class="p">(</span><span class="n">FittableParametricLifetimeModel</span><span class="p">[()],</span> <span class="n">ABC</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Base class for distribution model.</span>
 <span class="sd">    """</span>
-
-    <span class="n">fitting_results</span><span class="p">:</span> <span class="n">FittingResults</span> <span class="o">|</span> <span class="kc">None</span>
 
     <span class="nd">@override</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_params_bounds</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Bounds</span><span class="p">:</span>
@@ -580,45 +578,22 @@
         <span class="p">)</span>
 
     <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">init_params_from_time</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">time</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Literal</span><span class="p">[</span><span class="mi">2</span><span class="p">]],</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
-        <span class="c1"># flatten in case of 2D time</span>
-        <span class="n">flatten_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
-        <span class="n">nb_params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span><span class="o">.</span><span class="n">size</span>
-        <span class="n">param0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">nb_params</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-        <span class="n">param0</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">flatten_time</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_init_params</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+        <span class="n">param0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="n">param0</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">time</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">param0</span>
 
     <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">init_likelihood</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">time</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Literal</span><span class="p">[</span><span class="mi">2</span><span class="p">]],</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span>
-        <span class="n">args</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">event</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">entry</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LifetimeLikelihood</span><span class="p">:</span>
-        <span class="k">assert</span> <span class="n">args</span> <span class="ow">is</span> <span class="kc">None</span>
-        <span class="n">lifetime_data</span> <span class="o">=</span> <span class="n">LifetimeData</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">event</span><span class="o">=</span><span class="n">event</span><span class="p">,</span> <span class="n">entry</span><span class="o">=</span><span class="n">entry</span><span class="p">)</span>
-        <span class="n">fresh_distrib</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)()</span>
-        <span class="n">x0</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"x0"</span><span class="p">,</span> <span class="n">fresh_distrib</span><span class="o">.</span><span class="n">init_params_from_time</span><span class="p">(</span><span class="n">time</span><span class="p">))</span>
-        <span class="n">config</span> <span class="o">=</span> <span class="n">FitConfig</span><span class="p">(</span><span class="n">x0</span><span class="p">)</span>
-        <span class="n">config</span><span class="o">.</span><span class="n">scipy_minimize_options</span><span class="p">[</span><span class="s2">"bounds"</span><span class="p">]</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
-            <span class="s2">"bounds"</span><span class="p">,</span> <span class="n">fresh_distrib</span><span class="o">.</span><span class="n">get_params_bounds</span><span class="p">()</span>
-        <span class="p">)</span>
-        <span class="n">config</span><span class="o">.</span><span class="n">scipy_minimize_options</span><span class="p">[</span><span class="s2">"method"</span><span class="p">]</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"method"</span><span class="p">,</span> <span class="s2">"L-BFGS-B"</span><span class="p">)</span>
-        <span class="n">config</span><span class="o">.</span><span class="n">covariance_method</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
-            <span class="s2">"covariance_method"</span><span class="p">,</span> <span class="s2">"2point"</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fresh_distrib</span><span class="p">,</span> <span class="n">Gamma</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"cs"</span>
-        <span class="p">)</span>
-        <span class="k">return</span> <span class="n">LifetimeLikelihood</span><span class="p">(</span><span class="n">fresh_distrib</span><span class="p">,</span> <span class="n">lifetime_data</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_set_nb_covars</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nb_covars</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">nb_covars</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"No covariates can be given for fit when using a distribution."</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="n">time</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Literal</span><span class="p">[</span><span class="mi">2</span><span class="p">]],</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span>
-        <span class="n">event</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">entry</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">dataset</span><span class="p">:</span> <span class="n">IntoDataFrame</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">lifetime_columns</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -626,24 +601,29 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        time : ndarray of shape (n_samples,) or (n_samples, 2)</span>
-<span class="sd">            Observed lifetimes.</span>
+<span class="sd">        dataset : DataFrame</span>
+<span class="sd">            Lifetime observations, one row per observation, as any eager dataframe</span>
+<span class="sd">            supported by narwhals (polars, pandas, pyarrow...). Lifetimes are given</span>
+<span class="sd">            either as:</span>
 
-<span class="sd">            - If 1D, each value is either a complete or a right-censored</span>
-<span class="sd">              lifetime. Use ``event`` to indicate which values are</span>
-<span class="sd">              right-censored.</span>
-<span class="sd">            - If 2D, each row encodes a lifetime as an interval</span>
-<span class="sd">              ``[lower, upper]``. A complete lifetime is encoded as ``[x, x]``,</span>
-<span class="sd">              a right-censored lifetime as ``[x, np.inf]``, a left-censored</span>
-<span class="sd">              lifetime as ``[0., x]``, and an interval-censored lifetime as</span>
-<span class="sd">              ``[a, b]``. In this format, ``event`` is ignored.</span>
-<span class="sd">        event : ndarray of shape (n_samples,) of bool, default None</span>
-<span class="sd">            Event indicators for 1D ``time``: ``True`` if the lifetime is</span>
-<span class="sd">            complete (failure observed), ``False`` if it is right-censored.</span>
-<span class="sd">            If None, all lifetimes are considered complete.</span>
-<span class="sd">        entry : ndarray of shape (n_samples,), default None</span>
-<span class="sd">            Left-truncation times, i.e. the age at which each sample entered</span>
-<span class="sd">            observation. If None, no left truncation is applied.</span>
+<span class="sd">            - a ``time`` column of floats: complete or right-censored lifetimes. An</span>
+<span class="sd">              optional ``event`` column of booleans tells whether each lifetime is a</span>
+<span class="sd">              failure (``True``) or right-censored (``False``). If ``event`` is</span>
+<span class="sd">              missing, all lifetimes are complete.</span>
+<span class="sd">            - ``time_inf`` and ``time_sup`` columns of floats: interval-censored</span>
+<span class="sd">              lifetimes ``[time_inf, time_sup]``. A complete lifetime is encoded as</span>
+<span class="sd">              ``time_inf == time_sup``, a right-censored lifetime as</span>
+<span class="sd">              ``[x, np.inf]`` and a left-censored lifetime as ``[entry, x]``. In</span>
+<span class="sd">              this format, ``event`` must not be given.</span>
+
+<span class="sd">            An optional ``entry`` column of floats holds left truncation values</span>
+<span class="sd">            (``0.`` if missing).</span>
+<span class="sd">        lifetime_columns : mapping of str to str, optional</span>
+<span class="sd">            Column name of each lifetime field in ``dataset``, as</span>
+<span class="sd">            ``{field: column_name}``, e.g. ``{"time": "duration", "event": "failed"}``.</span>
+<span class="sd">            Fields are the lifetime variables ``"time"``, ``"time_inf"``,</span>
+<span class="sd">            ``"time_sup"``, ``"event"`` and ``"entry"``. Fields not given are looked</span>
+<span class="sd">            up under their own name.</span>
 <span class="sd">        **kwargs</span>
 <span class="sd">            Extra keyword arguments passed to `scipy.optimize.minimize</span>
 <span class="sd">            &lt;https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html&gt;`_,</span>
@@ -659,14 +639,11 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        self : ParametricLifetimeRegression</span>
+<span class="sd">        self : LifetimeDistribution</span>
 <span class="sd">            The fitted model. Estimated parameters are set in place.</span>
 <span class="sd">        """</span>
-        <span class="n">optimizer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">init_likelihood</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">event</span><span class="o">=</span><span class="n">event</span><span class="p">,</span> <span class="n">entry</span><span class="o">=</span><span class="n">entry</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">fitting_results</span> <span class="o">=</span> <span class="n">optimizer</span><span class="o">.</span><span class="n">optimize</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">set_params</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fitting_results</span><span class="o">.</span><span class="n">optimal_params</span><span class="p">)</span>
-
-        <span class="k">return</span> <span class="bp">self</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">validate_lifetime_data</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">lifetime_columns</span><span class="o">=</span><span class="n">lifetime_columns</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">LifetimeLikelihood</span><span class="o">.</span><span class="n">from_model</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="Exponential">
@@ -807,16 +784,6 @@
         <span class="n">returns</span><span class="o">=</span><span class="p">[</span><span class="n">docscrape</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">"out"</span><span class="p">,</span> <span class="s2">"np.float64"</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">])],</span>
     <span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">mrl</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">CoercibleFloat64_ND</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64_ND</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        The mean residual life function.</span>
-
-<span class="sd">        Here, the exact mean residual life is computed.</span>
-<span class="sd">        Otherwise, `assetlife.lifetime_model.mrl` function.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        out : np.float64 or np.ndarray</span>
-<span class="sd">        """</span>
         <span class="k">return</span> <span class="mi">1</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_params</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">time</span><span class="p">)</span></div>
 
 
@@ -857,12 +824,6 @@
 <span class="sd">    fitting_results : FittingResults, default is None</span>
 <span class="sd">        An object containing fitting results (AIC, BIC, etc.).</span>
 <span class="sd">        If the model is not fitted, the value is None.</span>
-<span class="sd">    nb_params</span>
-<span class="sd">    params</span>
-<span class="sd">    params_names</span>
-<span class="sd">    plot</span>
-<span class="sd">    shape</span>
-<span class="sd">    rate</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">shape</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">rate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -981,16 +942,6 @@
         <span class="n">returns</span><span class="o">=</span><span class="p">[</span><span class="n">docscrape</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">"out"</span><span class="p">,</span> <span class="s2">"np.float64"</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">])],</span>
     <span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">mrl</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">CoercibleFloat64_ND</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64_ND</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        The mean residual life function.</span>
-
-<span class="sd">        Here, the exact mean residual life is computed.</span>
-<span class="sd">        Otherwise, `assetlife.lifetime_model.mrl` function.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        out : np.float64 or np.ndarray</span>
-<span class="sd">        """</span>
         <span class="n">shape</span><span class="p">,</span> <span class="n">rate</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="n">gamma</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="n">shape</span><span class="p">)</span>
@@ -1160,16 +1111,6 @@
         <span class="n">returns</span><span class="o">=</span><span class="p">[</span><span class="n">docscrape</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="s2">"out"</span><span class="p">,</span> <span class="s2">"np.float64"</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">])],</span>
     <span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">mrl</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">CoercibleFloat64_ND</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64_ND</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        The mean residual life function.</span>
-
-<span class="sd">        Here, the exact mean residual life is computed.</span>
-<span class="sd">        Otherwise, `assetlife.lifetime_model.mrl` function.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        out : np.float64 or np.ndarray</span>
-<span class="sd">        """</span>
         <span class="n">shape</span><span class="p">,</span> <span class="n">rate</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span>
         <span class="n">z</span> <span class="o">=</span> <span class="n">shape</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">rate</span> <span class="o">*</span> <span class="n">time</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">z</span><span class="p">)</span> <span class="o">*</span> <span class="n">exp1</span><span class="p">(</span><span class="n">z</span><span class="p">)</span> <span class="o">/</span> <span class="n">rate</span></div>
@@ -1180,23 +1121,11 @@
         <span class="n">params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"Gompertz(shape=</span><span class="si">{</span><span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">!r}</span><span class="s2">, rate=</span><span class="si">{</span><span class="n">params</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">!r}</span><span class="s2">)"</span>
 
-<div class="viewcode-block" id="Gompertz.init_params_from_time">
-<a class="viewcode-back" href="../../../api/parametric_lifetime_models/assetlife.lifetime_models.Gompertz.html#assetlife.lifetime_models.Gompertz.init_params_from_time">[docs]</a>
     <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">init_params_from_time</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">time</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Literal</span><span class="p">[</span><span class="mi">2</span><span class="p">]],</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
-        <span class="c1"># flatten in case of 2D time</span>
-        <span class="n">flatten_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span>
-        <span class="n">nb_params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span><span class="o">.</span><span class="n">size</span>
-        <span class="n">param0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">nb_params</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-        <span class="n">rate</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">flatten_time</span><span class="p">))</span>
-        <span class="n">shape</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">rate</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">flatten_time</span><span class="p">))</span>
-        <span class="n">param0</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">shape</span>
-        <span class="n">param0</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">rate</span>
-        <span class="k">return</span> <span class="n">param0</span></div>
-</div>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_init_params</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+        <span class="n">rate</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">time</span><span class="p">))</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">rate</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">time</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">shape</span><span class="p">,</span> <span class="n">rate</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span></div>
 
 
 
@@ -1374,7 +1303,12 @@
     <span class="nd">@override</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
         <span class="n">params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Gamma(shape=</span><span class="si">{</span><span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">!r}</span><span class="s2">, rate=</span><span class="si">{</span><span class="n">params</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">!r}</span><span class="s2">)"</span></div>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Gamma(shape=</span><span class="si">{</span><span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">!r}</span><span class="s2">, rate=</span><span class="si">{</span><span class="n">params</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">!r}</span><span class="s2">)"</span>
+
+    <span class="nd">@override</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_default_covariance_method</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"cs"</span><span class="p">,</span> <span class="s2">"2point"</span><span class="p">]:</span>
+        <span class="c1"># complex step is not supported by scipy incomplete gamma functions</span>
+        <span class="k">return</span> <span class="s2">"2point"</span></div>
 
 
 

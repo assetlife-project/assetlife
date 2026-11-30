@@ -32,7 +32,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=0ebd861e" />
   
   <!-- So that users can add custom icons -->
@@ -46,7 +46,7 @@
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guides/getting_started';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4.1" />
+  <meta name="docsearch:version" content="0.5.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -415,7 +415,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="unique_events/index.html">2. Unique events</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="unique_events/datasets.html">2.1. Datasets</a></li>
 <li class="toctree-l2"><a class="reference internal" href="unique_events/censoring_and_truncation.html">2.2. Censoring and truncation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="unique_events/non_parametric_models.html">2.3. Non-parametric lifetime models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="unique_events/non_parametric_models.html">2.3. Censoring and truncation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="unique_events/distributions.html">2.4. Parametric distributions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="unique_events/parametric_regressions.html">2.5. Parametric regressions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="unique_events/semi_parametric_regressions.html">2.6. Semi-parametric regressions</a></li>
@@ -426,7 +426,11 @@
 <li class="toctree-l2"><a class="reference internal" href="stochastic_processes/renewal_reward_process.html">3.2. Renewal process with rewards</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1"><a class="reference internal" href="sampling.html">4. Sampling</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="maintenance_policies/index.html">4. Maintenance policies</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="maintenance_policies/unique_events_policies.html">4.1. Unique events policies</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="sampling.html">5. Sampling</a></li>
 </ul>
 </div>
 </nav></div>
@@ -535,8 +539,8 @@ a maintenance policy</span><a class="headerlink" href="#id1" title="Link to this
 dataset.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_circuit_breaker</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">dataset</span> <span class="o">=</span> <span class="n">load_circuit_breaker</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">dataset</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">names</span>
-<span class="go">('time', 'event', 'entry')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dataset</span><span class="o">.</span><span class="n">columns</span>
+<span class="go">['time', 'event', 'entry']</span>
 </pre></div>
 </div>
 <p>This dataset includes censoring and truncation that are not details to be cleaned away.
@@ -544,7 +548,7 @@ They carry information, and most AssetLife estimators account for them.
 See <a class="reference internal" href="unique_events/censoring_and_truncation.html"><span class="doc">Censoring and truncation</span></a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The three fields above are what a <strong>lifetime model</strong> needs: one duration per asset,
+<p>The three columns above are what a <strong>lifetime model</strong> needs: one duration per asset,
 plus what is known about the event and the observation window.
 A <strong>non-homogeneous Poisson process</strong> is fitted on something else, the <em>sequence</em> of failure
 and repair dates observed on each asset, so a single asset contributes several records
@@ -559,9 +563,7 @@ measured, repeated over the asset’s life.</p>
 The Kaplan-Meier estimator is a step function that drops at each observed failure and stays
 flat in between, so it follows the data without imposing any parameters on it:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.lifetime_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">KaplanMeier</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">km</span> <span class="o">=</span> <span class="n">KaplanMeier</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">dataset</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="n">event</span><span class="o">=</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"event"</span><span class="p">],</span> <span class="n">entry</span><span class="o">=</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"entry"</span><span class="p">]</span>
-<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">km</span> <span class="o">=</span> <span class="n">KaplanMeier</span><span class="p">(</span><span class="n">dataset</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>(<a class="reference download internal" download="" href="../_downloads/c8b53556a64caf1090ce16789c4805ea/getting_started-1.py"><code class="xref download docutils literal notranslate"><span class="pre">Source</span> <span class="pre">code</span></code></a>, <a class="reference download internal" download="" href="../_downloads/950eb0b8c11872354483d53fe5e42532/getting_started-1.svg"><code class="xref download docutils literal notranslate"><span class="pre">svg</span></code></a>)</p>
@@ -573,9 +575,7 @@ model is carried by a fixed, small set of numbers: fitting is estimating those n
 data, and <code class="docutils literal notranslate"><span class="pre">get_params</span></code> reads them back.
 The two fitted values are the Weibull <code class="docutils literal notranslate"><span class="pre">shape</span></code> and <code class="docutils literal notranslate"><span class="pre">rate</span></code>.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.lifetime_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Weibull</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">weibull</span> <span class="o">=</span> <span class="n">Weibull</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">dataset</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="n">event</span><span class="o">=</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"event"</span><span class="p">],</span> <span class="n">entry</span><span class="o">=</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"entry"</span><span class="p">]</span>
-<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">weibull</span> <span class="o">=</span> <span class="n">Weibull</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">dataset</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">weibull</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span>
 <span class="go">array([3.7267452 , 0.01232326])</span>
 </pre></div>
@@ -642,11 +642,10 @@ these numbers come from.</p>
 is <em>as good as new</em> at the unique event after replacement, which is what a lifetime model
 describes. When the asset is repaired instead, it is <em>as bad as old</em>, the decision becomes
 when to stop repairing and replace:
-<code class="xref py py-class docutils literal notranslate"><span class="pre">NonHomogeneousPoissonAgeReplacementPolicy</span></code> is built on a
+<a class="reference internal" href="../api/maintenance_policies/assetlife.policies.RecurrentEventAgeReplacementPolicy.html#assetlife.policies.RecurrentEventAgeReplacementPolicy" title="assetlife.policies.RecurrentEventAgeReplacementPolicy"><code class="xref py py-class docutils literal notranslate"><span class="pre">RecurrentEventAgeReplacementPolicy</span></code></a> is built on a
 non-homogeneous Poisson process rather than on a lifetime model. Each policy also comes in
 a <em>renewal</em> variant, for planning a fleet over the long run, and a <em>one-cycle</em> variant, for
-a decision about the asset currently in service. See the maintenance policies of the
-<a class="reference internal" href="../api/index.html"><span class="doc">API</span></a>.</p>
+a decision about the asset currently in service. See <a class="reference internal" href="maintenance_policies/index.html"><span class="doc">Maintenance policies</span></a>.</p>
 </div>
 </section>
 <section id="projection-of-consequences">

@@ -1,6 +1,0 @@
-﻿legendre\_quadrature
-====================
-
-.. currentmodule:: assetlife.quadratures
-
-.. autofunction:: legendre_quadrature

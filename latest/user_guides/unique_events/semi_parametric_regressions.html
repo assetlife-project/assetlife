@@ -32,7 +32,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=0ebd861e" />
   
   <!-- So that users can add custom icons -->
@@ -46,7 +46,7 @@
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
-    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guides/unique_events/semi_parametric_regressions';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4.1" />
+  <meta name="docsearch:version" content="0.5.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -415,7 +415,7 @@
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">2. Unique events</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="datasets.html">2.1. Datasets</a></li>
 <li class="toctree-l2"><a class="reference internal" href="censoring_and_truncation.html">2.2. Censoring and truncation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="non_parametric_models.html">2.3. Non-parametric lifetime models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="non_parametric_models.html">2.3. Censoring and truncation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="distributions.html">2.4. Parametric distributions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="parametric_regressions.html">2.5. Parametric regressions</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">2.6. Semi-parametric regressions</a></li>
@@ -426,7 +426,11 @@
 <li class="toctree-l2"><a class="reference internal" href="../stochastic_processes/renewal_reward_process.html">3.2. Renewal process with rewards</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1"><a class="reference internal" href="../sampling.html">4. Sampling</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../maintenance_policies/index.html">4. Maintenance policies</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../maintenance_policies/unique_events_policies.html">4.1. Unique events policies</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../sampling.html">5. Sampling</a></li>
 </ul>
 </div>
 </nav></div>
@@ -499,18 +503,15 @@ hazard entirely unspecified. Hence “semi-parametric”: only the covariate par
 <section id="fitting-the-cox-model">
 <h2><span class="section-number">2.6.1. </span>Fitting the Cox model<a class="headerlink" href="#fitting-the-cox-model" title="Link to this heading">#</a></h2>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_insulator_string</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.lifetime_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">SemiParametricProportionalHazard</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">insulator_data</span> <span class="o">=</span> <span class="n">load_insulator_string</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"pHCl"</span><span class="p">,</span> <span class="s2">"pH2SO4"</span><span class="p">,</span> <span class="s2">"HNO3"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">covar</span> <span class="o">=</span> <span class="p">[</span>
-<span class="gp">... </span>    <span class="p">(</span><span class="n">insulator_data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">-</span> <span class="n">insulator_data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">/</span> <span class="n">insulator_data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
-<span class="gp">... </span>    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span>
-<span class="gp">... </span><span class="p">]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">cox</span> <span class="o">=</span> <span class="n">SemiParametricProportionalHazard</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">time</span><span class="o">=</span><span class="n">insulator_data</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="n">covar</span><span class="o">=</span><span class="n">covar</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">event</span><span class="o">=</span><span class="n">insulator_data</span><span class="p">[</span><span class="s2">"event"</span><span class="p">],</span> <span class="n">entry</span><span class="o">=</span><span class="n">insulator_data</span><span class="p">[</span><span class="s2">"entry"</span><span class="p">],</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"pHCl"</span><span class="p">,</span> <span class="s2">"pH2SO4"</span><span class="p">,</span> <span class="s2">"HNO3"</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">standardized_data</span> <span class="o">=</span> <span class="n">insulator_data</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="o">-</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">/</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span>
 <span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cox</span> <span class="o">=</span> <span class="n">SemiParametricProportionalHazard</span><span class="p">(</span><span class="n">standardized_data</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">cox</span><span class="o">.</span><span class="n">get_params</span><span class="p">(),</span> <span class="mi">3</span><span class="p">)</span>
 <span class="go">array([ 0.851, -0.255,  0.233])</span>
 </pre></div>
@@ -540,7 +541,8 @@ Per standard deviation, all others held fixed:</p>
 <code class="docutils literal notranslate"><span class="pre">pH2SO4</span></code> lowers it.</p>
 <p>The fitted model gives the survival function of an individual asset from its covariate values,
 here for the first two assets of the dataset:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">estimation</span> <span class="o">=</span> <span class="n">cox</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">c</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">covar</span><span class="p">),</span> <span class="n">se</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">first_two</span> <span class="o">=</span> <span class="n">standardized_data</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">estimation</span> <span class="o">=</span> <span class="n">cox</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">first_two</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">),</span> <span class="n">se</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">timeline</span><span class="p">,</span> <span class="n">sf_values</span> <span class="o">=</span> <span class="n">estimation</span><span class="o">.</span><span class="n">timeline</span><span class="p">,</span> <span class="n">estimation</span><span class="o">.</span><span class="n">values</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">timeline</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span>
 <span class="go">array([1.1, 2.6, 3. ])</span>

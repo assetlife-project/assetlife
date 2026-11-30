@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>4. Sampling &#8212; AssetLife documentation</title>
+    <title>5. Sampling &#8212; AssetLife documentation</title>
   
   
   
@@ -32,7 +32,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=0ebd861e" />
   
   <!-- So that users can add custom icons -->
@@ -46,7 +46,7 @@
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guides/sampling';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
@@ -61,11 +61,11 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="API" href="../api/index.html" />
-    <link rel="prev" title="3.2. Renewal process with rewards" href="stochastic_processes/renewal_reward_process.html" />
+    <link rel="prev" title="4.1. Unique events policies" href="maintenance_policies/unique_events_policies.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4.1" />
+  <meta name="docsearch:version" content="0.5.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -415,7 +415,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="unique_events/index.html">2. Unique events</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="unique_events/datasets.html">2.1. Datasets</a></li>
 <li class="toctree-l2"><a class="reference internal" href="unique_events/censoring_and_truncation.html">2.2. Censoring and truncation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="unique_events/non_parametric_models.html">2.3. Non-parametric lifetime models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="unique_events/non_parametric_models.html">2.3. Censoring and truncation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="unique_events/distributions.html">2.4. Parametric distributions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="unique_events/parametric_regressions.html">2.5. Parametric regressions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="unique_events/semi_parametric_regressions.html">2.6. Semi-parametric regressions</a></li>
@@ -426,7 +426,11 @@
 <li class="toctree-l2"><a class="reference internal" href="stochastic_processes/renewal_reward_process.html">3.2. Renewal process with rewards</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">4. Sampling</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="maintenance_policies/index.html">4. Maintenance policies</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="maintenance_policies/unique_events_policies.html">4.1. Unique events policies</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">5. Sampling</a></li>
 </ul>
 </div>
 </nav></div>
@@ -470,7 +474,7 @@
     
     <li class="breadcrumb-item"><a href="index.html" class="nav-link">User guides</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis"><span class="section-number">4. </span>Sampling</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis"><span class="section-number">5. </span>Sampling</span></li>
   </ul>
 </nav>
 </div>
@@ -488,9 +492,9 @@
                 <article class="bd-article">
                   
   <section id="sampling">
-<h1><span class="section-number">4. </span>Sampling<a class="headerlink" href="#sampling" title="Link to this heading">#</a></h1>
+<h1><span class="section-number">5. </span>Sampling<a class="headerlink" href="#sampling" title="Link to this heading">#</a></h1>
 <section id="basic-random-variable-sampling">
-<h2><span class="section-number">4.1. </span>Basic random variable sampling<a class="headerlink" href="#basic-random-variable-sampling" title="Link to this heading">#</a></h2>
+<h2><span class="section-number">5.1. </span>Basic random variable sampling<a class="headerlink" href="#basic-random-variable-sampling" title="Link to this heading">#</a></h2>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.lifetime_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Weibull</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">weibull</span> <span class="o">=</span> <span class="n">Weibull</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">)</span>
@@ -514,7 +518,7 @@ values must be broadcastable with the <code class="docutils literal notranslate"
 </div>
 </section>
 <section id="generate-lifetimes-from-a-renewal-process">
-<h2><span class="section-number">4.2. </span>Generate lifetimes from a renewal process<a class="headerlink" href="#generate-lifetimes-from-a-renewal-process" title="Link to this heading">#</a></h2>
+<h2><span class="section-number">5.2. </span>Generate lifetimes from a renewal process<a class="headerlink" href="#generate-lifetimes-from-a-renewal-process" title="Link to this heading">#</a></h2>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.sampling</span><span class="w"> </span><span class="kn">import</span> <span class="n">sample_lifetimes_from_renewal_process</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">lifetime_sample</span> <span class="o">=</span> <span class="n">sample_lifetimes_from_renewal_process</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="n">weibull</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="n">time_window</span><span class="o">=</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="n">ar</span><span class="o">=</span><span class="mi">22</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">3</span>
@@ -523,10 +527,13 @@ values must be broadcastable with the <code class="docutils literal notranslate"
 <span class="go">217</span>
 </pre></div>
 </div>
-<p>The result is a named tuple of <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">event</span></code> and <code class="docutils literal notranslate"><span class="pre">entry</span></code>:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">weibull</span><span class="o">.</span><span class="n">get_params</span><span class="p">())</span>
+<p>The result is a named tuple of <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">event</span></code> and <code class="docutils literal notranslate"><span class="pre">entry</span></code> arrays, which gives a dataframe
+to fit a model on:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">weibull</span><span class="o">.</span><span class="n">get_params</span><span class="p">())</span>
 <span class="go">[7.   0.05]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">Weibull</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="o">*</span><span class="n">lifetime_sample</span><span class="p">)</span><span class="o">.</span><span class="n">get_params</span><span class="p">())</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lifetime_data</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">lifetime_sample</span><span class="o">.</span><span class="n">_asdict</span><span class="p">())</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">Weibull</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">lifetime_data</span><span class="p">)</span><span class="o">.</span><span class="n">get_params</span><span class="p">())</span>
 <span class="go">[7.7216483  0.05071813]</span>
 </pre></div>
 </div>
@@ -548,18 +555,17 @@ values must be broadcastable with the <code class="docutils literal notranslate"
 <span class="gp">&gt;&gt;&gt; </span><span class="n">lifetime_sample_1</span> <span class="o">=</span> <span class="n">sample_lifetimes_from_renewal_process</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="n">regression</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="n">time_window</span><span class="o">=</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="n">covar</span><span class="o">=</span><span class="p">(</span><span class="n">z1</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">z2</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
 <span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">time</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">lifetime_sample_0</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">lifetime_sample_1</span><span class="o">.</span><span class="n">time</span><span class="p">])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">event</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">lifetime_sample_0</span><span class="o">.</span><span class="n">event</span><span class="p">,</span> <span class="n">lifetime_sample_1</span><span class="o">.</span><span class="n">event</span><span class="p">])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">entry</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">lifetime_sample_0</span><span class="o">.</span><span class="n">entry</span><span class="p">,</span> <span class="n">lifetime_sample_1</span><span class="o">.</span><span class="n">entry</span><span class="p">])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">z1</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="p">[</span><span class="n">z1</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">lifetime_sample_0</span><span class="o">.</span><span class="n">time</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="n">z1</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">lifetime_sample_1</span><span class="o">.</span><span class="n">time</span><span class="p">)</span>
-<span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">z2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="p">[</span><span class="n">z2</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">lifetime_sample_0</span><span class="o">.</span><span class="n">time</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="n">z2</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">lifetime_sample_1</span><span class="o">.</span><span class="n">time</span><span class="p">)</span>
-<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lifetime_data</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span>
+<span class="gp">... </span>    <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">lifetime_sample_0</span><span class="o">.</span><span class="n">_asdict</span><span class="p">())</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
+<span class="gp">... </span>        <span class="n">z1</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">lit</span><span class="p">(</span><span class="n">z1</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">z2</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">lit</span><span class="p">(</span><span class="n">z2</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="gp">... </span>    <span class="p">),</span>
+<span class="gp">... </span>    <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">lifetime_sample_1</span><span class="o">.</span><span class="n">_asdict</span><span class="p">())</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
+<span class="gp">... </span>        <span class="n">z1</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">lit</span><span class="p">(</span><span class="n">z1</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">z2</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">lit</span><span class="p">(</span><span class="n">z2</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="gp">... </span>    <span class="p">),</span>
+<span class="gp">... </span><span class="p">])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span>
 <span class="gp">... </span>    <span class="n">ParametricProportionalHazard</span><span class="p">(</span><span class="n">Weibull</span><span class="p">())</span>
-<span class="gp">... </span>    <span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">covar</span><span class="o">=</span><span class="p">(</span><span class="n">z1</span><span class="p">,</span> <span class="n">z2</span><span class="p">),</span> <span class="n">event</span><span class="o">=</span><span class="n">event</span><span class="p">,</span> <span class="n">entry</span><span class="o">=</span><span class="n">entry</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">lifetime_data</span><span class="p">,</span> <span class="p">[</span><span class="s2">"z1"</span><span class="p">,</span> <span class="s2">"z2"</span><span class="p">])</span>
 <span class="gp">... </span>    <span class="o">.</span><span class="n">get_params</span><span class="p">()</span>
 <span class="gp">... </span><span class="p">)</span>
 <span class="go">[-0.2125738  -0.12775181  6.87870376  0.05420681]</span>
@@ -567,7 +573,7 @@ values must be broadcastable with the <code class="docutils literal notranslate"
 </div>
 </section>
 <section id="sample-renewal-process">
-<h2><span class="section-number">4.3. </span>Sample renewal process<a class="headerlink" href="#sample-renewal-process" title="Link to this heading">#</a></h2>
+<h2><span class="section-number">5.3. </span>Sample renewal process<a class="headerlink" href="#sample-renewal-process" title="Link to this heading">#</a></h2>
 <p>(<a class="reference download internal" download="" href="../_downloads/33bbd8530f37c3d85c4a95ae111b4687/sampling-1.py"><code class="xref download docutils literal notranslate"><span class="pre">Source</span> <span class="pre">code</span></code></a>, <a class="reference download internal" download="" href="../_downloads/9db288122278aaf7857abba9060e79a5/sampling-1.svg"><code class="xref download docutils literal notranslate"><span class="pre">svg</span></code></a>)</p>
 <figure class="align-default">
 <img alt="../_images/sampling-1.svg" class="plot-directive" src="../_images/sampling-1.svg" />
@@ -576,7 +582,7 @@ values must be broadcastable with the <code class="docutils literal notranslate"
 window.</p>
 </section>
 <section id="sample-non-homogeneous-poisson-process">
-<h2><span class="section-number">4.4. </span>Sample non-homogeneous Poisson process<a class="headerlink" href="#sample-non-homogeneous-poisson-process" title="Link to this heading">#</a></h2>
+<h2><span class="section-number">5.4. </span>Sample non-homogeneous Poisson process<a class="headerlink" href="#sample-non-homogeneous-poisson-process" title="Link to this heading">#</a></h2>
 <p>The sample size is 100, meaning 100 realizations of the stochastic process in (0, 100) time
 window. An age of replacement at 30 years is passed too.</p>
 <p>(<a class="reference download internal" download="" href="../_downloads/3f1b360e2946e1350c60c7d68f14ce2b/sampling-2.py"><code class="xref download docutils literal notranslate"><span class="pre">Source</span> <span class="pre">code</span></code></a>, <a class="reference download internal" download="" href="../_downloads/d323cedbdb964b181d5c75db4f2a3289/sampling-2.svg"><code class="xref download docutils literal notranslate"><span class="pre">svg</span></code></a>)</p>
@@ -585,14 +591,14 @@ window. An age of replacement at 30 years is passed too.</p>
 </figure>
 </section>
 <section id="sample-kijima-1-process">
-<h2><span class="section-number">4.5. </span>Sample Kijima 1 process<a class="headerlink" href="#sample-kijima-1-process" title="Link to this heading">#</a></h2>
+<h2><span class="section-number">5.5. </span>Sample Kijima 1 process<a class="headerlink" href="#sample-kijima-1-process" title="Link to this heading">#</a></h2>
 <p>(<a class="reference download internal" download="" href="../_downloads/e8ff7df5ddff91d78d5f1a4441cd1063/sampling-3.py"><code class="xref download docutils literal notranslate"><span class="pre">Source</span> <span class="pre">code</span></code></a>, <a class="reference download internal" download="" href="../_downloads/8ea06b8942eee4ddd7c8edde17552486/sampling-3.svg"><code class="xref download docutils literal notranslate"><span class="pre">svg</span></code></a>)</p>
 <figure class="align-default">
 <img alt="../_images/sampling-3.svg" class="plot-directive" src="../_images/sampling-3.svg" />
 </figure>
 </section>
 <section id="sample-kijima-2-process">
-<h2><span class="section-number">4.6. </span>Sample Kijima 2 process<a class="headerlink" href="#sample-kijima-2-process" title="Link to this heading">#</a></h2>
+<h2><span class="section-number">5.6. </span>Sample Kijima 2 process<a class="headerlink" href="#sample-kijima-2-process" title="Link to this heading">#</a></h2>
 <p>(<a class="reference download internal" download="" href="../_downloads/8ad2874577b5c0bde0e07f2fbf8a9662/sampling-4.py"><code class="xref download docutils literal notranslate"><span class="pre">Source</span> <span class="pre">code</span></code></a>, <a class="reference download internal" download="" href="../_downloads/a14683f89622182969a85493d6673c23/sampling-4.svg"><code class="xref download docutils literal notranslate"><span class="pre">svg</span></code></a>)</p>
 <figure class="align-default">
 <img alt="../_images/sampling-4.svg" class="plot-directive" src="../_images/sampling-4.svg" />
@@ -611,12 +617,12 @@ window. An age of replacement at 30 years is passed too.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="stochastic_processes/renewal_reward_process.html"
+       href="maintenance_policies/unique_events_policies.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title"><span class="section-number">3.2. </span>Renewal process with rewards</p>
+        <p class="prev-next-title"><span class="section-number">4.1. </span>Unique events policies</p>
       </div>
     </a>
     <a class="right-next"
@@ -647,12 +653,12 @@ window. An age of replacement at 30 years is passed too.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#basic-random-variable-sampling">4.1. Basic random variable sampling</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#generate-lifetimes-from-a-renewal-process">4.2. Generate lifetimes from a renewal process</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sample-renewal-process">4.3. Sample renewal process</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sample-non-homogeneous-poisson-process">4.4. Sample non-homogeneous Poisson process</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sample-kijima-1-process">4.5. Sample Kijima 1 process</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sample-kijima-2-process">4.6. Sample Kijima 2 process</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#basic-random-variable-sampling">5.1. Basic random variable sampling</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#generate-lifetimes-from-a-renewal-process">5.2. Generate lifetimes from a renewal process</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sample-renewal-process">5.3. Sample renewal process</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sample-non-homogeneous-poisson-process">5.4. Sample non-homogeneous Poisson process</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sample-kijima-1-process">5.5. Sample Kijima 1 process</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sample-kijima-2-process">5.6. Sample Kijima 2 process</a></li>
 </ul>
   </nav></div>
 

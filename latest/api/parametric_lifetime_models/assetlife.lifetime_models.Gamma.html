@@ -32,7 +32,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=0ebd861e" />
   
   <!-- So that users can add custom icons -->
@@ -46,7 +46,7 @@
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
-    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/parametric_lifetime_models/assetlife.lifetime_models.Gamma';</script>
     <script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4.1" />
+  <meta name="docsearch:version" content="0.5.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -408,12 +408,7 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Base classes</span></p>
-<ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../base_class/assetlife.base.ParametricModel.html">ParametricModel</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../base_class/assetlife.base.MaximumLikelihoodOptimizer.html">MaximumLikelihoodOptimizer</a></li>
-</ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Parametric lifetime models</span></p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Parametric lifetime models</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="assetlife.lifetime_models.Exponential.html">Exponential</a></li>
 <li class="toctree-l1"><a class="reference internal" href="assetlife.lifetime_models.Weibull.html">Weibull</a></li>
@@ -462,22 +457,6 @@
 <li class="toctree-l1"><a class="reference internal" href="../sampling/assetlife.sampling.sample_failures_from_nhpp.html">sample_failures_from_nhpp</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../sampling/assetlife.sampling.sample_lifetimes_from_renewal_process.html">sample_lifetimes_from_renewal_process</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../sampling/assetlife.sampling.sample_process.html">sample_process</a></li>
-</ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Quadratures</span></p>
-<ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../quadratures/assetlife.quadratures.legendre_quadrature.html">legendre_quadrature</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../quadratures/assetlife.quadratures.laguerre_quadrature.html">laguerre_quadrature</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../quadratures/assetlife.quadratures.unweighted_laguerre_quadrature.html">unweighted_laguerre_quadrature</a></li>
-</ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Typing</span></p>
-<ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.CovarTs.html">CovarTs</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.CoercibleFloat64_ND.html">CoercibleFloat64_ND</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.CoercibleFloat64_1D.html">CoercibleFloat64_1D</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.Float64_ND.html">Float64_ND</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.Float64_1D.html">Float64_1D</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.Timeline.html">Timeline</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.Seed.html">Seed</a></li>
 </ul>
 </div>
 </nav></div>
@@ -601,19 +580,13 @@ If the model is not fitted, the value is None.</p>
 <td><p>Get the parameters of this model.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#assetlife.lifetime_models.Gamma.get_params_bounds" title="assetlife.lifetime_models.Gamma.get_params_bounds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_params_bounds</span></code></a></p></td>
-<td><p>The optimization Bounds for each parameter to fit</p></td>
+<td><p>Bounds of the parameters, used by the optimizer.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#assetlife.lifetime_models.Gamma.hf" title="assetlife.lifetime_models.Gamma.hf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hf</span></code></a></p></td>
 <td><p>The hazard function.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#assetlife.lifetime_models.Gamma.ichf" title="assetlife.lifetime_models.Gamma.ichf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ichf</span></code></a></p></td>
 <td><p>Inverse cumulative hazard function.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#assetlife.lifetime_models.Gamma.init_likelihood" title="assetlife.lifetime_models.Gamma.init_likelihood"><code class="xref py py-obj docutils literal notranslate"><span class="pre">init_likelihood</span></code></a></p></td>
-<td><p>Initialize the lifetime likelihood used to fit the parameters.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#assetlife.lifetime_models.Gamma.init_params_from_time" title="assetlife.lifetime_models.Gamma.init_params_from_time"><code class="xref py py-obj docutils literal notranslate"><span class="pre">init_params_from_time</span></code></a></p></td>
-<td><p>Init params with statistical heuristics from time data.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#assetlife.lifetime_models.Gamma.is_fitted" title="assetlife.lifetime_models.Gamma.is_fitted"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_fitted</span></code></a></p></td>
 <td><p>Whether fitting results are set.</p></td>
@@ -773,29 +746,33 @@ If the model is not fitted, the value is None.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="assetlife.lifetime_models.Gamma.fit">
-<span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entry</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#assetlife.lifetime_models.Gamma.fit" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">lifetime_columns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#assetlife.lifetime_models.Gamma.fit" title="Link to this definition">#</a></dt>
 <dd><p>Estimate the model parameters from lifetime data.</p>
 <dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl>
-<dt><strong>time</strong><span class="classifier">ndarray of shape (n_samples,) or (n_samples, 2)</span></dt><dd><p>Observed lifetimes.</p>
+<dt><strong>dataset</strong><span class="classifier">DataFrame</span></dt><dd><p>Lifetime observations, one row per observation, as any eager dataframe
+supported by narwhals (polars, pandas, pyarrow…). Lifetimes are given
+either as:</p>
 <ul class="simple">
-<li><p>If 1D, each value is either a complete or a right-censored
-lifetime. Use <code class="docutils literal notranslate"><span class="pre">event</span></code> to indicate which values are
-right-censored.</p></li>
-<li><p>If 2D, each row encodes a lifetime as an interval
-<code class="docutils literal notranslate"><span class="pre">[lower,</span> <span class="pre">upper]</span></code>. A complete lifetime is encoded as <code class="docutils literal notranslate"><span class="pre">[x,</span> <span class="pre">x]</span></code>,
-a right-censored lifetime as <code class="docutils literal notranslate"><span class="pre">[x,</span> <span class="pre">np.inf]</span></code>, a left-censored
-lifetime as <code class="docutils literal notranslate"><span class="pre">[0.,</span> <span class="pre">x]</span></code>, and an interval-censored lifetime as
-<code class="docutils literal notranslate"><span class="pre">[a,</span> <span class="pre">b]</span></code>. In this format, <code class="docutils literal notranslate"><span class="pre">event</span></code> is ignored.</p></li>
+<li><p>a <code class="docutils literal notranslate"><span class="pre">time</span></code> column of floats: complete or right-censored lifetimes. An
+optional <code class="docutils literal notranslate"><span class="pre">event</span></code> column of booleans tells whether each lifetime is a
+failure (<code class="docutils literal notranslate"><span class="pre">True</span></code>) or right-censored (<code class="docutils literal notranslate"><span class="pre">False</span></code>). If <code class="docutils literal notranslate"><span class="pre">event</span></code> is
+missing, all lifetimes are complete.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">time_inf</span></code> and <code class="docutils literal notranslate"><span class="pre">time_sup</span></code> columns of floats: interval-censored
+lifetimes <code class="docutils literal notranslate"><span class="pre">[time_inf,</span> <span class="pre">time_sup]</span></code>. A complete lifetime is encoded as
+<code class="docutils literal notranslate"><span class="pre">time_inf</span> <span class="pre">==</span> <span class="pre">time_sup</span></code>, a right-censored lifetime as
+<code class="docutils literal notranslate"><span class="pre">[x,</span> <span class="pre">np.inf]</span></code> and a left-censored lifetime as <code class="docutils literal notranslate"><span class="pre">[entry,</span> <span class="pre">x]</span></code>. In
+this format, <code class="docutils literal notranslate"><span class="pre">event</span></code> must not be given.</p></li>
 </ul>
+<p>An optional <code class="docutils literal notranslate"><span class="pre">entry</span></code> column of floats holds left truncation values
+(<code class="docutils literal notranslate"><span class="pre">0.</span></code> if missing).</p>
 </dd>
-<dt><strong>event</strong><span class="classifier">ndarray of shape (n_samples,) of bool, default None</span></dt><dd><p>Event indicators for 1D <code class="docutils literal notranslate"><span class="pre">time</span></code>: <code class="docutils literal notranslate"><span class="pre">True</span></code> if the lifetime is
-complete (failure observed), <code class="docutils literal notranslate"><span class="pre">False</span></code> if it is right-censored.
-If None, all lifetimes are considered complete.</p>
-</dd>
-<dt><strong>entry</strong><span class="classifier">ndarray of shape (n_samples,), default None</span></dt><dd><p>Left-truncation times, i.e. the age at which each sample entered
-observation. If None, no left truncation is applied.</p>
+<dt><strong>lifetime_columns</strong><span class="classifier">mapping of str to str, optional</span></dt><dd><p>Column name of each lifetime field in <code class="docutils literal notranslate"><span class="pre">dataset</span></code>, as
+<code class="docutils literal notranslate"><span class="pre">{field:</span> <span class="pre">column_name}</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">{&quot;time&quot;:</span> <span class="pre">&quot;duration&quot;,</span> <span class="pre">&quot;event&quot;:</span> <span class="pre">&quot;failed&quot;}</span></code>.
+Fields are the lifetime variables <code class="docutils literal notranslate"><span class="pre">&quot;time&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;time_inf&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;time_sup&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;event&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;entry&quot;</span></code>. Fields not given are looked
+up under their own name.</p>
 </dd>
 <dt><strong>**kwargs</strong></dt><dd><p>Extra keyword arguments passed to <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html">scipy.optimize.minimize</a>,
 which searches for the parameters minimizing the negative
@@ -811,7 +788,7 @@ used.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><dl class="simple">
-<dt><strong>self</strong><span class="classifier">ParametricLifetimeRegression</span></dt><dd><p>The fitted model. Estimated parameters are set in place.</p>
+<dt><strong>self</strong><span class="classifier">LifetimeDistribution</span></dt><dd><p>The fitted model. Estimated parameters are set in place.</p>
 </dd>
 </dl>
 </dd>
@@ -843,9 +820,13 @@ used.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="assetlife.lifetime_models.Gamma.get_params_bounds">
 <span class="sig-name descname"><span class="pre">get_params_bounds</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#assetlife.lifetime_models.Gamma.get_params_bounds" title="Link to this definition">#</a></dt>
-<dd><p>The optimization Bounds for each parameter to fit</p>
-<dl class="simple">
-<dt>Returns:</dt><dd><p>Bounds: Bounds of the parameters</p>
+<dd><p>Bounds of the parameters, used by the optimizer.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>out</strong><span class="classifier">scipy.optimize.Bounds</span></dt><dd><p>Lower and upper bounds of each parameter.</p>
+</dd>
+</dl>
 </dd>
 </dl>
 </dd></dl>
@@ -884,85 +865,6 @@ used.</p>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><dl class="simple">
 <dt><strong>out</strong><span class="classifier">np.float64 or np.ndarray</span></dt><dd><p>ichf values at each given cumulative hazard rate(s).</p>
-</dd>
-</dl>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="assetlife.lifetime_models.Gamma.init_likelihood">
-<span class="sig-name descname"><span class="pre">init_likelihood</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entry</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#assetlife.lifetime_models.Gamma.init_likelihood" title="Link to this definition">#</a></dt>
-<dd><p>Initialize the lifetime likelihood used to fit the parameters.</p>
-<p><code class="docutils literal notranslate"><span class="pre">fit</span></code> method is the preferred way to fit model parameters. However,
-users can also interact with the likelihood returned by
-<code class="docutils literal notranslate"><span class="pre">init_likelihood</span></code> to study the optimization process.</p>
-<dl class="simple">
-<dt>This method implementation is usually composed of 3 steps:</dt><dd><ol class="arabic simple">
-<li><p>Initialize an object to store and preprocess lifetime values.</p></li>
-<li><p>Create a <code class="docutils literal notranslate"><span class="pre">FitConfig</span></code> instance depending on the model needs.</p></li>
-<li><p>Instantiate and return a <code class="docutils literal notranslate"><span class="pre">LifetimeLikelihood</span></code>.</p></li>
-</ol>
-</dd>
-</dl>
-<p><code class="docutils literal notranslate"><span class="pre">init_likelihood</span></code> is separated from <code class="docutils literal notranslate"><span class="pre">fit</span></code> in order to reuse existing
-likelihood parametrization in case of model composition. Any parameters
-initialization needed by the likelihood optimizer (e.g. <code class="docutils literal notranslate"><span class="pre">x0</span></code> or
-<code class="docutils literal notranslate"><span class="pre">bounds</span></code> as required in step 2.) are left to specific functions
-alongside concrete model implementations. These functions are invoked
-within <code class="docutils literal notranslate"><span class="pre">init_likelihood</span></code>.</p>
-<dl class="field-list">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><dl>
-<dt><strong>time</strong><span class="classifier">1d array or 2d array</span></dt><dd><p>Observed lifetime values. 1d array can handle complete and right censored
-lifetimes with <code class="docutils literal notranslate"><span class="pre">event</span></code>. To add left censored or interval censored
-lifetimes, use 2d array.</p>
-</dd>
-<dt><strong>args</strong><span class="classifier">any ndarray or tuple of ndarray, default is None</span></dt><dd><p>Additional arguments required by the model (e.g. covar).</p>
-</dd>
-<dt><strong>event</strong><span class="classifier">1d array of bool, default is None</span></dt><dd><p>Boolean indicators tagging lifetime values as right censored or complete.</p>
-</dd>
-<dt><strong>entry</strong><span class="classifier">1d array, default is None</span></dt><dd><p>Left truncations applied to lifetime values.</p>
-</dd>
-<dt><strong>**kwargs</strong></dt><dd><p>Extra arguments to control the parameters optimization. It can be:</p>
-<blockquote>
-<div><ul class="simple">
-<li><p>those used by <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html">scipy.optimize.minimize</a>
-to search for the parameters that minimize the negative
-log-likelihood.</p></li>
-<li><p><cite>covariance_method</cite> to control the method used to estimate
-parameters covariance. Values can be <cite>“cs”</cite>, <cite>“2point”</cite>,
-<cite>“exact”</cite> or <cite>False</cite>. To skip parameters covariance
-estimation, set <cite>covariance_method</cite> to <cite>False</cite>, otherwise the
-default method associated to the model will be used. If
-<cite>covariance_method</cite> is <cite>“exact”</cite> the <cite>hess</cite> must be passed
-too.</p></li>
-</ul>
-</div></blockquote>
-</dd>
-</dl>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><dl class="simple">
-<dt><strong>out</strong><span class="classifier">LifetimeLikelihood instance</span></dt><dd></dd>
-</dl>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="assetlife.lifetime_models.Gamma.init_params_from_time">
-<span class="sig-name descname"><span class="pre">init_params_from_time</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">time</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#assetlife.lifetime_models.Gamma.init_params_from_time" title="Link to this definition">#</a></dt>
-<dd><p>Init params with statistical heuristics from time data.</p>
-<dl class="simple">
-<dt>Parameters:</dt><dd><p>time : 1d array of floats or 2d array of shape (n, 2)
-Lifetimes to init from.</p>
-</dd>
-</dl>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><dl class="simple">
-<dt><strong>out</strong><span class="classifier">1d array of floats</span></dt><dd><p>Array of parameters initialized.</p>
 </dd>
 </dl>
 </dd>
@@ -1103,12 +1005,18 @@ Lifetimes to init from.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
-<dt><strong>path: str or Path</strong></dt><dd><p>Pickle filepath.</p>
+<dt><strong>path</strong><span class="classifier">str or Path</span></dt><dd><p>Pickle filepath.</p>
 </dd>
 </dl>
 </dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><dl class="simple">
+<dt>ParametricModel</dt><dd><p>The loaded model.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
 <dt>FileNotFoundError</dt><dd><p>If the path doesn’t exist.</p>
 </dd>
 </dl>
@@ -1267,19 +1175,25 @@ trusted sources.</p>
 </dd>
 <dt><strong>ax</strong><span class="classifier">plt.Axes, optional</span></dt><dd><p>An optional existing matplotlib.axes.</p>
 </dd>
-<dt><strong>**kwargs</strong></dt><dd><dl class="simple">
-<dt>Extra arguments to configure the plot:</dt><dd><ul class="simple">
-<li><p>ci : bool, default is True if the model has fitting_results</p></li>
-<li><p>alpha_ci :</p></li>
-<li><p>any arguments allowed by matplotlib.plot</p></li>
+<dt><strong>**kwargs</strong></dt><dd><p>Extra arguments to configure the plot:</p>
+<ul class="simple">
+<li><p>ci : bool, default is True if the model is fitted. Whether to
+plot the confidence interval.</p></li>
+<li><p>alpha_ci : float, default is 0.95. Confidence level of the
+interval.</p></li>
+<li><p>any arguments allowed by <code class="docutils literal notranslate"><span class="pre">matplotlib.pyplot.plot</span></code>.</p></li>
 </ul>
 </dd>
 </dl>
 </dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>out</strong><span class="classifier">plt.Axes</span></dt><dd><p>The axes the function is plotted on.</p>
+</dd>
 </dl>
 </dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><dl class="simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
 <dt>ValueError</dt><dd><p>If <code class="docutils literal notranslate"><span class="pre">ci=True</span></code> is passed but the model is not fitted.</p>
 </dd>
 </dl>
@@ -1338,7 +1252,7 @@ use as given. Default is None.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
-<dt><strong>path: str or Path</strong></dt><dd><p>Pickle filepath.</p>
+<dt><strong>path</strong><span class="classifier">str or Path</span></dt><dd><p>Pickle filepath.</p>
 </dd>
 </dl>
 </dd>
@@ -1359,7 +1273,7 @@ use as given. Default is None.</p>
 </dl>
 <p class="rubric">Notes</p>
 <p><code class="docutils literal notranslate"><span class="pre">set_params</span></code> definition expects an array-like of floats. At runtime,
-complex parameters might be setted temporarily to approximate fitted
+complex parameters might be set temporarily to approximate fitted
 parameters covariance. This is contradictory to the given typing. At
 the moment, we don’t see a better solution and we believe that this is
 actually a limitation of what can be expressed in the static typesystem.</p>
@@ -1461,8 +1375,6 @@ actually a limitation of what can be expressed in the static typesystem.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#assetlife.lifetime_models.Gamma.get_params_bounds"><code class="docutils literal notranslate"><span class="pre">Gamma.get_params_bounds()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#assetlife.lifetime_models.Gamma.hf"><code class="docutils literal notranslate"><span class="pre">Gamma.hf()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#assetlife.lifetime_models.Gamma.ichf"><code class="docutils literal notranslate"><span class="pre">Gamma.ichf()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#assetlife.lifetime_models.Gamma.init_likelihood"><code class="docutils literal notranslate"><span class="pre">Gamma.init_likelihood()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#assetlife.lifetime_models.Gamma.init_params_from_time"><code class="docutils literal notranslate"><span class="pre">Gamma.init_params_from_time()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#assetlife.lifetime_models.Gamma.is_fitted"><code class="docutils literal notranslate"><span class="pre">Gamma.is_fitted()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#assetlife.lifetime_models.Gamma.is_parametrized"><code class="docutils literal notranslate"><span class="pre">Gamma.is_parametrized()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#assetlife.lifetime_models.Gamma.isf"><code class="docutils literal notranslate"><span class="pre">Gamma.isf()</span></code></a></li>

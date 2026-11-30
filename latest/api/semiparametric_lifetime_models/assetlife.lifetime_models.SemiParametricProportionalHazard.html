@@ -32,7 +32,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=0ebd861e" />
   
   <!-- So that users can add custom icons -->
@@ -46,7 +46,8 @@
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
-    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/semiparametric_lifetime_models/assetlife.lifetime_models.SemiParametricProportionalHazard';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
@@ -65,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4.1" />
+  <meta name="docsearch:version" content="0.5.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -407,12 +408,7 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Base classes</span></p>
-<ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../base_class/assetlife.base.ParametricModel.html">ParametricModel</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../base_class/assetlife.base.MaximumLikelihoodOptimizer.html">MaximumLikelihoodOptimizer</a></li>
-</ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Parametric lifetime models</span></p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Parametric lifetime models</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../parametric_lifetime_models/assetlife.lifetime_models.Exponential.html">Exponential</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../parametric_lifetime_models/assetlife.lifetime_models.Weibull.html">Weibull</a></li>
@@ -461,22 +457,6 @@
 <li class="toctree-l1"><a class="reference internal" href="../sampling/assetlife.sampling.sample_failures_from_nhpp.html">sample_failures_from_nhpp</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../sampling/assetlife.sampling.sample_lifetimes_from_renewal_process.html">sample_lifetimes_from_renewal_process</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../sampling/assetlife.sampling.sample_process.html">sample_process</a></li>
-</ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Quadratures</span></p>
-<ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../quadratures/assetlife.quadratures.legendre_quadrature.html">legendre_quadrature</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../quadratures/assetlife.quadratures.laguerre_quadrature.html">laguerre_quadrature</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../quadratures/assetlife.quadratures.unweighted_laguerre_quadrature.html">unweighted_laguerre_quadrature</a></li>
-</ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Typing</span></p>
-<ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.CovarTs.html">CovarTs</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.CoercibleFloat64_ND.html">CoercibleFloat64_ND</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.CoercibleFloat64_1D.html">CoercibleFloat64_1D</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.Float64_ND.html">Float64_ND</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.Float64_1D.html">Float64_1D</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.Timeline.html">Timeline</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.Seed.html">Seed</a></li>
 </ul>
 </div>
 </nav></div>
@@ -541,18 +521,59 @@
 <h1>SemiParametricProportionalHazard<a class="headerlink" href="#semiparametricproportionalhazard" title="Link to this heading">#</a></h1>
 <dl class="py class">
 <dt class="sig sig-object py" id="assetlife.lifetime_models.SemiParametricProportionalHazard">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">assetlife.lifetime_models.</span></span><span class="sig-name descname"><span class="pre">SemiParametricProportionalHazard</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">covar</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">event</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entry</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/assetlife/lifetime_models/_semi_parametric_regressions.html#SemiParametricProportionalHazard"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#assetlife.lifetime_models.SemiParametricProportionalHazard" title="Link to this definition">#</a></dt>
-<dd><p>Cox semi-parametric proportional hazard.</p>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">assetlife.lifetime_models.</span></span><span class="sig-name descname"><span class="pre">SemiParametricProportionalHazard</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">covar_columns</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">lifetime_columns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/assetlife/lifetime_models/_semi_parametric_regressions.html#SemiParametricProportionalHazard"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#assetlife.lifetime_models.SemiParametricProportionalHazard" title="Link to this definition">#</a></dt>
+<dd><p>Cox semi-parametric proportional hazard regression.</p>
+<p>The hazard function is linked to the covariates by:</p>
+<div class="math notranslate nohighlight">
+\[h(t, x) = h_0(t) e^{\beta \cdot x}\]</div>
+<p>where the coefficients <span class="math notranslate nohighlight">\(\beta\)</span> maximize the partial likelihood and
+the baseline <span class="math notranslate nohighlight">\(h_0\)</span> is estimated non-parametrically (Breslow). Tied
+event times are handled with Efron’s approximation. As the model is
+semi-parametric, it is defined by its data: it is fitted when instantiated.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl>
+<dt><strong>dataset</strong><span class="classifier">DataFrame</span></dt><dd><p>Lifetime observations, one row per observation, as any eager
+dataframe supported by narwhals (polars, pandas, pyarrow…).
+Lifetimes are complete or right-censored, given as a <code class="docutils literal notranslate"><span class="pre">time</span></code> column
+of floats. An optional <code class="docutils literal notranslate"><span class="pre">event</span></code> column of booleans tells whether
+each lifetime is a failure (<code class="docutils literal notranslate"><span class="pre">True</span></code>) or right-censored
+(<code class="docutils literal notranslate"><span class="pre">False</span></code>). If <code class="docutils literal notranslate"><span class="pre">event</span></code> is missing, all lifetimes are complete.
+An optional <code class="docutils literal notranslate"><span class="pre">entry</span></code> column of floats holds left truncation values
+(<code class="docutils literal notranslate"><span class="pre">0.</span></code> if missing). Other columns are ignored, except covariates
+selected with <code class="docutils literal notranslate"><span class="pre">covar_columns</span></code>.</p>
+</dd>
+<dt><strong>covar_columns</strong><span class="classifier">sequence of str</span></dt><dd><p>Names of the covariate columns in <code class="docutils literal notranslate"><span class="pre">dataset</span></code>. At least one
+covariate is required. Each covariate must be a column of floats.</p>
+</dd>
+<dt><strong>lifetime_columns</strong><span class="classifier">mapping of str to str, optional</span></dt><dd><p>Column name of each lifetime field in <code class="docutils literal notranslate"><span class="pre">dataset</span></code>, as
+<code class="docutils literal notranslate"><span class="pre">{field:</span> <span class="pre">column_name}</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">{&quot;time&quot;:</span> <span class="pre">&quot;duration&quot;}</span></code>. Fields are
+<code class="docutils literal notranslate"><span class="pre">&quot;time&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;event&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;entry&quot;</span></code>. Fields not given are
+looked up under their own name.</p>
+</dd>
+<dt><strong>**kwargs</strong></dt><dd><p>Extra keyword arguments passed to <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html">scipy.optimize.minimize</a>,
+which searches for the coefficients minimizing the negative partial
+log-likelihood.</p>
+<p>The additional keyword <code class="docutils literal notranslate"><span class="pre">covariance_method</span></code> controls how the
+covariance matrix of the estimated coefficients is computed. If not
+set, <code class="docutils literal notranslate"><span class="pre">&quot;exact&quot;</span></code> is used.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Attributes<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>fitting_results</strong><span class="classifier">FittingResults</span></dt><dd><p>Fitting results of the coefficients (AIC, BIC, covariance, etc.).</p>
+</dd>
+</dl>
+</dd>
+</dl>
 <p class="rubric">Methods</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_params</span></code></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">init_likelihood</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#assetlife.lifetime_models.SemiParametricProportionalHazard.sf" title="assetlife.lifetime_models.SemiParametricProportionalHazard.sf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sf</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#assetlife.lifetime_models.SemiParametricProportionalHazard.sf" title="assetlife.lifetime_models.SemiParametricProportionalHazard.sf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sf</span></code></a></p></td>
 <td><p>The survival function estimations.</p></td>
 </tr>
 </tbody>
@@ -565,17 +586,19 @@
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
-<dt><strong>covar: np.array</strong></dt><dd><p>array with covariates values</p>
+<dt><strong>*covar</strong><span class="classifier">float or np.ndarray</span></dt><dd><p>Covariate values, one per covariate of the fit. 1d arrays give one
+estimation per value.</p>
 </dd>
-<dt><strong>se</strong><span class="classifier">bool, default True</span></dt><dd><p>If True, the standard errors are returned in addition to timeline
-and sf values.</p>
+<dt><strong>se</strong><span class="classifier">bool, default True</span></dt><dd><p>If True and the covariance matrix of the coefficients is known, the
+standard errors are also computed.</p>
 </dd>
 </dl>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><dl class="simple">
-<dt><strong>out</strong><span class="classifier">tuple of timeline, values, optionally se. Default is None</span></dt><dd><p>A timeline, corresponding sf values and optionnaly the standard
-errors. If the estimations does not exist yet, returns None.</p>
+<dt><strong>out</strong><span class="classifier">CoxEstimation</span></dt><dd><p>The ordered event times, the survival function values at these
+times, of shape <code class="docutils literal notranslate"><span class="pre">(k,</span> <span class="pre">m)</span></code> for <code class="docutils literal notranslate"><span class="pre">k</span></code> covariate values (<code class="docutils literal notranslate"><span class="pre">(m,)</span></code> for
+scalars), and their standard errors (None if not computed).</p>
 </dd>
 </dl>
 </dd>

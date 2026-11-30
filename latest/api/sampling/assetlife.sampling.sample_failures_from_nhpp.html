@@ -32,7 +32,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=0ebd861e" />
   
   <!-- So that users can add custom icons -->
@@ -46,7 +46,7 @@
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
-    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/sampling/assetlife.sampling.sample_failures_from_nhpp';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4.1" />
+  <meta name="docsearch:version" content="0.5.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -407,12 +407,7 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Base classes</span></p>
-<ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../base_class/assetlife.base.ParametricModel.html">ParametricModel</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../base_class/assetlife.base.MaximumLikelihoodOptimizer.html">MaximumLikelihoodOptimizer</a></li>
-</ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Parametric lifetime models</span></p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Parametric lifetime models</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../parametric_lifetime_models/assetlife.lifetime_models.Exponential.html">Exponential</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../parametric_lifetime_models/assetlife.lifetime_models.Weibull.html">Weibull</a></li>
@@ -461,22 +456,6 @@
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">sample_failures_from_nhpp</a></li>
 <li class="toctree-l1"><a class="reference internal" href="assetlife.sampling.sample_lifetimes_from_renewal_process.html">sample_lifetimes_from_renewal_process</a></li>
 <li class="toctree-l1"><a class="reference internal" href="assetlife.sampling.sample_process.html">sample_process</a></li>
-</ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Quadratures</span></p>
-<ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../quadratures/assetlife.quadratures.legendre_quadrature.html">legendre_quadrature</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../quadratures/assetlife.quadratures.laguerre_quadrature.html">laguerre_quadrature</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../quadratures/assetlife.quadratures.unweighted_laguerre_quadrature.html">unweighted_laguerre_quadrature</a></li>
-</ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Typing</span></p>
-<ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.CovarTs.html">CovarTs</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.CoercibleFloat64_ND.html">CoercibleFloat64_ND</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.CoercibleFloat64_1D.html">CoercibleFloat64_1D</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.Float64_ND.html">Float64_ND</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.Float64_1D.html">Float64_1D</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.Timeline.html">Timeline</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.Seed.html">Seed</a></li>
 </ul>
 </div>
 </nav></div>
@@ -564,10 +543,12 @@
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><dl class="simple">
-<dt><strong>failures</strong><span class="classifier">pd.DataFrame</span></dt><dd><p>Failure table for each asset, as used in the NHPP fit</p>
+<dt><strong>failures</strong><span class="classifier">polars.DataFrame</span></dt><dd><p>Failure table, one row per failure, with columns <code class="docutils literal notranslate"><span class="pre">id</span></code> (asset id) and
+<code class="docutils literal notranslate"><span class="pre">time</span></code>, as used by the NHPP fit.</p>
 </dd>
-<dt><strong>assets</strong><span class="classifier">pd.DataFrame</span></dt><dd><p>Asset table, describing the observation start and end for each asset
-and the covariates used if any</p>
+<dt><strong>assets</strong><span class="classifier">polars.DataFrame</span></dt><dd><p>Asset table, one row per asset, with columns <code class="docutils literal notranslate"><span class="pre">id</span></code>, <code class="docutils literal notranslate"><span class="pre">start</span></code> and
+<code class="docutils literal notranslate"><span class="pre">end</span></code> (the observation window of the asset), and the covariates if
+any.</p>
 </dd>
 </dl>
 </dd>
@@ -579,20 +560,11 @@ and the covariates used if any</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">failures</span>
-<span class="go">    id  time</span>
-<span class="go">0   1   3.2</span>
-<span class="go">1   1   7.8</span>
-<span class="go">2   2   5.0</span>
-<span class="go">3   3   2.1</span>
-<span class="go">4   3   4.6</span>
-<span class="go">5   3   9.3</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">assets</span>
-<span class="go">    id  start   end  covar_1  covar_2</span>
-<span class="go">0   1    0.0  10.0      0.5       10</span>
-<span class="go">1   2    0.0  12.0      1.2       20</span>
-<span class="go">2   3    0.0  11.5      0.8       15</span>
-<span class="go">3   4    0.0   8.0      2.0       30</span>
+<p>Sample failures of 10 assets, then fit a NHPP on them:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">failures</span><span class="p">,</span> <span class="n">assets</span> <span class="o">=</span> <span class="n">sample_failures_from_nhpp</span><span class="p">(</span>
+    <span class="n">Weibull</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">),</span> <span class="n">n_assets</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">n_failures_per_asset</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">time_window</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">NonHomogeneousPoissonProcess</span><span class="p">(</span><span class="n">Weibull</span><span class="p">())</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">failures</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span>
 </pre></div>
 </div>
 </dd></dl>

@@ -31,7 +31,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/plot_directive.css" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=0ebd861e" />
   
   <!-- So that users can add custom icons -->
@@ -45,7 +45,7 @@
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../../_static/copybutton.js?v=f281be69"></script>
-    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/assetlife/datasets/load';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4.1" />
+  <meta name="docsearch:version" content="0.5.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -445,155 +445,122 @@
                 <article class="bd-article">
                   
   <h1>Source code for assetlife.datasets.load</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span></span><span class="sd">"""Example lifetime datasets, loaded as polars dataframes."""</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NDArray</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+
+<span class="n">_CSV_DIR</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"csv"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_read_lifetime_csv</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">covars</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">())</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Lifetime observations of ``csv/&lt;name&gt;.csv``, with ``event`` as booleans.</span>
+
+<span class="sd">    The files store ``event`` as numbers (``1``/``0``, ``1.0``/``0.0``), which</span>
+<span class="sd">    polars does not parse as booleans: it is read as floats, then cast.</span>
+<span class="sd">    """</span>
+    <span class="n">schema</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">Schema</span><span class="p">({</span>
+        <span class="s2">"time"</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Float64</span><span class="p">(),</span>
+        <span class="s2">"event"</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Float64</span><span class="p">(),</span>
+        <span class="s2">"entry"</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Float64</span><span class="p">(),</span>
+        <span class="o">**</span><span class="p">{</span><span class="n">covar</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Float64</span><span class="p">()</span> <span class="k">for</span> <span class="n">covar</span> <span class="ow">in</span> <span class="n">covars</span><span class="p">},</span>
+    <span class="p">})</span>
+    <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">_CSV_DIR</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.csv"</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">schema</span><span class="p">)</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
+        <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"event"</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">Boolean</span><span class="p">)</span>
+    <span class="p">)</span>
 
 
 <div class="viewcode-block" id="load_power_transformer">
 <a class="viewcode-back" href="../../../api/datasets/assetlife.datasets.load_power_transformer.html#assetlife.datasets.load_power_transformer">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">load_power_transformer</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">void</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_power_transformer</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Load example dataset of power transformers lifetimes.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    polars.DataFrame</span>
+<span class="sd">        One row per power transformer, with columns:</span>
+
+<span class="sd">        - ``time`` (``Float64``): observed lifetime values.</span>
+<span class="sd">        - ``event`` (``Boolean``): whether the failure is observed. If</span>
+<span class="sd">          ``False``, the lifetime is right-censored.</span>
+<span class="sd">        - ``entry`` (``Float64``): left truncation values.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from assetlife.datasets import load_power_transformer</span>
+<span class="sd">    &gt;&gt;&gt; from assetlife.lifetime_models import Weibull</span>
 <span class="sd">    &gt;&gt;&gt; data = load_power_transformer()</span>
-<span class="sd">    &gt;&gt;&gt; print(data["time"])</span>
-<span class="sd">    [34.3 45.1 53.2 ... 30.  30.  30. ]</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    structured array</span>
-<span class="sd">        A numpy structured array of 3 fields :</span>
-
-<span class="sd">        - time (``np.float64``) : observed lifetime values</span>
-<span class="sd">        - event (``np.bool_``) : boolean flag indicated if the event has been</span>
-<span class="sd">          observed or not (if False, the observed lifetimes are right censored)</span>
-<span class="sd">        - entry (``np.float64``) : left truncation values</span>
-
+<span class="sd">    &gt;&gt;&gt; data.columns</span>
+<span class="sd">    ['time', 'event', 'entry']</span>
+<span class="sd">    &gt;&gt;&gt; model = Weibull().fit(data)</span>
 <span class="sd">    """</span>
 
-    <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span>
-        <span class="n">Path</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"csv/power_transformer.csv"</span><span class="p">),</span>
-        <span class="n">delimiter</span><span class="o">=</span><span class="s2">","</span><span class="p">,</span>
-        <span class="n">skiprows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-        <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">([</span>
-            <span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-            <span class="p">(</span><span class="s2">"event"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-            <span class="p">(</span><span class="s2">"entry"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-        <span class="p">]),</span>
-    <span class="p">)</span>
-    <span class="c1"># for some reason, numpy can't cast 1.0/0.0 to np.bool_</span>
-    <span class="n">new_dtype</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">([</span>
-        <span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-        <span class="p">(</span><span class="s2">"event"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">),</span>
-        <span class="p">(</span><span class="s2">"entry"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-    <span class="p">])</span>
-    <span class="k">return</span> <span class="n">data</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">new_dtype</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">_read_lifetime_csv</span><span class="p">(</span><span class="s2">"power_transformer"</span><span class="p">)</span></div>
 
 
 
 <div class="viewcode-block" id="load_insulator_string">
 <a class="viewcode-back" href="../../../api/datasets/assetlife.datasets.load_insulator_string.html#assetlife.datasets.load_insulator_string">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">load_insulator_string</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">void</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_insulator_string</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Load example dataset of insulator string lifetimes with covariates.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    polars.DataFrame</span>
+<span class="sd">        One row per insulator string, with columns:</span>
+
+<span class="sd">        - ``time`` (``Float64``): observed lifetime values.</span>
+<span class="sd">        - ``event`` (``Boolean``): whether the failure is observed. If</span>
+<span class="sd">          ``False``, the lifetime is right-censored.</span>
+<span class="sd">        - ``entry`` (``Float64``): left truncation values.</span>
+<span class="sd">        - ``pHCl``, ``pH2SO4`` and ``HNO3`` (``Float64``): covariates, the</span>
+<span class="sd">          concentrations of pHCl, pH2SO4 and HNO3.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from assetlife.datasets import load_insulator_string</span>
+<span class="sd">    &gt;&gt;&gt; from assetlife.lifetime_models import ParametricProportionalHazard, Weibull</span>
 <span class="sd">    &gt;&gt;&gt; data = load_insulator_string()</span>
-<span class="sd">    &gt;&gt;&gt; print(data["time"])</span>
-<span class="sd">    [70.  30.  45.  ...  8.8  7.6 53. ]</span>
-<span class="sd">    &gt;&gt;&gt; print(data["pHCl"])</span>
-<span class="sd">    [0.49 0.76 0.43 ... 1.12 1.19 0.35]</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    structured array</span>
-<span class="sd">        A numpy structured array of 6 fields :</span>
-
-<span class="sd">        - time (``np.float64``) : observed lifetime values</span>
-<span class="sd">        - event (``np.bool_``) : boolean flag indicated if the event has been</span>
-<span class="sd">          observed or not (if False, the observed lifetimes are right censored)</span>
-<span class="sd">        - entry (``np.float64``) : left truncation values</span>
-<span class="sd">        - pHCl (``np.float64``) : quantitative covariate values (concentration of pHCl)</span>
-<span class="sd">        - pH2SO4 (``np.float64``) : quantitative covariate values (concentration of</span>
-<span class="sd">          pH2SO4)</span>
-<span class="sd">        - HNO3 (``np.float64``) : quantitative covariate values (concentration of HNO3)</span>
-
+<span class="sd">    &gt;&gt;&gt; data.columns</span>
+<span class="sd">    ['time', 'event', 'entry', 'pHCl', 'pH2SO4', 'HNO3']</span>
+<span class="sd">    &gt;&gt;&gt; model = ParametricProportionalHazard(Weibull()).fit(</span>
+<span class="sd">    ...     data, ["pHCl", "pH2SO4", "HNO3"]</span>
+<span class="sd">    ... )</span>
 <span class="sd">    """</span>
 
-    <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span>
-        <span class="n">Path</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"csv/insulator_string.csv"</span><span class="p">),</span>
-        <span class="n">delimiter</span><span class="o">=</span><span class="s2">","</span><span class="p">,</span>
-        <span class="n">skiprows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-        <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">([</span>
-            <span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-            <span class="p">(</span><span class="s2">"event"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-            <span class="p">(</span><span class="s2">"entry"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-            <span class="p">(</span><span class="s2">"pHCl"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-            <span class="p">(</span><span class="s2">"pH2SO4"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-            <span class="p">(</span><span class="s2">"HNO3"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-        <span class="p">]),</span>
-    <span class="p">)</span>
-    <span class="c1"># for some reason, numpy can't cast 1.0/0.0 to np.bool_</span>
-    <span class="n">new_dtype</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">([</span>
-        <span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-        <span class="p">(</span><span class="s2">"event"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">),</span>
-        <span class="p">(</span><span class="s2">"entry"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-        <span class="p">(</span><span class="s2">"pHCl"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-        <span class="p">(</span><span class="s2">"pH2SO4"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-        <span class="p">(</span><span class="s2">"HNO3"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-    <span class="p">])</span>
-    <span class="k">return</span> <span class="n">data</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">new_dtype</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">_read_lifetime_csv</span><span class="p">(</span><span class="s2">"insulator_string"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"pHCl"</span><span class="p">,</span> <span class="s2">"pH2SO4"</span><span class="p">,</span> <span class="s2">"HNO3"</span><span class="p">])</span></div>
 
 
 
 <div class="viewcode-block" id="load_circuit_breaker">
 <a class="viewcode-back" href="../../../api/datasets/assetlife.datasets.load_circuit_breaker.html#assetlife.datasets.load_circuit_breaker">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">load_circuit_breaker</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">void</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_circuit_breaker</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Load example dataset of circuit breaker lifetimes.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    polars.DataFrame</span>
+<span class="sd">        One row per circuit breaker, with columns:</span>
+
+<span class="sd">        - ``time`` (``Float64``): observed lifetime values.</span>
+<span class="sd">        - ``event`` (``Boolean``): whether the failure is observed. If</span>
+<span class="sd">          ``False``, the lifetime is right-censored.</span>
+<span class="sd">        - ``entry`` (``Float64``): left truncation values.</span>
 
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; from assetlife.datasets import load_circuit_breaker</span>
 <span class="sd">    &gt;&gt;&gt; data = load_circuit_breaker()</span>
-<span class="sd">    &gt;&gt;&gt; print(data["time"])</span>
-<span class="sd">    [34. 28. 12. ... 42. 42. 37.]</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    structured array</span>
-<span class="sd">        A numpy structured array of 3 fields :</span>
-
-<span class="sd">        - time (``np.float64``) : observed lifetime values</span>
-<span class="sd">        - event (``np.bool_``) : boolean flag indicated if the event has been</span>
-<span class="sd">          observed or not (if False, the observed lifetimes are right censored)</span>
-<span class="sd">        - entry (``np.float64``) : left truncation values</span>
+<span class="sd">    &gt;&gt;&gt; data.columns</span>
+<span class="sd">    ['time', 'event', 'entry']</span>
 <span class="sd">    """</span>
 
-    <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span>
-        <span class="n">Path</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"csv/circuit_breaker.csv"</span><span class="p">),</span>
-        <span class="n">delimiter</span><span class="o">=</span><span class="s2">","</span><span class="p">,</span>
-        <span class="n">skiprows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-        <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">([</span>
-            <span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-            <span class="p">(</span><span class="s2">"event"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-            <span class="p">(</span><span class="s2">"entry"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-        <span class="p">]),</span>
-    <span class="p">)</span>
-    <span class="c1"># for some reason, numpy can't cast 1.0/0.0 to np.bool_</span>
-    <span class="n">new_dtype</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">([</span>
-        <span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-        <span class="p">(</span><span class="s2">"event"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">),</span>
-        <span class="p">(</span><span class="s2">"entry"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span>
-    <span class="p">])</span>
-    <span class="k">return</span> <span class="n">data</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">new_dtype</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">_read_lifetime_csv</span><span class="p">(</span><span class="s2">"circuit_breaker"</span><span class="p">)</span></div>
 
 </pre></div>
 

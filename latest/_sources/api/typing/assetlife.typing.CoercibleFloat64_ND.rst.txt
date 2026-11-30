@@ -1,6 +1,0 @@
-﻿CoercibleFloat64\_ND
-====================
-
-.. currentmodule:: assetlife.typing
-
-.. autodata:: CoercibleFloat64_ND

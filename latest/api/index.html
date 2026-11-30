@@ -32,7 +32,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=0ebd861e" />
   
   <!-- So that users can add custom icons -->
@@ -46,8 +46,7 @@
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
-    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/index';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
@@ -61,12 +60,12 @@
     <link rel="icon" href="../_static/assetlife-icon-color.svg"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="ParametricModel" href="base_class/assetlife.base.ParametricModel.html" />
-    <link rel="prev" title="4. Sampling" href="../user_guides/sampling.html" />
+    <link rel="next" title="Exponential" href="parametric_lifetime_models/assetlife.lifetime_models.Exponential.html" />
+    <link rel="prev" title="5. Sampling" href="../user_guides/sampling.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4.1" />
+  <meta name="docsearch:version" content="0.5.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -408,12 +407,7 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Base classes</span></p>
-<ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="base_class/assetlife.base.ParametricModel.html">ParametricModel</a></li>
-<li class="toctree-l1"><a class="reference internal" href="base_class/assetlife.base.MaximumLikelihoodOptimizer.html">MaximumLikelihoodOptimizer</a></li>
-</ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Parametric lifetime models</span></p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Parametric lifetime models</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="parametric_lifetime_models/assetlife.lifetime_models.Exponential.html">Exponential</a></li>
 <li class="toctree-l1"><a class="reference internal" href="parametric_lifetime_models/assetlife.lifetime_models.Weibull.html">Weibull</a></li>
@@ -462,22 +456,6 @@
 <li class="toctree-l1"><a class="reference internal" href="sampling/assetlife.sampling.sample_failures_from_nhpp.html">sample_failures_from_nhpp</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sampling/assetlife.sampling.sample_lifetimes_from_renewal_process.html">sample_lifetimes_from_renewal_process</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sampling/assetlife.sampling.sample_process.html">sample_process</a></li>
-</ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Quadratures</span></p>
-<ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="quadratures/assetlife.quadratures.legendre_quadrature.html">legendre_quadrature</a></li>
-<li class="toctree-l1"><a class="reference internal" href="quadratures/assetlife.quadratures.laguerre_quadrature.html">laguerre_quadrature</a></li>
-<li class="toctree-l1"><a class="reference internal" href="quadratures/assetlife.quadratures.unweighted_laguerre_quadrature.html">unweighted_laguerre_quadrature</a></li>
-</ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Typing</span></p>
-<ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="typing/assetlife.typing.CovarTs.html">CovarTs</a></li>
-<li class="toctree-l1"><a class="reference internal" href="typing/assetlife.typing.CoercibleFloat64_ND.html">CoercibleFloat64_ND</a></li>
-<li class="toctree-l1"><a class="reference internal" href="typing/assetlife.typing.CoercibleFloat64_1D.html">CoercibleFloat64_1D</a></li>
-<li class="toctree-l1"><a class="reference internal" href="typing/assetlife.typing.Float64_ND.html">Float64_ND</a></li>
-<li class="toctree-l1"><a class="reference internal" href="typing/assetlife.typing.Float64_1D.html">Float64_1D</a></li>
-<li class="toctree-l1"><a class="reference internal" href="typing/assetlife.typing.Timeline.html">Timeline</a></li>
-<li class="toctree-l1"><a class="reference internal" href="typing/assetlife.typing.Seed.html">Seed</a></li>
 </ul>
 </div>
 </nav></div>
@@ -540,17 +518,6 @@
 <p>This section provides comprehensive details about the exposed AssetLife API.
 AssetLife is structured into different modules, each with a clear and specific role.
 We divided the API documentation close to the same logic.</p>
-<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="base_class/assetlife.base.ParametricModel.html#assetlife.base.ParametricModel" title="assetlife.base.ParametricModel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ParametricModel</span></code></a></p></td>
-<td><p>Base class for models with parameters.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="base_class/assetlife.base.MaximumLikelihoodOptimizer.html#assetlife.base.MaximumLikelihoodOptimizer" title="assetlife.base.MaximumLikelihoodOptimizer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MaximumLikelihoodOptimizer</span></code></a></p></td>
-<td><p>Abstract generic class for maximum-likelihood estimation.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
 <section id="lifetime-models">
 <h2>Lifetime models<a class="headerlink" href="#lifetime-models" title="Link to this heading">#</a></h2>
 <section id="parametric-lifetime-models">
@@ -600,7 +567,7 @@ We divided the API documentation close to the same logic.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="semiparametric_lifetime_models/assetlife.lifetime_models.SemiParametricProportionalHazard.html#assetlife.lifetime_models.SemiParametricProportionalHazard" title="assetlife.lifetime_models.SemiParametricProportionalHazard"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SemiParametricProportionalHazard</span></code></a></p></td>
-<td><p>Cox semi-parametric proportional hazard.</p></td>
+<td><p>Cox semi-parametric proportional hazard regression.</p></td>
 </tr>
 </tbody>
 </table>
@@ -635,7 +602,7 @@ We divided the API documentation close to the same logic.</p>
 <td><p>Renewal reward process.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="stochastic_process/assetlife.stochastic_processes.NonHomogeneousPoissonProcess.html#assetlife.stochastic_processes.NonHomogeneousPoissonProcess" title="assetlife.stochastic_processes.NonHomogeneousPoissonProcess"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NonHomogeneousPoissonProcess</span></code></a></p></td>
-<td><p>Non Homogeneous Poisson Process (NHPP)</p></td>
+<td><p>Non-homogeneous Poisson process (NHPP).</p></td>
 </tr>
 </tbody>
 </table>
@@ -699,54 +666,6 @@ We divided the API documentation close to the same logic.</p>
 </table>
 </div>
 </section>
-<section id="quadratures">
-<h2>Quadratures<a class="headerlink" href="#quadratures" title="Link to this heading">#</a></h2>
-<p>Quadratures are used a many computations. We don’t use Scipy quadrature implementations as, to our knowledge, they don’t
-support automatic broadcasting of 2D bounds.</p>
-<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="quadratures/assetlife.quadratures.legendre_quadrature.html#assetlife.quadratures.legendre_quadrature" title="assetlife.quadratures.legendre_quadrature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">legendre_quadrature</span></code></a></p></td>
-<td><p>Numerical integration of <span class="math notranslate nohighlight">\(f(x)\)</span> over the interval <span class="math notranslate nohighlight">\([a,b]\)</span></p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="quadratures/assetlife.quadratures.laguerre_quadrature.html#assetlife.quadratures.laguerre_quadrature" title="assetlife.quadratures.laguerre_quadrature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">laguerre_quadrature</span></code></a></p></td>
-<td><p>Numerical integration of <span class="math notranslate nohighlight">\(f(x) * exp(-x)\)</span> over <span class="math notranslate nohighlight">\([a, \infty]\)</span>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="quadratures/assetlife.quadratures.unweighted_laguerre_quadrature.html#assetlife.quadratures.unweighted_laguerre_quadrature" title="assetlife.quadratures.unweighted_laguerre_quadrature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unweighted_laguerre_quadrature</span></code></a></p></td>
-<td><p>Numerical integration of <span class="math notranslate nohighlight">\(f(x)\)</span> over the interval <span class="math notranslate nohighlight">\([a, \infty]\)</span></p></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-<section id="typing">
-<h2>Typing<a class="headerlink" href="#typing" title="Link to this heading">#</a></h2>
-<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="typing/assetlife.typing.CovarTs.html#assetlife.typing.CovarTs" title="assetlife.typing.CovarTs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CovarTs</span></code></a></p></td>
-<td><p>Generic variadic type variable tuple used for additional model arguments, such as covariates.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="typing/assetlife.typing.CoercibleFloat64_ND.html#assetlife.typing.CoercibleFloat64_ND" title="assetlife.typing.CoercibleFloat64_ND"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CoercibleFloat64_ND</span></code></a></p></td>
-<td><p>Scalar or NumPy array coercible to <code class="docutils literal notranslate"><span class="pre">np.float64</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="typing/assetlife.typing.CoercibleFloat64_1D.html#assetlife.typing.CoercibleFloat64_1D" title="assetlife.typing.CoercibleFloat64_1D"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CoercibleFloat64_1D</span></code></a></p></td>
-<td><p>Scalar or one-dimensional NumPy array coercible to <code class="docutils literal notranslate"><span class="pre">np.float64</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="typing/assetlife.typing.Float64_ND.html#assetlife.typing.Float64_ND" title="assetlife.typing.Float64_ND"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Float64_ND</span></code></a></p></td>
-<td><p>Scalar <code class="docutils literal notranslate"><span class="pre">np.float64</span></code> or NumPy array with dtype <code class="docutils literal notranslate"><span class="pre">np.float64</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="typing/assetlife.typing.Float64_1D.html#assetlife.typing.Float64_1D" title="assetlife.typing.Float64_1D"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Float64_1D</span></code></a></p></td>
-<td><p>Scalar <code class="docutils literal notranslate"><span class="pre">np.float64</span></code> or one-dimensional NumPy array with dtype <code class="docutils literal notranslate"><span class="pre">np.float64</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="typing/assetlife.typing.Timeline.html#assetlife.typing.Timeline" title="assetlife.typing.Timeline"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Timeline</span></code></a></p></td>
-<td><p>One-dimensional timeline array with dtype <code class="docutils literal notranslate"><span class="pre">np.float64</span></code>.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="typing/assetlife.typing.Seed.html#assetlife.typing.Seed" title="assetlife.typing.Seed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Seed</span></code></a></p></td>
-<td><p>Accepted random seed inputs.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
 </section>
 
 
@@ -765,15 +684,15 @@ support automatic broadcasting of 2D bounds.</p>
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title"><span class="section-number">4. </span>Sampling</p>
+        <p class="prev-next-title"><span class="section-number">5. </span>Sampling</p>
       </div>
     </a>
     <a class="right-next"
-       href="base_class/assetlife.base.ParametricModel.html"
+       href="parametric_lifetime_models/assetlife.lifetime_models.Exponential.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">ParametricModel</p>
+        <p class="prev-next-title">Exponential</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -808,8 +727,6 @@ support automatic broadcasting of 2D bounds.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#maintenance-policies">Maintenance policies</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#built-in-datasets">Built-in datasets</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sampling">Sampling</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quadratures">Quadratures</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#typing">Typing</a></li>
 </ul>
   </nav></div>
 

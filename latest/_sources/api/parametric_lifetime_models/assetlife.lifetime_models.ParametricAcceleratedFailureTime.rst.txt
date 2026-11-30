@@ -55,12 +55,6 @@ ParametricAcceleratedFailureTime
             ~ParametricAcceleratedFailureTime.ichf
         
         
-            ~ParametricAcceleratedFailureTime.init_likelihood
-        
-        
-            ~ParametricAcceleratedFailureTime.init_params_from_time
-        
-        
             ~ParametricAcceleratedFailureTime.is_fitted
         
         

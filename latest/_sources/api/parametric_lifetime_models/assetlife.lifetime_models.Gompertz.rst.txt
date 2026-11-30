@@ -52,12 +52,6 @@ Gompertz
             ~Gompertz.ichf
         
         
-            ~Gompertz.init_likelihood
-        
-        
-            ~Gompertz.init_params_from_time
-        
-        
             ~Gompertz.is_fitted
         
         

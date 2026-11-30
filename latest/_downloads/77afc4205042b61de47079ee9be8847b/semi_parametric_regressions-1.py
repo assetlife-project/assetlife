@@ -1,17 +1,14 @@
 import matplotlib.pyplot as plt
-import numpy as np
+import polars as pl
 from assetlife.datasets import load_insulator_string
 from assetlife.lifetime_models import SemiParametricProportionalHazard
-dataset = load_insulator_string()
-covar = [
-    (dataset[name] - dataset[name].mean()) / dataset[name].std()
-    for name in ("pHCl", "pH2SO4", "HNO3")
-]
-cox = SemiParametricProportionalHazard(
-    time=dataset["time"], covar=covar,
-    event=dataset["event"], entry=dataset["entry"],
+names = ["pHCl", "pH2SO4", "HNO3"]
+dataset = load_insulator_string().with_columns(
+    (pl.col(name) - pl.col(name).mean()) / pl.col(name).std() for name in names
 )
-estimation = cox.sf(*(c[:2] for c in covar), se=False)
+cox = SemiParametricProportionalHazard(dataset, names)
+first_two = dataset.head(2)
+estimation = cox.sf(*(first_two[name].to_numpy() for name in names), se=False)
 timeline, sf_values = estimation.timeline, estimation.values
 _ = plt.plot(timeline, sf_values[0], label="asset 0")
 _ = plt.plot(timeline, sf_values[1], label="asset 1")

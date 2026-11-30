@@ -32,7 +32,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=0ebd861e" />
   
   <!-- So that users can add custom icons -->
@@ -46,7 +46,7 @@
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
-    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guides/unique_events/parametric_regressions';</script>
     <script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4.1" />
+  <meta name="docsearch:version" content="0.5.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -416,7 +416,7 @@
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">2. Unique events</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="datasets.html">2.1. Datasets</a></li>
 <li class="toctree-l2"><a class="reference internal" href="censoring_and_truncation.html">2.2. Censoring and truncation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="non_parametric_models.html">2.3. Non-parametric lifetime models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="non_parametric_models.html">2.3. Censoring and truncation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="distributions.html">2.4. Parametric distributions</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">2.5. Parametric regressions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="semi_parametric_regressions.html">2.6. Semi-parametric regressions</a></li>
@@ -427,7 +427,11 @@
 <li class="toctree-l2"><a class="reference internal" href="../stochastic_processes/renewal_reward_process.html">3.2. Renewal process with rewards</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1"><a class="reference internal" href="../sampling.html">4. Sampling</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../maintenance_policies/index.html">4. Maintenance policies</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../maintenance_policies/unique_events_policies.html">4.1. Unique events policies</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../sampling.html">5. Sampling</a></li>
 </ul>
 </div>
 </nav></div>
@@ -520,15 +524,15 @@ coefficients that cannot be compared with each other. Standardizing them first (
 mean, divide by the standard deviation, as scikit-learn’s <code class="docutils literal notranslate"><span class="pre">StandardScaler</span></code> does) puts every
 covariate on the same scale:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_insulator_string</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">insulator_data</span> <span class="o">=</span> <span class="n">load_insulator_string</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"pHCl"</span><span class="p">,</span> <span class="s2">"pH2SO4"</span><span class="p">,</span> <span class="s2">"HNO3"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"pHCl"</span><span class="p">,</span> <span class="s2">"pH2SO4"</span><span class="p">,</span> <span class="s2">"HNO3"</span><span class="p">]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">([</span><span class="n">insulator_data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span>
 <span class="go">array([0.193, 0.086, 0.06 ])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">covar</span> <span class="o">=</span> <span class="p">[</span>
-<span class="gp">... </span>    <span class="p">(</span><span class="n">insulator_data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">-</span> <span class="n">insulator_data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">/</span> <span class="n">insulator_data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
-<span class="gp">... </span>    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span>
-<span class="gp">... </span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">standardized_data</span> <span class="o">=</span> <span class="n">insulator_data</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="o">-</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">/</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span>
+<span class="gp">... </span><span class="p">)</span>
 </pre></div>
 </div>
 <p>From now on, a one-unit change of a covariate means a change of one <strong>standard deviation</strong>:
@@ -536,12 +540,10 @@ covariate on the same scale:</p>
 </section>
 <section id="fitting-a-regression">
 <h2><span class="section-number">2.5.3. </span>Fitting a regression<a class="headerlink" href="#fitting-a-regression" title="Link to this heading">#</a></h2>
-<p>Both forms are fitted the same way, with the covariates passed alongside the lifetimes:</p>
+<p>Both forms are fitted the same way, with the names of the covariate columns passed after the
+dataset:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.lifetime_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Gompertz</span><span class="p">,</span> <span class="n">ParametricProportionalHazard</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">regression</span> <span class="o">=</span> <span class="n">ParametricProportionalHazard</span><span class="p">(</span><span class="n">Gompertz</span><span class="p">())</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="n">insulator_data</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="n">covar</span><span class="p">,</span>
-<span class="gp">... </span>    <span class="n">event</span><span class="o">=</span><span class="n">insulator_data</span><span class="p">[</span><span class="s2">"event"</span><span class="p">],</span> <span class="n">entry</span><span class="o">=</span><span class="n">insulator_data</span><span class="p">[</span><span class="s2">"entry"</span><span class="p">],</span>
-<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">regression</span> <span class="o">=</span> <span class="n">ParametricProportionalHazard</span><span class="p">(</span><span class="n">Gompertz</span><span class="p">())</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">standardized_data</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">regression</span><span class="o">.</span><span class="n">get_params</span><span class="p">(),</span> <span class="mi">3</span><span class="p">)</span>
 <span class="go">array([ 0.794, -0.229,  0.195,  0.063,  0.029])</span>
 </pre></div>

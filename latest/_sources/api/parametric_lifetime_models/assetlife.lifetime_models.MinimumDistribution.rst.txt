@@ -52,12 +52,6 @@ MinimumDistribution
             ~MinimumDistribution.ichf
         
         
-            ~MinimumDistribution.init_likelihood
-        
-        
-            ~MinimumDistribution.init_params_from_time
-        
-        
             ~MinimumDistribution.is_fitted
         
         

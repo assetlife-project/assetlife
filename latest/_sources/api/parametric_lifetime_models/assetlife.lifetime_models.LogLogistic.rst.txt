@@ -52,12 +52,6 @@ LogLogistic
             ~LogLogistic.ichf
         
         
-            ~LogLogistic.init_likelihood
-        
-        
-            ~LogLogistic.init_params_from_time
-        
-        
             ~LogLogistic.is_fitted
         
         

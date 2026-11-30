@@ -52,12 +52,6 @@ Gamma
             ~Gamma.ichf
         
         
-            ~Gamma.init_likelihood
-        
-        
-            ~Gamma.init_params_from_time
-        
-        
             ~Gamma.is_fitted
         
         

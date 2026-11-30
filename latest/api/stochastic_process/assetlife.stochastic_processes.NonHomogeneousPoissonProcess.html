@@ -32,7 +32,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=0ebd861e" />
   
   <!-- So that users can add custom icons -->
@@ -46,7 +46,7 @@
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
-    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/stochastic_process/assetlife.stochastic_processes.NonHomogeneousPoissonProcess';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4.1" />
+  <meta name="docsearch:version" content="0.5.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -407,12 +407,7 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Base classes</span></p>
-<ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../base_class/assetlife.base.ParametricModel.html">ParametricModel</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../base_class/assetlife.base.MaximumLikelihoodOptimizer.html">MaximumLikelihoodOptimizer</a></li>
-</ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Parametric lifetime models</span></p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Parametric lifetime models</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../parametric_lifetime_models/assetlife.lifetime_models.Exponential.html">Exponential</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../parametric_lifetime_models/assetlife.lifetime_models.Weibull.html">Weibull</a></li>
@@ -461,22 +456,6 @@
 <li class="toctree-l1"><a class="reference internal" href="../sampling/assetlife.sampling.sample_failures_from_nhpp.html">sample_failures_from_nhpp</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../sampling/assetlife.sampling.sample_lifetimes_from_renewal_process.html">sample_lifetimes_from_renewal_process</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../sampling/assetlife.sampling.sample_process.html">sample_process</a></li>
-</ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Quadratures</span></p>
-<ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../quadratures/assetlife.quadratures.legendre_quadrature.html">legendre_quadrature</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../quadratures/assetlife.quadratures.laguerre_quadrature.html">laguerre_quadrature</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../quadratures/assetlife.quadratures.unweighted_laguerre_quadrature.html">unweighted_laguerre_quadrature</a></li>
-</ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Typing</span></p>
-<ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.CovarTs.html">CovarTs</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.CoercibleFloat64_ND.html">CoercibleFloat64_ND</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.CoercibleFloat64_1D.html">CoercibleFloat64_1D</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.Float64_ND.html">Float64_ND</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.Float64_1D.html">Float64_1D</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.Timeline.html">Timeline</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../typing/assetlife.typing.Seed.html">Seed</a></li>
 </ul>
 </div>
 </nav></div>
@@ -542,14 +521,19 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="assetlife.stochastic_processes.NonHomogeneousPoissonProcess">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">assetlife.stochastic_processes.</span></span><span class="sig-name descname"><span class="pre">NonHomogeneousPoissonProcess</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lifetime_model</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/assetlife/stochastic_processes/_non_homogeneous_poisson_process.html#NonHomogeneousPoissonProcess"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess" title="Link to this definition">#</a></dt>
-<dd><p>Non Homogeneous Poisson Process (NHPP)</p>
+<dd><p>Non-homogeneous Poisson process (NHPP).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
-<dt><strong>lifetime_model</strong><span class="classifier">ParametricLifetimeModel</span></dt><dd><p>Lifetime model that captures the NHPP intensity (lambda function) as its
-hazard function.</p>
+<dt><strong>lifetime_model</strong><span class="classifier">ParametricLifetimeModel</span></dt><dd><p>Lifetime model whose hazard function is the intensity of the process.
+To fit the process, it must be a fittable model, e.g. a distribution
+or a regression.</p>
 </dd>
-<dt><strong>fitting_results: FittingResults | None</strong></dt><dd><p>Fitting Results after fitting the NHPP with failure data.</p>
+</dl>
+</dd>
+<dt class="field-even">Attributes<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>fitting_results</strong><span class="classifier">FittingResults or None</span></dt><dd><p>Fitting results, None if the process is not fitted.</p>
 </dd>
 </dl>
 </dd>
@@ -561,7 +545,7 @@ hazard function.</p>
 <td><p>The cumulative intensity function of the process.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess.fit" title="assetlife.stochastic_processes.NonHomogeneousPoissonProcess.fit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit</span></code></a></p></td>
-<td><p>Fit the NHPP parametric model with failure observation history.</p></td>
+<td><p>Estimate the process parameters from failure observation history.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess.freeze" title="assetlife.stochastic_processes.NonHomogeneousPoissonProcess.freeze"><code class="xref py py-obj docutils literal notranslate"><span class="pre">freeze</span></code></a></p></td>
 <td><p>Return a process with additional arguments stored.</p></td>
@@ -569,25 +553,22 @@ hazard function.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess.get_params" title="assetlife.stochastic_processes.NonHomogeneousPoissonProcess.get_params"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_params</span></code></a></p></td>
 <td><p>Get the parameters of this model.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">init_likelihood</span></code></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess.intensity" title="assetlife.stochastic_processes.NonHomogeneousPoissonProcess.intensity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">intensity</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess.intensity" title="assetlife.stochastic_processes.NonHomogeneousPoissonProcess.intensity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">intensity</span></code></a></p></td>
 <td><p>The intensity function of the process.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess.is_fitted" title="assetlife.stochastic_processes.NonHomogeneousPoissonProcess.is_fitted"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_fitted</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess.is_fitted" title="assetlife.stochastic_processes.NonHomogeneousPoissonProcess.is_fitted"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_fitted</span></code></a></p></td>
 <td><p>Whether fitting results are set.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess.is_parametrized" title="assetlife.stochastic_processes.NonHomogeneousPoissonProcess.is_parametrized"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_parametrized</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess.is_parametrized" title="assetlife.stochastic_processes.NonHomogeneousPoissonProcess.is_parametrized"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_parametrized</span></code></a></p></td>
 <td><p>Whether at least one parameter value is set.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess.load" title="assetlife.stochastic_processes.NonHomogeneousPoissonProcess.load"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess.load" title="assetlife.stochastic_processes.NonHomogeneousPoissonProcess.load"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load</span></code></a></p></td>
 <td><p>Load model from pickle file.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess.save" title="assetlife.stochastic_processes.NonHomogeneousPoissonProcess.save"><code class="xref py py-obj docutils literal notranslate"><span class="pre">save</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess.save" title="assetlife.stochastic_processes.NonHomogeneousPoissonProcess.save"><code class="xref py py-obj docutils literal notranslate"><span class="pre">save</span></code></a></p></td>
 <td><p>Save model to pickle file.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess.set_params" title="assetlife.stochastic_processes.NonHomogeneousPoissonProcess.set_params"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_params</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess.set_params" title="assetlife.stochastic_processes.NonHomogeneousPoissonProcess.set_params"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_params</span></code></a></p></td>
 <td><p>Set the parameters of this model.</p></td>
 </tr>
 </tbody>
@@ -617,33 +598,55 @@ hazard function.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="assetlife.stochastic_processes.NonHomogeneousPoissonProcess.fit">
-<span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">failures</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">assets</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">covariates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partial_observations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/assetlife/stochastic_processes/_non_homogeneous_poisson_process.html#NonHomogeneousPoissonProcess.fit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess.fit" title="Link to this definition">#</a></dt>
-<dd><p>Fit the NHPP parametric model with failure observation history.</p>
-<dl class="field-list simple">
+<span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">failures</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">assets</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">covar_columns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">partial_observations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/assetlife/stochastic_processes/_non_homogeneous_poisson_process.html#NonHomogeneousPoissonProcess.fit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#assetlife.stochastic_processes.NonHomogeneousPoissonProcess.fit" title="Link to this definition">#</a></dt>
+<dd><p>Estimate the process parameters from failure observation history.</p>
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><dl class="simple">
-<dt><strong>failures</strong><span class="classifier">pd.DataFrame</span></dt><dd><p>Table of failure observed times per asset</p>
+<dd class="field-odd"><dl>
+<dt><strong>failures</strong><span class="classifier">DataFrame</span></dt><dd><p>Failure times, one row per failure, as any eager dataframe supported
+by narwhals (polars, pandas, pyarrow…). Columns are <code class="docutils literal notranslate"><span class="pre">id</span></code>, the
+asset id, and <code class="docutils literal notranslate"><span class="pre">time</span></code>, the failure time as float. Each id must be
+an asset id of <code class="docutils literal notranslate"><span class="pre">assets</span></code>. Other columns are ignored.</p>
 </dd>
-<dt><strong>assets</strong><span class="classifier">pd.DataFrame</span></dt><dd><p>Table of assets properties, including observation window and possible
-covariates</p>
+<dt><strong>assets</strong><span class="classifier">DataFrame</span></dt><dd><p>Assets, one row per asset, as any eager dataframe. Columns are
+<code class="docutils literal notranslate"><span class="pre">id</span></code>, the unique asset id, and <code class="docutils literal notranslate"><span class="pre">start</span></code> and <code class="docutils literal notranslate"><span class="pre">end</span></code>, the bounds of
+the observation window of the asset as floats. Assets may have no
+failure. Other columns are ignored, except covariates selected with
+<code class="docutils literal notranslate"><span class="pre">covar_columns</span></code>.</p>
 </dd>
-<dt><strong>covariates</strong><span class="classifier">list[str] | None, optional</span></dt><dd><p>List of columns of the asset table to use as covariates. Defaults to None.</p>
+<dt><strong>covar_columns</strong><span class="classifier">sequence of str, default ()</span></dt><dd><p>Names of the covariate columns in <code class="docutils literal notranslate"><span class="pre">assets</span></code>. Each covariate must be
+a column of floats. Covariates are required if the lifetime model is
+a regression, and forbidden if it is a distribution.</p>
 </dd>
-<dt><strong>partial_observations</strong><span class="classifier">pd.DataFrame | None, optional</span></dt><dd><p>Optional partial observations, a number of events per time window.
-Defaults to None.</p>
+<dt><strong>partial_observations</strong><span class="classifier">DataFrame, optional</span></dt><dd><p>Numbers of failures observed per time window, without failure times,
+as any eager dataframe. Columns are <code class="docutils literal notranslate"><span class="pre">id</span></code>, the asset id, <code class="docutils literal notranslate"><span class="pre">start</span></code>
+and <code class="docutils literal notranslate"><span class="pre">end</span></code>, the bounds of the time window as floats, and <code class="docutils literal notranslate"><span class="pre">count</span></code>,
+the number of failures observed in the window. Each id must be an
+asset id of <code class="docutils literal notranslate"><span class="pre">assets</span></code> and each window must be within the
+observation window of its asset. Other columns are ignored.</p>
+</dd>
+<dt><strong>**kwargs</strong></dt><dd><p>Extra keyword arguments passed to <a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html">scipy.optimize.minimize</a>,
+which searches for the parameters minimizing the negative
+log-likelihood.</p>
+<p>The additional keyword <code class="docutils literal notranslate"><span class="pre">covariance_method</span></code> controls how the
+covariance matrix of the estimated parameters is computed. Allowed
+values are <code class="docutils literal notranslate"><span class="pre">&quot;cs&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;2point&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;exact&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">False</span></code>. If
+<code class="docutils literal notranslate"><span class="pre">False</span></code>, the covariance is not estimated. If <code class="docutils literal notranslate"><span class="pre">&quot;exact&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">hess</span></code>
+must also be provided. If not set, the model’s default method is
+used.</p>
 </dd>
 </dl>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><dl class="simple">
-<dt>Self</dt><dd><p>The fitted process.</p>
+<dt><strong>self</strong><span class="classifier">NonHomogeneousPoissonProcess</span></dt><dd><p>The fitted process. Estimated parameters are set in place.</p>
 </dd>
 </dl>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
-<dt>ValueError</dt><dd><p>If covariates are given with a distribution, or missing with a
-regression.</p>
+<dt>TypeError</dt><dd><p>If the lifetime model of the process is not a fittable parametric
+lifetime model.</p>
 </dd>
 </dl>
 </dd>
@@ -663,12 +666,16 @@ regression.</p>
 <span class="go">1   2    0.0  12.0      1.2       20</span>
 <span class="go">2   3    0.0  11.5      0.8       15</span>
 <span class="go">3   4    0.0   8.0      2.0       30</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">covariates</span>
-<span class="go">['covar_1', 'covar_2']</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">partial_observations</span>
 <span class="go">    id  start  end  count</span>
 <span class="go">0   4    0.0  4.0      1</span>
 <span class="go">1   4    4.0  8.0      2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">nhpp</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">failures</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">assets</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="s2">"covar_1"</span><span class="p">,</span> <span class="s2">"covar_2"</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">partial_observations</span><span class="o">=</span><span class="n">partial_observations</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -749,12 +756,18 @@ regression.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
-<dt><strong>path: str or Path</strong></dt><dd><p>Pickle filepath.</p>
+<dt><strong>path</strong><span class="classifier">str or Path</span></dt><dd><p>Pickle filepath.</p>
 </dd>
 </dl>
 </dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><dl class="simple">
+<dt>ParametricModel</dt><dd><p>The loaded model.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
 <dt>FileNotFoundError</dt><dd><p>If the path doesn’t exist.</p>
 </dd>
 </dl>
@@ -774,7 +787,7 @@ trusted sources.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
-<dt><strong>path: str or Path</strong></dt><dd><p>Pickle filepath.</p>
+<dt><strong>path</strong><span class="classifier">str or Path</span></dt><dd><p>Pickle filepath.</p>
 </dd>
 </dl>
 </dd>
@@ -795,7 +808,7 @@ trusted sources.</p>
 </dl>
 <p class="rubric">Notes</p>
 <p><code class="docutils literal notranslate"><span class="pre">set_params</span></code> definition expects an array-like of floats. At runtime,
-complex parameters might be setted temporarily to approximate fitted
+complex parameters might be set temporarily to approximate fitted
 parameters covariance. This is contradictory to the given typing. At
 the moment, we don’t see a better solution and we believe that this is
 actually a limitation of what can be expressed in the static typesystem.</p>

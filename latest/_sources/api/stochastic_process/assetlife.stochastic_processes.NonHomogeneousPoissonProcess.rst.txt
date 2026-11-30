@@ -34,9 +34,6 @@ NonHomogeneousPoissonProcess
             ~NonHomogeneousPoissonProcess.get_params
         
         
-            ~NonHomogeneousPoissonProcess.init_likelihood
-        
-        
             ~NonHomogeneousPoissonProcess.intensity
         
         

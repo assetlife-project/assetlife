@@ -25,9 +25,6 @@ SemiParametricProportionalHazard
             ~SemiParametricProportionalHazard.get_params
         
         
-            ~SemiParametricProportionalHazard.init_likelihood
-        
-        
             ~SemiParametricProportionalHazard.sf
         
     

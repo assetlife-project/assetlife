@@ -52,12 +52,6 @@ Exponential
             ~Exponential.ichf
         
         
-            ~Exponential.init_likelihood
-        
-        
-            ~Exponential.init_params_from_time
-        
-        
             ~Exponential.is_fitted
         
         

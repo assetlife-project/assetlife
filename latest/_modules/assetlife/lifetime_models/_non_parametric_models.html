@@ -31,7 +31,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/plot_directive.css" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=0ebd861e" />
   
   <!-- So that users can add custom icons -->
@@ -45,7 +45,7 @@
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../../_static/copybutton.js?v=f281be69"></script>
-    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/assetlife/lifetime_models/_non_parametric_models';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4.1" />
+  <meta name="docsearch:version" content="0.5.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -447,16 +447,24 @@
   <h1>Source code for assetlife.lifetime_models._non_parametric_models</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""Nonparametric lifetime models."""</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">NamedTuple</span><span class="p">,</span> <span class="n">TypeVar</span><span class="p">,</span> <span class="n">final</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.axes</span><span class="w"> </span><span class="kn">import</span> <span class="n">Axes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">narwhals.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntoDataFrame</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">optype.numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Array1D</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.lifetime_models._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">_plot_probability_function</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">_plot_probability_function</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._datasets_validation</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">validate_complete_time</span><span class="p">,</span>
+    <span class="n">validate_non_parametric_data</span><span class="p">,</span>
+<span class="p">)</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">NonParametricEstimation</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Estimation of a function: timeline, values and standard errors."""</span>
+
     <span class="n">timeline</span><span class="p">:</span> <span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
     <span class="n">values</span><span class="p">:</span> <span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
     <span class="n">se</span><span class="p">:</span> <span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
@@ -467,7 +475,7 @@
 
 <span class="k">class</span><span class="w"> </span><span class="nc">NonParametricLifetimeModel</span><span class="p">[</span><span class="n">KT</span><span class="p">:</span> <span class="nb">str</span><span class="p">]:</span>
     <span class="n">_ci_bounds</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
-    <span class="n">_estimations</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">KT</span><span class="p">,</span> <span class="n">NonParametricEstimation</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span>
+    <span class="n">_estimations</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">KT</span><span class="p">,</span> <span class="n">NonParametricEstimation</span><span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_estimations</span> <span class="o">=</span> <span class="p">{}</span>
@@ -541,12 +549,25 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    time : ndarray</span>
-<span class="sd">        Observed lifetime values.</span>
+<span class="sd">    dataset : DataFrame</span>
+<span class="sd">        Lifetime observations, one row per observation, as any eager dataframe</span>
+<span class="sd">        supported by narwhals (polars, pandas, pyarrow...), with a ``time``</span>
+<span class="sd">        column of floats. All times are taken as complete lifetimes: ``event``,</span>
+<span class="sd">        ``entry`` and other columns are ignored.</span>
+<span class="sd">    lifetime_columns : mapping of str to str, optional</span>
+<span class="sd">        Column name of the ``"time"`` field in ``dataset``, as</span>
+<span class="sd">        ``{"time": column_name}``. If not given, ``time`` is looked up under</span>
+<span class="sd">        its own name.</span>
 <span class="sd">    """</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">dataset</span><span class="p">:</span> <span class="n">IntoDataFrame</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">lifetime_columns</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="n">time</span> <span class="o">=</span> <span class="n">validate_complete_time</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">lifetime_columns</span><span class="o">=</span><span class="n">lifetime_columns</span><span class="p">)</span>
         <span class="n">timeline</span><span class="p">,</span> <span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">return_counts</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">timeline</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="n">timeline</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
         <span class="n">cdf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">counts</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span>
@@ -556,7 +577,7 @@
 
 <div class="viewcode-block" id="ECDF.sf">
 <a class="viewcode-back" href="../../../api/nonparametric_lifetime_models/assetlife.lifetime_models.ECDF.html#assetlife.lifetime_models.ECDF.sf">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">sf</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NonParametricEstimation</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sf</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NonParametricEstimation</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        The estimation of the survival function.</span>
 
@@ -566,12 +587,12 @@
 <span class="sd">            A tuple containing the timeline, the estimated values and the</span>
 <span class="sd">            estimated standard errors.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_estimations</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sf"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_estimations</span><span class="p">[</span><span class="s2">"sf"</span><span class="p">]</span></div>
 
 
 <div class="viewcode-block" id="ECDF.cdf">
 <a class="viewcode-back" href="../../../api/nonparametric_lifetime_models/assetlife.lifetime_models.ECDF.html#assetlife.lifetime_models.ECDF.cdf">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">cdf</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NonParametricEstimation</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">cdf</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NonParametricEstimation</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        The estimation of the cumulative distribution function.</span>
 
@@ -581,7 +602,7 @@
 <span class="sd">            A tuple containing the timeline, the estimated values and the</span>
 <span class="sd">            estimated standard errors.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_estimations</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cdf"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_estimations</span><span class="p">[</span><span class="s2">"cdf"</span><span class="p">]</span></div>
 </div>
 
 
@@ -597,23 +618,31 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    time : ndarray</span>
-<span class="sd">        Observed lifetime values.</span>
-<span class="sd">    event : ndarray of boolean values (1d), default is None</span>
-<span class="sd">        Boolean indicators tagging lifetime values as right censored or complete.</span>
-<span class="sd">    entry : ndarray of float (1d), default is None</span>
-<span class="sd">        Left truncations applied to lifetime values.</span>
+<span class="sd">    dataset : DataFrame</span>
+<span class="sd">        Lifetime observations, one row per observation, as any eager dataframe</span>
+<span class="sd">        supported by narwhals (polars, pandas, pyarrow...). Lifetimes are</span>
+<span class="sd">        complete or right-censored, given as a ``time`` column of floats. An</span>
+<span class="sd">        optional ``event`` column of booleans tells whether each lifetime is a</span>
+<span class="sd">        failure (``True``) or right-censored (``False``). If ``event`` is</span>
+<span class="sd">        missing, all lifetimes are complete. An optional ``entry`` column of</span>
+<span class="sd">        floats holds left truncation values (``0.`` if missing): an observation</span>
+<span class="sd">        is at risk at time ``t`` if ``entry &lt; t &lt;= time``. Other columns are</span>
+<span class="sd">        ignored.</span>
+<span class="sd">    lifetime_columns : mapping of str to str, optional</span>
+<span class="sd">        Column name of each lifetime field in ``dataset``, as</span>
+<span class="sd">        ``{field: column_name}``, e.g. ``{"time": "duration", "event": "failed"}``.</span>
+<span class="sd">        Fields are ``"time"``, ``"event"`` and ``"entry"``. Fields not given</span>
+<span class="sd">        are looked up under their own name.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    For a given time instant :math:`t` and :math:`n` total observations, this</span>
-<span class="sd">    estimator is defined as:</span>
+<span class="sd">    For a given time :math:`t`, this estimator is defined as:</span>
 
 <span class="sd">    .. math::</span>
 
 <span class="sd">        \hat{S}(t) = \prod_{i: t_i \leq t} \left( 1 - \frac{d_i}{n_i}\right)</span>
 
-<span class="sd">    where :math:`d_i` is the number of failures until :math:`t_i` and</span>
+<span class="sd">    where :math:`d_i` is the number of failures at :math:`t_i` and</span>
 <span class="sd">    :math:`n_i` is the number of assets at risk just prior to :math:`t_i`.</span>
 
 <span class="sd">    The variance estimation is obtained by:</span>
@@ -638,29 +667,19 @@
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="n">time</span><span class="p">:</span> <span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span>
-        <span class="n">event</span><span class="p">:</span> <span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">entry</span><span class="p">:</span> <span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">dataset</span><span class="p">:</span> <span class="n">IntoDataFrame</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">lifetime_columns</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">event</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">event</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">time</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">entry</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">entry</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">time</span><span class="p">)</span>
-
-        <span class="n">timeline</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">time</span><span class="p">)</span>
-
-        <span class="n">n</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="p">(</span><span class="n">timeline</span> <span class="o">&lt;=</span> <span class="n">time</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="n">timeline</span> <span class="o">&gt;=</span> <span class="n">entry</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
-        <span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-
-        <span class="n">d</span> <span class="o">=</span> <span class="p">((</span><span class="n">time</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="n">timeline</span><span class="p">)</span> <span class="o">*</span> <span class="n">event</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">validate_non_parametric_data</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">lifetime_columns</span><span class="o">=</span><span class="n">lifetime_columns</span><span class="p">)</span>
+        <span class="n">timeline</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">timeline</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">nb_at_risk</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">nb_failures</span>
         <span class="n">sf</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">d</span> <span class="o">/</span> <span class="n">n</span><span class="p">)</span><span class="o">.</span><span class="n">cumprod</span><span class="p">()</span>
-
-        <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
-            <span class="n">var</span> <span class="o">=</span> <span class="p">(</span><span class="n">sf</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">d</span> <span class="o">/</span> <span class="p">(</span><span class="n">n</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="n">d</span><span class="p">)))</span><span class="o">.</span><span class="n">cumsum</span><span class="p">()</span>
-            <span class="n">var</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">n</span> <span class="o">&gt;</span> <span class="n">d</span><span class="p">,</span> <span class="n">var</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="c1"># Greenwood terms, 0 where everyone at risk fails (sf is then 0)</span>
+        <span class="n">terms</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">divide</span><span class="p">(</span>
+            <span class="n">d</span><span class="p">,</span> <span class="n">n</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="n">d</span><span class="p">),</span> <span class="n">out</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">timeline</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span> <span class="n">where</span><span class="o">=</span><span class="n">n</span> <span class="o">&gt;</span> <span class="n">d</span>
+        <span class="p">)</span>
+        <span class="n">var</span> <span class="o">=</span> <span class="n">sf</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">terms</span><span class="o">.</span><span class="n">cumsum</span><span class="p">()</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_estimations</span><span class="p">[</span><span class="s2">"sf"</span><span class="p">]</span> <span class="o">=</span> <span class="n">NonParametricEstimation</span><span class="p">(</span>
             <span class="n">np</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="n">timeline</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
@@ -670,7 +689,7 @@
 
 <div class="viewcode-block" id="KaplanMeier.sf">
 <a class="viewcode-back" href="../../../api/nonparametric_lifetime_models/assetlife.lifetime_models.KaplanMeier.html#assetlife.lifetime_models.KaplanMeier.sf">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">sf</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NonParametricEstimation</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sf</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NonParametricEstimation</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        The estimation of the survival function.</span>
 
@@ -680,7 +699,7 @@
 <span class="sd">            A tuple containing the timeline, the estimated values and the</span>
 <span class="sd">            estimated standard errors.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_estimations</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sf"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_estimations</span><span class="p">[</span><span class="s2">"sf"</span><span class="p">]</span></div>
 </div>
 
 
@@ -696,23 +715,31 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    time : ndarray</span>
-<span class="sd">        Observed lifetime values.</span>
-<span class="sd">    event : ndarray of boolean values (1d), default is None</span>
-<span class="sd">        Boolean indicators tagging lifetime values as right censored or complete.</span>
-<span class="sd">    entry : ndarray of float (1d), default is None</span>
-<span class="sd">        Left truncations applied to lifetime values.</span>
+<span class="sd">    dataset : DataFrame</span>
+<span class="sd">        Lifetime observations, one row per observation, as any eager dataframe</span>
+<span class="sd">        supported by narwhals (polars, pandas, pyarrow...). Lifetimes are</span>
+<span class="sd">        complete or right-censored, given as a ``time`` column of floats. An</span>
+<span class="sd">        optional ``event`` column of booleans tells whether each lifetime is a</span>
+<span class="sd">        failure (``True``) or right-censored (``False``). If ``event`` is</span>
+<span class="sd">        missing, all lifetimes are complete. An optional ``entry`` column of</span>
+<span class="sd">        floats holds left truncation values (``0.`` if missing): an observation</span>
+<span class="sd">        is at risk at time ``t`` if ``entry &lt; t &lt;= time``. Other columns are</span>
+<span class="sd">        ignored.</span>
+<span class="sd">    lifetime_columns : mapping of str to str, optional</span>
+<span class="sd">        Column name of each lifetime field in ``dataset``, as</span>
+<span class="sd">        ``{field: column_name}``, e.g. ``{"time": "duration", "event": "failed"}``.</span>
+<span class="sd">        Fields are ``"time"``, ``"event"`` and ``"entry"``. Fields not given</span>
+<span class="sd">        are looked up under their own name.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
-<span class="sd">    For a given time instant :math:`t` and :math:`n` total observations, this</span>
-<span class="sd">    estimator is defined as:</span>
+<span class="sd">    For a given time :math:`t`, this estimator is defined as:</span>
 
 <span class="sd">    .. math::</span>
 
 <span class="sd">        \hat{H}(t) = \sum_{i: t_i \leq t} \frac{d_i}{n_i}</span>
 
-<span class="sd">    where :math:`d_i` is the number of failures until :math:`t_i` and</span>
+<span class="sd">    where :math:`d_i` is the number of failures at :math:`t_i` and</span>
 <span class="sd">    :math:`n_i` is the number of assets at risk just prior to :math:`t_i`.</span>
 
 <span class="sd">    The variance estimation is obtained by:</span>
@@ -739,29 +766,15 @@
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="n">time</span><span class="p">:</span> <span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span>
-        <span class="n">event</span><span class="p">:</span> <span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">entry</span><span class="p">:</span> <span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">dataset</span><span class="p">:</span> <span class="n">IntoDataFrame</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">lifetime_columns</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">event</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">event</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">time</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">entry</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">entry</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">time</span><span class="p">)</span>
-
-        <span class="n">timeline</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">time</span><span class="p">)</span>
-
-        <span class="n">n</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="p">(</span><span class="n">timeline</span> <span class="o">&lt;=</span> <span class="n">time</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span> <span class="o">*</span> <span class="p">(</span><span class="n">timeline</span> <span class="o">&gt;=</span> <span class="n">entry</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
-        <span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-
-        <span class="n">d</span> <span class="o">=</span> <span class="p">((</span><span class="n">time</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="n">timeline</span><span class="p">)</span> <span class="o">*</span> <span class="n">event</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-
+        <span class="n">data</span> <span class="o">=</span> <span class="n">validate_non_parametric_data</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">lifetime_columns</span><span class="o">=</span><span class="n">lifetime_columns</span><span class="p">)</span>
+        <span class="n">timeline</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">timeline</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">nb_at_risk</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">nb_failures</span>
         <span class="n">chf</span> <span class="o">=</span> <span class="p">(</span><span class="n">d</span> <span class="o">/</span> <span class="n">n</span><span class="p">)</span><span class="o">.</span><span class="n">cumsum</span><span class="p">()</span>
-
-        <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
-            <span class="n">var</span> <span class="o">=</span> <span class="p">(</span><span class="n">d</span> <span class="o">/</span> <span class="n">n</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">cumsum</span><span class="p">()</span>
+        <span class="n">var</span> <span class="o">=</span> <span class="p">(</span><span class="n">d</span> <span class="o">/</span> <span class="n">n</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">cumsum</span><span class="p">()</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_estimations</span><span class="p">[</span><span class="s2">"chf"</span><span class="p">]</span> <span class="o">=</span> <span class="n">NonParametricEstimation</span><span class="p">(</span>
             <span class="n">np</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="n">timeline</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
@@ -771,7 +784,7 @@
 
 <div class="viewcode-block" id="NelsonAalen.chf">
 <a class="viewcode-back" href="../../../api/nonparametric_lifetime_models/assetlife.lifetime_models.NelsonAalen.html#assetlife.lifetime_models.NelsonAalen.chf">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">chf</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NonParametricEstimation</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">chf</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NonParametricEstimation</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        The estimation of the cumulative hazard function.</span>
 
@@ -781,7 +794,7 @@
 <span class="sd">            A tuple containing the timeline, the estimated values and the</span>
 <span class="sd">            estimated standard errors.</span>
 <span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_estimations</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"chf"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_estimations</span><span class="p">[</span><span class="s2">"chf"</span><span class="p">]</span></div>
 </div>
 
 </pre></div>

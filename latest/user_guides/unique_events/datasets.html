@@ -32,7 +32,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=0ebd861e" />
   
   <!-- So that users can add custom icons -->
@@ -46,7 +46,7 @@
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
-    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guides/unique_events/datasets';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
@@ -65,7 +65,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4.1" />
+  <meta name="docsearch:version" content="0.5.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -415,7 +415,7 @@
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">2. Unique events</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">2.1. Datasets</a></li>
 <li class="toctree-l2"><a class="reference internal" href="censoring_and_truncation.html">2.2. Censoring and truncation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="non_parametric_models.html">2.3. Non-parametric lifetime models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="non_parametric_models.html">2.3. Censoring and truncation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="distributions.html">2.4. Parametric distributions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="parametric_regressions.html">2.5. Parametric regressions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="semi_parametric_regressions.html">2.6. Semi-parametric regressions</a></li>
@@ -426,7 +426,11 @@
 <li class="toctree-l2"><a class="reference internal" href="../stochastic_processes/renewal_reward_process.html">3.2. Renewal process with rewards</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1"><a class="reference internal" href="../sampling.html">4. Sampling</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../maintenance_policies/index.html">4. Maintenance policies</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../maintenance_policies/unique_events_policies.html">4.1. Unique events policies</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../sampling.html">5. Sampling</a></li>
 </ul>
 </div>
 </nav></div>
@@ -493,7 +497,7 @@
   <section id="datasets">
 <h1><span class="section-number">2.1. </span>Datasets<a class="headerlink" href="#datasets" title="Link to this heading">#</a></h1>
 <p>AssetLife contains three example datasets under <code class="docutils literal notranslate"><span class="pre">assetlife.datasets</span></code>, all about
-power-grid equipment lifetime data. Each one is loaded as a NumPy <a class="reference external" href="https://numpy.org/doc/stable/user/basics.rec.html">structured array</a> with three fields (see
+power-grid equipment lifetime data. Each one is loaded as a <a class="reference external" href="https://pola.rs/">polars</a> <code class="docutils literal notranslate"><span class="pre">DataFrame</span></code>, one row per asset, with three columns (see
 <a class="reference internal" href="censoring_and_truncation.html"><span class="doc">Censoring and truncation</span></a> for what they mean):</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">time</span></code>: the observed lifetime values.</p></li>
@@ -508,8 +512,8 @@ the end of the observation window).</p></li>
 automatically interrupts the current when a fault such as a short circuit is detected.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_circuit_breaker</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">dataset</span> <span class="o">=</span> <span class="n">load_circuit_breaker</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">dataset</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">names</span>
-<span class="go">('time', 'event', 'entry')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dataset</span><span class="o">.</span><span class="n">columns</span>
+<span class="go">['time', 'event', 'entry']</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">dataset</span><span class="p">)</span>
 <span class="go">4204</span>
 </pre></div>
@@ -521,8 +525,8 @@ automatically interrupts the current when a fault such as a short circuit is det
 for instance stepping it up for long-distance transmission or down for distribution.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_power_transformer</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">dataset</span> <span class="o">=</span> <span class="n">load_power_transformer</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">dataset</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">names</span>
-<span class="go">('time', 'event', 'entry')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dataset</span><span class="o">.</span><span class="n">columns</span>
+<span class="go">['time', 'event', 'entry']</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">dataset</span><span class="p">)</span>
 <span class="go">1650</span>
 </pre></div>
@@ -534,8 +538,8 @@ for instance stepping it up for long-distance transmission or down for distribut
 its tower while keeping it electrically isolated from it.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_insulator_string</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">dataset</span> <span class="o">=</span> <span class="n">load_insulator_string</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">dataset</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">names</span>
-<span class="go">('time', 'event', 'entry', 'pHCl', 'pH2SO4', 'HNO3')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dataset</span><span class="o">.</span><span class="n">columns</span>
+<span class="go">['time', 'event', 'entry', 'pHCl', 'pH2SO4', 'HNO3']</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">dataset</span><span class="p">)</span>
 <span class="go">12000</span>
 </pre></div>
@@ -544,6 +548,10 @@ its tower while keeping it electrically isolated from it.</p>
 the insulators are exposed to, which may accelerate their degradation. Used for both the parametric
 regression (<a class="reference internal" href="parametric_regressions.html"><span class="doc">Parametric regressions</span></a>) and the semi-parametric Cox
 model (<a class="reference internal" href="semi_parametric_regressions.html"><span class="doc">Semi-parametric regressions</span></a>).</p>
+<p>Your own data does not need to be in polars: <code class="docutils literal notranslate"><span class="pre">fit</span></code> and the non-parametric estimators accept
+any eager dataframe supported by <a class="reference external" href="https://narwhals-dev.github.io/narwhals/">narwhals</a>, such as
+pandas or pyarrow. Columns may also have other names, mapped with <code class="docutils literal notranslate"><span class="pre">lifetime_columns</span></code>, e.g.
+<code class="docutils literal notranslate"><span class="pre">lifetime_columns={&quot;time&quot;:</span> <span class="pre">&quot;duration&quot;,</span> <span class="pre">&quot;event&quot;:</span> <span class="pre">&quot;failed&quot;}</span></code>.</p>
 </section>
 </section>
 

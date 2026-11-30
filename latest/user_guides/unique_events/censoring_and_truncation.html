@@ -32,7 +32,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=0ebd861e" />
   
   <!-- So that users can add custom icons -->
@@ -46,7 +46,7 @@
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=f281be69"></script>
-    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guides/unique_events/censoring_and_truncation';</script>
     <script>
@@ -61,12 +61,12 @@
     <link rel="icon" href="../../_static/assetlife-icon-color.svg"/>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="2.3. Non-parametric lifetime models" href="non_parametric_models.html" />
+    <link rel="next" title="2.3. Censoring and truncation" href="non_parametric_models.html" />
     <link rel="prev" title="2.1. Datasets" href="datasets.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4.1" />
+  <meta name="docsearch:version" content="0.5.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -416,7 +416,7 @@
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">2. Unique events</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="datasets.html">2.1. Datasets</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">2.2. Censoring and truncation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="non_parametric_models.html">2.3. Non-parametric lifetime models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="non_parametric_models.html">2.3. Censoring and truncation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="distributions.html">2.4. Parametric distributions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="parametric_regressions.html">2.5. Parametric regressions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="semi_parametric_regressions.html">2.6. Semi-parametric regressions</a></li>
@@ -427,7 +427,11 @@
 <li class="toctree-l2"><a class="reference internal" href="../stochastic_processes/renewal_reward_process.html">3.2. Renewal process with rewards</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1"><a class="reference internal" href="../sampling.html">4. Sampling</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../maintenance_policies/index.html">4. Maintenance policies</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../maintenance_policies/unique_events_policies.html">4.1. Unique events policies</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../sampling.html">5. Sampling</a></li>
 </ul>
 </div>
 </nav></div>
@@ -501,7 +505,7 @@ The event might not have occurred when the study ends, monitoring starts after s
 have already been in service for a while, and dates are sometimes only approximately known.
 Any of these turns a simple “event at time <span class="math notranslate nohighlight">\(t\)</span>” record into something less direct, and
 ignoring that distinction leads to systematically wrong estimates. AssetLife handles it
-through three arguments, <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">event</span></code> and <code class="docutils literal notranslate"><span class="pre">entry</span></code>.</p>
+through three columns of the dataset, <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">event</span></code> and <code class="docutils literal notranslate"><span class="pre">entry</span></code>.</p>
 <section id="the-observation-scheme">
 <h2><span class="section-number">2.2.1. </span>The observation scheme<a class="headerlink" href="#the-observation-scheme" title="Link to this heading">#</a></h2>
 <p>For each asset, four dates matter: when the <em>observation window</em> starts (<span class="math notranslate nohighlight">\(t_{start}\)</span>)
@@ -525,25 +529,28 @@ already failed before <span class="math notranslate nohighlight">\(t_{start}\)</
 </figure>
 <p>AssetLife’s <code class="docutils literal notranslate"><span class="pre">event</span></code>/<code class="docutils literal notranslate"><span class="pre">entry</span></code> pair covers the two cases that dominate industrial asset data
 (right-censoring and left-truncation). The rarer cases, left-censoring (asset 2 above) and
-interval-censoring, are expressed by giving <code class="docutils literal notranslate"><span class="pre">time</span></code> as intervals instead of durations, see
+interval-censoring, are expressed by giving intervals instead of durations, see
 <a class="reference internal" href="#left-censoring">Left censoring</a> and <a class="reference internal" href="#interval-censoring">Interval censoring</a>.</p>
 </section>
 <section id="right-censoring">
 <h2><span class="section-number">2.2.2. </span>Right censoring<a class="headerlink" href="#right-censoring" title="Link to this heading">#</a></h2>
 <p>An observation is <strong>right-censored</strong> when the actual event time is unknown: the event had
 not occurred yet the last time the asset was observed, so all we know is that its lifetime is
-<em>at least</em> <code class="docutils literal notranslate"><span class="pre">time</span></code>. This is flagged with <code class="docutils literal notranslate"><span class="pre">event=False</span></code>, while <code class="docutils literal notranslate"><span class="pre">event=True</span></code> means the
-event was observed at <code class="docutils literal notranslate"><span class="pre">time</span></code>.</p>
+<em>at least</em> <code class="docutils literal notranslate"><span class="pre">time</span></code>. This is flagged with <code class="docutils literal notranslate"><span class="pre">event</span></code> set to <code class="docutils literal notranslate"><span class="pre">False</span></code>, while <code class="docutils literal notranslate"><span class="pre">True</span></code> means
+the event was observed at <code class="docutils literal notranslate"><span class="pre">time</span></code>.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">load_power_transformer</span></code> dataset (see <a class="reference internal" href="datasets.html"><span class="doc">Datasets</span></a>), where the event is a failure,
 has both kinds of rows:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_power_transformer</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_power_transformer</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">dataset</span> <span class="o">=</span> <span class="n">load_power_transformer</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">dataset</span><span class="p">[</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"event"</span><span class="p">]</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"entry"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)][:</span><span class="mi">2</span><span class="p">]</span>  <span class="c1"># observed failures</span>
-<span class="go">array([(12.4,  True, 0.), (12.6,  True, 0.)],</span>
-<span class="go">      dtype=[('time', '&lt;f8'), ('event', '?'), ('entry', '&lt;f8')])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">dataset</span><span class="p">[</span><span class="o">~</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"event"</span><span class="p">]</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"entry"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)][:</span><span class="mi">2</span><span class="p">]</span>  <span class="c1"># still in service at "time"</span>
-<span class="go">array([(21.6, False, 0.), ( 4.2, False, 0.)],</span>
-<span class="go">      dtype=[('time', '&lt;f8'), ('event', '?'), ('entry', '&lt;f8')])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dataset</span><span class="o">.</span><span class="n">columns</span>
+<span class="go">['time', 'event', 'entry']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">observed</span> <span class="o">=</span> <span class="n">dataset</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"event"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"entry"</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">observed</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">rows</span><span class="p">()</span>  <span class="c1"># observed failures: (time, event, entry)</span>
+<span class="go">[(12.4, True, 0.0), (12.6, True, 0.0)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">censored</span> <span class="o">=</span> <span class="n">dataset</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="o">~</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"event"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"entry"</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">censored</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">rows</span><span class="p">()</span>  <span class="c1"># still in service at "time"</span>
+<span class="go">[(21.6, False, 0.0), (4.2, False, 0.0)]</span>
 </pre></div>
 </div>
 </section>
@@ -551,12 +558,12 @@ has both kinds of rows:</p>
 <h2><span class="section-number">2.2.3. </span>Left truncation<a class="headerlink" href="#left-truncation" title="Link to this heading">#</a></h2>
 <p>An observation is <strong>left-truncated</strong> when the asset had already reached some age without the
 event occurring before it was observed. For instance, monitoring only started once a
-transformer had already been in service for a while. This is captured with the <code class="docutils literal notranslate"><span class="pre">entry</span></code> field:
+transformer had already been in service for a while. This is captured with the <code class="docutils literal notranslate"><span class="pre">entry</span></code> column:
 the age at which the asset entered observation (<code class="docutils literal notranslate"><span class="pre">entry=0</span></code> if it was observed from the start
 of its lifetime).</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">dataset</span><span class="p">[</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"event"</span><span class="p">]</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"entry"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)][:</span><span class="mi">2</span><span class="p">]</span>
-<span class="go">array([(34.3,  True, 34.), (45.1,  True, 44.)],</span>
-<span class="go">      dtype=[('time', '&lt;f8'), ('event', '?'), ('entry', '&lt;f8')])</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">truncated</span> <span class="o">=</span> <span class="n">dataset</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"event"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"entry"</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">truncated</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">rows</span><span class="p">()</span>
+<span class="go">[(34.3, True, 34.0), (45.1, True, 44.0)]</span>
 </pre></div>
 </div>
 <p>Here, both transformers were already 34 and 44 (respectively) units old when they were
@@ -576,42 +583,49 @@ date that was never recorded, so all that is known is that its lifetime is <em>a
 at which the failure was noticed.</p>
 <p><code class="docutils literal notranslate"><span class="pre">event</span></code> cannot express this, since it only distinguishes “event at <code class="docutils literal notranslate"><span class="pre">time</span></code>” from “no event
 yet at <code class="docutils literal notranslate"><span class="pre">time</span></code>”. A left-censored observation is written as an interval whose lower bound is
-the start of the asset’s lifetime, <code class="docutils literal notranslate"><span class="pre">[0.,</span> <span class="pre">b]</span></code>, see <a class="reference internal" href="#interval-censoring">Interval censoring</a>.</p>
+the start of the asset’s lifetime, <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">b]</span></code>, see <a class="reference internal" href="#interval-censoring">Interval censoring</a>.</p>
 </section>
 <section id="interval-censoring">
 <h2><span class="section-number">2.2.5. </span>Interval censoring<a class="headerlink" href="#interval-censoring" title="Link to this heading">#</a></h2>
 <p>An observation is <strong>interval-censored</strong> when the event date is known to fall between two
 dates and no better than that, typically between two periodic inspections. Left censoring is
 the special case where the lower bound is the start of the asset’s lifetime. Both are passed
-by giving <code class="docutils literal notranslate"><span class="pre">time</span></code> as a <strong>two-column array</strong> of interval bounds instead of a one-dimensional
-array of durations. Each row is then read as <span class="math notranslate nohighlight">\([a_i, b_i]\)</span>, the event being somewhere
-in between:</p>
+by giving the interval bounds in two columns, <code class="docutils literal notranslate"><span class="pre">time_inf</span></code> and <code class="docutils literal notranslate"><span class="pre">time_sup</span></code>, instead of a
+<code class="docutils literal notranslate"><span class="pre">time</span></code> column. Each row is then read as <span class="math notranslate nohighlight">\([a_i, b_i]\)</span>, the event being somewhere in
+between, and <code class="docutils literal notranslate"><span class="pre">event</span></code> must not be given:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
-<col style="width: 30.0%" />
+<col style="width: 15.0%" />
+<col style="width: 15.0%" />
 <col style="width: 70.0%" />
 </colgroup>
 <thead>
-<tr class="row-odd"><th class="head"><p>Row</p></th>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">time_inf</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">time_sup</span></code></p></th>
 <th class="head"><p>Meaning</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[t,</span> <span class="pre">t]</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">t</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">t</span></code></p></td>
 <td><p>event observed at <code class="docutils literal notranslate"><span class="pre">t</span></code> (complete observation)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">[a,</span> <span class="pre">b]</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">a</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">b</span></code></p></td>
 <td><p>event between <code class="docutils literal notranslate"><span class="pre">a</span></code> and <code class="docutils literal notranslate"><span class="pre">b</span></code> (interval censoring)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[0.,</span> <span class="pre">b]</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">b</span></code></p></td>
 <td><p>event before <code class="docutils literal notranslate"><span class="pre">b</span></code>, exact date unknown (left censoring)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">[a,</span> <span class="pre">np.inf]</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">a</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">inf</span></code></p></td>
 <td><p>no event yet at <code class="docutils literal notranslate"><span class="pre">a</span></code> (right censoring)</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p>The <code class="docutils literal notranslate"><span class="pre">entry</span></code> column still holds left truncation values, as for durations.</p>
 </section>
 <section id="why-getting-this-right-matters">
 <h2><span class="section-number">2.2.6. </span>Why getting this right matters<a class="headerlink" href="#why-getting-this-right-matters" title="Link to this heading">#</a></h2>
@@ -638,17 +652,17 @@ accounts for both directly in its likelihood.</p>
 </section>
 <section id="fitting-with-censoring-and-truncation">
 <h2><span class="section-number">2.2.7. </span>Fitting with censoring and truncation<a class="headerlink" href="#fitting-with-censoring-and-truncation" title="Link to this heading">#</a></h2>
-<p>Both are passed to <code class="docutils literal notranslate"><span class="pre">fit</span></code> together: AssetLife builds the correct likelihood contribution for
-each row depending on its <code class="docutils literal notranslate"><span class="pre">event</span></code>/<code class="docutils literal notranslate"><span class="pre">entry</span></code> combination:</p>
+<p>Both are read by <code class="docutils literal notranslate"><span class="pre">fit</span></code> from the same dataset: AssetLife builds the correct likelihood
+contribution for each row depending on its <code class="docutils literal notranslate"><span class="pre">event</span></code>/<code class="docutils literal notranslate"><span class="pre">entry</span></code> combination:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.lifetime_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Weibull</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">weibull</span> <span class="o">=</span> <span class="n">Weibull</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="n">event</span><span class="o">=</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"event"</span><span class="p">],</span> <span class="n">entry</span><span class="o">=</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"entry"</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">weibull</span> <span class="o">=</span> <span class="n">Weibull</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">dataset</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">weibull</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span>
 <span class="go">array([3.46597396, 0.0122785 ])</span>
 </pre></div>
 </div>
 <p>Dropping <code class="docutils literal notranslate"><span class="pre">entry</span></code> (i.e. ignoring the left truncation) changes the fitted parameters, since
 the model is then implicitly assuming every asset was observed from the start of its lifetime:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">weibull_no_truncation</span> <span class="o">=</span> <span class="n">Weibull</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="n">event</span><span class="o">=</span><span class="n">dataset</span><span class="p">[</span><span class="s2">"event"</span><span class="p">])</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">weibull_no_truncation</span> <span class="o">=</span> <span class="n">Weibull</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">dataset</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"entry"</span><span class="p">))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">weibull_no_truncation</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span>
 <span class="go">array([4.11911713, 0.0122451 ])</span>
 </pre></div>
@@ -680,7 +694,7 @@ the model is then implicitly assuming every asset was observed from the start of
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title"><span class="section-number">2.3. </span>Non-parametric lifetime models</p>
+        <p class="prev-next-title"><span class="section-number">2.3. </span>Censoring and truncation</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

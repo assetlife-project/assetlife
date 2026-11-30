@@ -4,9 +4,7 @@ from assetlife.datasets import load_circuit_breaker
 from assetlife.lifetime_models import Weibull
 from assetlife.policies import AgeReplacementPolicy
 dataset = load_circuit_breaker()
-weibull = Weibull().fit(
-    dataset["time"], event=dataset["event"], entry=dataset["entry"]
-)
+weibull = Weibull().fit(dataset)
 policy = AgeReplacementPolicy(weibull)
 ar_star = policy.compute_optimal_ar(cf=11., cp=3., discounting_rate=0.04)
 rng = np.random.default_rng(42)

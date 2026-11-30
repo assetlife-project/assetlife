@@ -31,7 +31,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/plot_directive.css" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=0ebd861e" />
   
   <!-- So that users can add custom icons -->
@@ -45,7 +45,7 @@
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../../_static/copybutton.js?v=f281be69"></script>
-    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/assetlife/lifetime_models/_parametric_regressions';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.4.1" />
+  <meta name="docsearch:version" content="0.5.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -445,18 +445,17 @@
                 <article class="bd-article">
                   
   <h1>Source code for assetlife.lifetime_models._parametric_regressions</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Lifetime regression</span>
+<span></span><span class="sd">"""Parametric lifetime regressions.</span>
 
-<span class="sd">Notes</span>
-<span class="sd">-----</span>
-<span class="sd">This module contains two parametric lifetime regressions.</span>
-<span class="sd">ProportionalHazard is not Cox regression (Cox is semiparametric).</span>
+<span class="sd">Proportional hazard and accelerated failure time regressions, whose baseline</span>
+<span class="sd">is a lifetime distribution. For the semi-parametric Cox regression, see</span>
+<span class="sd">``SemiParametricProportionalHazard``.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Self</span><span class="p">,</span> <span class="n">final</span><span class="p">,</span> <span class="n">override</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -465,87 +464,20 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._base</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">FittableParametricLifetimeModel</span><span class="p">,</span>
-    <span class="n">LifetimeData</span><span class="p">,</span>
-    <span class="n">LifetimeLikelihood</span><span class="p">,</span>
     <span class="n">ParametricLifetimeModel</span><span class="p">,</span>
     <span class="n">document_args</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">._distributions</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">Gamma</span><span class="p">,</span>
-    <span class="n">LifetimeDistribution</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">FitConfig</span><span class="p">,</span> <span class="n">FittingResults</span><span class="p">,</span> <span class="n">ParametricModel</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoercibleFloat64_ND</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._covar_effect</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearCovarEffect</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._datasets_validation</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate_lifetime_data</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._likelihoods</span><span class="w"> </span><span class="kn">import</span> <span class="n">LifetimeLikelihood</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">assetlife._typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoercibleFloat64_ND</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">optype.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">onp</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">narwhals.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntoDataFrame</span>
 
-    <span class="kn">from</span><span class="w"> </span><span class="nn">assetlife.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Float64_ND</span>
-
-
-<span class="k">class</span><span class="w"> </span><span class="nc">LinearCovarEffect</span><span class="p">(</span><span class="n">ParametricModel</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Covariates effect.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    coefficients : tuple of float, default is (None,)</span>
-<span class="sd">        Coefficients of the covariates effect.</span>
-<span class="sd">    """</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">coefficients</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">coefficients</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">g</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">covar</span><span class="p">:</span> <span class="n">CoercibleFloat64_ND</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64_ND</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Returns the covariates effect.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        covar : float or np.ndarray</span>
-<span class="sd">            The covariate values</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        out : np.float64 or np.ndarray</span>
-
-<span class="sd">        Raises</span>
-<span class="sd">        ------</span>
-<span class="sd">        ValueError</span>
-<span class="sd">            If the number of covariates differs from the number of coefficients.</span>
-<span class="sd">        """</span>
-        <span class="n">nb_coef</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span><span class="o">.</span><span class="n">size</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">covar</span><span class="p">)</span> <span class="o">!=</span> <span class="n">nb_coef</span><span class="p">:</span>
-            <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Invalid number of covar. Got </span><span class="si">{</span><span class="n">nb_coef</span><span class="si">}</span><span class="s2"> coefficients but "</span>
-                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">covar</span><span class="p">)</span><span class="si">}</span><span class="s2"> covariates are given."</span>
-            <span class="p">)</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-        <span class="n">broadcasted_covar</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_arrays</span><span class="p">(</span><span class="o">*</span><span class="n">covar</span><span class="p">)</span>
-        <span class="n">stack_covar</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">broadcasted_covar</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">stack_covar</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_params</span><span class="p">(),</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">))</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">jac_g</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">covar</span><span class="p">:</span> <span class="n">CoercibleFloat64_ND</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">onp</span><span class="o">.</span><span class="n">ArrayND</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Returns the jacobian of the covariates effect.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        covar : float or np.ndarray</span>
-<span class="sd">            The covariate values</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        out : np.ndarray</span>
-<span class="sd">        """</span>
-        <span class="n">g</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">g</span><span class="p">(</span><span class="o">*</span><span class="n">covar</span><span class="p">)</span>
-        <span class="n">broadcasted_covar</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_arrays</span><span class="p">(</span><span class="o">*</span><span class="n">covar</span><span class="p">)</span>
-        <span class="n">stack_covar</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="n">broadcasted_covar</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">stack_covar</span> <span class="o">*</span> <span class="n">g</span>
-
-    <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">"LinearCovarEffect(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">!r}</span><span class="s2">)"</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">._distributions</span><span class="w"> </span><span class="kn">import</span> <span class="n">LifetimeDistribution</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">assetlife._typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Float64_ND</span>
 
 
 <span class="n">_covar_docstring</span> <span class="o">=</span> <span class="p">[</span>
@@ -570,7 +502,6 @@
 
     <span class="n">baseline</span><span class="p">:</span> <span class="n">LifetimeDistribution</span>
     <span class="n">covar_effect</span><span class="p">:</span> <span class="n">LinearCovarEffect</span>
-    <span class="n">fitting_results</span><span class="p">:</span> <span class="n">FittingResults</span> <span class="o">|</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -725,49 +656,28 @@
         <span class="p">)</span>
 
     <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">init_params_from_time</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">time</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Literal</span><span class="p">[</span><span class="mi">2</span><span class="p">]],</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_init_params</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
         <span class="n">param0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_params</span><span class="p">(),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-        <span class="n">param0</span><span class="p">[</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">baseline</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span><span class="o">.</span><span class="n">size</span> <span class="p">:]</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">baseline</span><span class="o">.</span><span class="n">init_params_from_time</span><span class="p">(</span><span class="n">time</span><span class="p">)</span>
-        <span class="p">)</span>
+        <span class="n">param0</span><span class="p">[</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">baseline</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span><span class="o">.</span><span class="n">size</span> <span class="p">:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">baseline</span><span class="o">.</span><span class="n">_init_params</span><span class="p">(</span><span class="n">time</span><span class="p">)</span>  <span class="c1"># ruff: ignore[private-member-access]</span>
         <span class="k">return</span> <span class="n">param0</span>
 
     <span class="nd">@override</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">init_likelihood</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">time</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Literal</span><span class="p">[</span><span class="mi">2</span><span class="p">]],</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span>
-        <span class="n">args</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">event</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">entry</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LifetimeLikelihood</span><span class="p">:</span>
-        <span class="k">assert</span> <span class="n">args</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-        <span class="n">fresh_regression</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)(</span>
-            <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">baseline</span><span class="p">)(),</span> <span class="n">coefficients</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
-        <span class="p">)</span>  <span class="c1"># init new regression object with appropriate number of covar</span>
-        <span class="n">lifetime_data</span> <span class="o">=</span> <span class="n">LifetimeData</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">event</span><span class="p">,</span> <span class="n">entry</span><span class="p">,</span> <span class="n">args</span><span class="p">)</span>
-        <span class="n">x0</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"x0"</span><span class="p">,</span> <span class="n">fresh_regression</span><span class="o">.</span><span class="n">init_params_from_time</span><span class="p">(</span><span class="n">time</span><span class="p">))</span>
-        <span class="n">fresh_regression</span><span class="o">.</span><span class="n">set_params</span><span class="p">(</span><span class="n">x0</span><span class="p">)</span>
-        <span class="n">config</span> <span class="o">=</span> <span class="n">FitConfig</span><span class="p">(</span><span class="n">x0</span><span class="p">)</span>
-        <span class="n">config</span><span class="o">.</span><span class="n">scipy_minimize_options</span><span class="p">[</span><span class="s2">"bounds"</span><span class="p">]</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
-            <span class="s2">"bounds"</span><span class="p">,</span> <span class="n">fresh_regression</span><span class="o">.</span><span class="n">get_params_bounds</span><span class="p">()</span>
-        <span class="p">)</span>
-        <span class="n">config</span><span class="o">.</span><span class="n">scipy_minimize_options</span><span class="p">[</span><span class="s2">"method"</span><span class="p">]</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"method"</span><span class="p">,</span> <span class="s2">"L-BFGS-B"</span><span class="p">)</span>
-        <span class="n">config</span><span class="o">.</span><span class="n">covariance_method</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
-            <span class="s2">"covariance_method"</span><span class="p">,</span>
-            <span class="s2">"2point"</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fresh_regression</span><span class="o">.</span><span class="n">baseline</span><span class="p">,</span> <span class="n">Gamma</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"cs"</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="k">return</span> <span class="n">LifetimeLikelihood</span><span class="p">(</span><span class="n">fresh_regression</span><span class="p">,</span> <span class="n">lifetime_data</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_set_nb_covars</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nb_covars</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">nb_covars</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Covariates must be given for fit when using a regression."</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">covar_effect</span><span class="o">.</span><span class="n">set_params</span><span class="p">([</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="n">nb_covars</span><span class="p">)</span>  <span class="c1"># resize coefficients</span>
+
+    <span class="nd">@override</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_default_covariance_method</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"cs"</span><span class="p">,</span> <span class="s2">"2point"</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">baseline</span><span class="o">.</span><span class="n">_default_covariance_method</span><span class="p">()</span>  <span class="c1"># ruff: ignore[private-member-access]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="n">time</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Literal</span><span class="p">[</span><span class="mi">2</span><span class="p">]],</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span>
-        <span class="n">covar</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]],</span>
-        <span class="n">event</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">entry</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">dataset</span><span class="p">:</span> <span class="n">IntoDataFrame</span><span class="p">,</span>
+        <span class="n">covar_columns</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">lifetime_columns</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -775,27 +685,33 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        time : ndarray of shape (n_samples,) or (n_samples, 2)</span>
-<span class="sd">            Observed lifetimes.</span>
+<span class="sd">        dataset : DataFrame</span>
+<span class="sd">            Lifetime observations, one row per observation, as any eager dataframe</span>
+<span class="sd">            supported by narwhals (polars, pandas, pyarrow...). Lifetimes are given</span>
+<span class="sd">            either as:</span>
 
-<span class="sd">            - If 1D, each value is either a complete or a right-censored</span>
-<span class="sd">              lifetime. Use ``event`` to indicate which values are</span>
-<span class="sd">              right-censored.</span>
-<span class="sd">            - If 2D, each row encodes a lifetime as an interval</span>
-<span class="sd">              ``[lower, upper]``. A complete lifetime is encoded as ``[x, x]``,</span>
-<span class="sd">              a right-censored lifetime as ``[x, np.inf]``, a left-censored</span>
-<span class="sd">              lifetime as ``[0., x]``, and an interval-censored lifetime as</span>
-<span class="sd">              ``[a, b]``. In this format, ``event`` is ignored.</span>
-<span class="sd">        covar : ndarray of shape (n_samples, n_covariates) or sequence of 1D ndarray</span>
-<span class="sd">            Covariate values for each sample. If a sequence of 1D arrays is</span>
-<span class="sd">            given, each array holds the values of one covariate.</span>
-<span class="sd">        event : ndarray of shape (n_samples,) of bool, default None</span>
-<span class="sd">            Event indicators for 1D ``time``: ``True`` if the lifetime is</span>
-<span class="sd">            complete (failure observed), ``False`` if it is right-censored.</span>
-<span class="sd">            If None, all lifetimes are considered complete.</span>
-<span class="sd">        entry : ndarray of shape (n_samples,), default None</span>
-<span class="sd">            Left-truncation times, i.e. the age at which each sample entered</span>
-<span class="sd">            observation. If None, no left truncation is applied.</span>
+<span class="sd">            - a ``time`` column of floats: complete or right-censored lifetimes. An</span>
+<span class="sd">              optional ``event`` column of booleans tells whether each lifetime is a</span>
+<span class="sd">              failure (``True``) or right-censored (``False``). If ``event`` is</span>
+<span class="sd">              missing, all lifetimes are complete.</span>
+<span class="sd">            - ``time_inf`` and ``time_sup`` columns of floats: interval-censored</span>
+<span class="sd">              lifetimes ``[time_inf, time_sup]``. A complete lifetime is encoded as</span>
+<span class="sd">              ``time_inf == time_sup``, a right-censored lifetime as</span>
+<span class="sd">              ``[x, np.inf]`` and a left-censored lifetime as ``[entry, x]``. In</span>
+<span class="sd">              this format, ``event`` must not be given.</span>
+
+<span class="sd">            An optional ``entry`` column of floats holds left truncation values</span>
+<span class="sd">            (``0.`` if missing). Other columns are ignored, except covariates</span>
+<span class="sd">            selected with ``covar_columns``.</span>
+<span class="sd">        covar_columns : sequence of str</span>
+<span class="sd">            Names of the covariate columns in ``dataset``. Each covariate must</span>
+<span class="sd">            be a column of floats.</span>
+<span class="sd">        lifetime_columns : mapping of str to str, optional</span>
+<span class="sd">            Column name of each lifetime field in ``dataset``, as</span>
+<span class="sd">            ``{field: column_name}``, e.g. ``{"time": "duration", "event": "failed"}``.</span>
+<span class="sd">            Fields are the lifetime variables ``"time"``, ``"time_inf"``,</span>
+<span class="sd">            ``"time_sup"``, ``"event"`` and ``"entry"``. Fields not given are looked</span>
+<span class="sd">            up under their own name.</span>
 <span class="sd">        **kwargs</span>
 <span class="sd">            Extra keyword arguments passed to `scipy.optimize.minimize</span>
 <span class="sd">            &lt;https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html&gt;`_,</span>
@@ -814,16 +730,10 @@
 <span class="sd">        self : ParametricLifetimeRegression</span>
 <span class="sd">            The fitted model. Estimated parameters are set in place.</span>
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">covar</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">):</span>
-            <span class="n">covar</span> <span class="o">=</span> <span class="p">(</span><span class="n">covar</span><span class="p">,)</span>
-        <span class="n">optimizer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">init_likelihood</span><span class="p">(</span>
-            <span class="n">time</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="n">covar</span><span class="p">,</span> <span class="n">event</span><span class="o">=</span><span class="n">event</span><span class="p">,</span> <span class="n">entry</span><span class="o">=</span><span class="n">entry</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">validate_lifetime_data</span><span class="p">(</span>
+            <span class="n">dataset</span><span class="p">,</span> <span class="n">covar_columns</span><span class="p">,</span> <span class="n">lifetime_columns</span><span class="o">=</span><span class="n">lifetime_columns</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">fitting_results</span> <span class="o">=</span> <span class="n">optimizer</span><span class="o">.</span><span class="n">optimize</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">covar_effect</span><span class="o">.</span><span class="n">set_params</span><span class="p">([</span><span class="mf">0.0</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">covar</span><span class="p">))</span>  <span class="c1"># modify nb coef inplace</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">set_params</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fitting_results</span><span class="o">.</span><span class="n">optimal_params</span><span class="p">)</span>
-
-        <span class="k">return</span> <span class="bp">self</span>
+        <span class="k">return</span> <span class="n">LifetimeLikelihood</span><span class="o">.</span><span class="n">from_model</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="ParametricProportionalHazard">
@@ -848,17 +758,18 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    baseline : FittableParametricLifetimeModel</span>
-<span class="sd">        Any lifetime model that can be fitted.</span>
-<span class="sd">    coefficients : tuple of floats (values can be None), default is (None,)</span>
-<span class="sd">        Coefficients values of the covariate effects.</span>
+<span class="sd">    baseline : LifetimeDistribution</span>
+<span class="sd">        Lifetime distribution of the baseline.</span>
+<span class="sd">    coefficients : sequence of float, default ()</span>
+<span class="sd">        Coefficients of the covariates effect. Set to the number of</span>
+<span class="sd">        covariates when fitted.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
-<span class="sd">    baseline : FittableParametricLifetimeModel</span>
-<span class="sd">        The regression baseline model (lifetime model).</span>
-<span class="sd">    covar_effect : _CovarEffect</span>
-<span class="sd">        The regression covariate effect.</span>
+<span class="sd">    baseline : LifetimeDistribution</span>
+<span class="sd">        Lifetime distribution of the baseline.</span>
+<span class="sd">    covar_effect : LinearCovarEffect</span>
+<span class="sd">        Covariates effect of the regression.</span>
 <span class="sd">    fitting_results : FittingResults, default is None</span>
 <span class="sd">        An object containing fitting results (AIC, BIC, etc.).</span>
 <span class="sd">        If the model is not fitted, the value is None.</span>
@@ -870,8 +781,8 @@
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
-<span class="sd">    regression.AFT : Accelerated Failure Time regression.</span>
-
+<span class="sd">    ParametricAcceleratedFailureTime : Accelerated failure time regression.</span>
+<span class="sd">    SemiParametricProportionalHazard : Cox semi-parametric regression.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="ParametricProportionalHazard.hf">
@@ -998,17 +909,18 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    baseline : FittableParametricLifetimeModel</span>
-<span class="sd">        Any lifetime model that can be fitted.</span>
-<span class="sd">    coefficients : tuple of floats (values can be None), default is (None,)</span>
-<span class="sd">        Coefficients values of the covariate effects.</span>
+<span class="sd">    baseline : LifetimeDistribution</span>
+<span class="sd">        Lifetime distribution of the baseline.</span>
+<span class="sd">    coefficients : sequence of float, default ()</span>
+<span class="sd">        Coefficients of the covariates effect. Set to the number of</span>
+<span class="sd">        covariates when fitted.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
-<span class="sd">    baseline : FittableParametricLifetimeModel</span>
-<span class="sd">        The regression baseline model (lifetime model).</span>
-<span class="sd">    covar_effect : _CovarEffect</span>
-<span class="sd">        The regression covariate effect.</span>
+<span class="sd">    baseline : LifetimeDistribution</span>
+<span class="sd">        Lifetime distribution of the baseline.</span>
+<span class="sd">    covar_effect : LinearCovarEffect</span>
+<span class="sd">        Covariates effect of the regression.</span>
 <span class="sd">    fitting_results : FittingResults, default is None</span>
 <span class="sd">        An object containing fitting results (AIC, BIC, etc.).</span>
 <span class="sd">        If the model is not fitted, the value is None.</span>
@@ -1020,7 +932,7 @@
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
-<span class="sd">    regression.ProportionalHazard : proportional hazard regression</span>
+<span class="sd">    ParametricProportionalHazard : Proportional hazard regression.</span>
 <span class="sd">    """</span>
 
 <div class="viewcode-block" id="ParametricAcceleratedFailureTime.hf">
