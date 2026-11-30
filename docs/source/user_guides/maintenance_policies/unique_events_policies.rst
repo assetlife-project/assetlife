@@ -21,7 +21,7 @@ over the long run, or **one cycle only**, to decide about the assets currently i
 >>> from assetlife.lifetime_models import Weibull
 >>> from assetlife.policies import AgeReplacementPolicy, RunToFailurePolicy
 >>> dataset = load_circuit_breaker()
->>> weibull = Weibull().fit(time=dataset["time"], event=dataset["event"], entry=dataset["entry"])
+>>> weibull = Weibull().fit(dataset)
 >>> run_to_failure = RunToFailurePolicy(baseline=weibull)
 >>> age_replacement = AgeReplacementPolicy(baseline=weibull)
 
@@ -93,9 +93,7 @@ Summed over a fleet, these arrays give the yearly workload to plan for:
     >>> from assetlife.lifetime_models import Weibull
     >>> from assetlife.policies import AgeReplacementPolicy
     >>> dataset = load_circuit_breaker()
-    >>> weibull = Weibull().fit(
-    ...     dataset["time"], event=dataset["event"], entry=dataset["entry"]
-    ... )
+    >>> weibull = Weibull().fit(dataset)
     >>> policy = AgeReplacementPolicy(weibull)
     >>> ar_star = policy.compute_optimal_ar(cf=11., cp=3., discounting_rate=0.04)
     >>> rng = np.random.default_rng(42)
@@ -136,9 +134,7 @@ back towards run-to-failure. In between lies a minimum:
     >>> from assetlife.lifetime_models import Weibull
     >>> from assetlife.policies import AgeReplacementPolicy, RunToFailurePolicy
     >>> dataset = load_circuit_breaker()
-    >>> weibull = Weibull().fit(
-    ...     time=dataset["time"], event=dataset["event"], entry=dataset["entry"]
-    ... )
+    >>> weibull = Weibull().fit(dataset)
     >>> policy = AgeReplacementPolicy(baseline=weibull)
     >>> ar_range = np.linspace(15., 150., 100)
     >>> costs = policy.asymptotic_expected_equivalent_annual_cost(ar=ar_range, cf=11., cp=3.)
