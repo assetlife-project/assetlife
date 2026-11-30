@@ -136,6 +136,7 @@ def load_circuit_breaker() -> pl.DataFrame:
 
     return _read_lifetime_csv("circuit_breaker")
 
+
 def load_gas_refill_circuit_breaker() -> tuple[pl.DataFrame, pl.DataFrame]:
     r"""
     Load example dataset of SF6 refills on circuit breakers.
