@@ -52,8 +52,8 @@ array([0.3345, 0.256 , 0.2337, 0.363 ])
 A small :math:`a_r` pays ``cp`` too often while a large one allows assets to experience more 
 repairs. In between lies a minimum that can be computed.
 
-Each replacement resets the intensity of the position to that of a new asset. With the 
-optimal age computed in the next section:
+Each replacement resets the intensity to that of a new asset. With the  optimal age computed 
+in the next section:
 
 .. plot::
     :context: close-figs
@@ -75,7 +75,7 @@ optimal age computed in the next section:
     ... )
     >>> _ = plt.ylim(0., 0.6)
     >>> _ = plt.xlabel("Time")
-    >>> _ = plt.ylabel("Intensity of the position")
+    >>> _ = plt.ylabel("Intensity")
     >>> _ = plt.legend()
     >>> plt.show()
 
