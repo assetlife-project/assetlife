@@ -65,9 +65,7 @@ After a minimal repair, the asset is as old as it was just before, so the time t
 event follows the same model, conditioned on having survived up to the current age. The
 intensity of
 :py:class:`~assetlife.stochastic_processes.NonHomogeneousPoissonProcess` is thus the hazard
-function of the model, and its cumulative intensity the cumulative hazard function. The 
-model passed to the process gives the shape of the intensity only: its parameters are
-estimated by ``fit`` and you can compare candidate shapes:
+function of the model, and its cumulative intensity the cumulative hazard function.
 
 >>> from assetlife.lifetime_models import Gompertz, Weibull
 >>> from assetlife.stochastic_processes import NonHomogeneousPoissonProcess
@@ -156,6 +154,5 @@ AIC           : 50402.2
 AICc          : 50402.2
 BIC           : 50417.3
 
-To sample trajectories of a fitted process, see :doc:`../sampling`. An NHPP counts repairs but
-does not replace the asset. Deciding when replacing becomes cheaper than repairing is the subject
-of :doc:`../maintenance_policies/recurrent_events_policies`.
+An NHPP counts repairs but does not replace the asset. Deciding when replacing becomes cheaper 
+than repairing is the subject of :doc:`../maintenance_policies/recurrent_events_policies`.
