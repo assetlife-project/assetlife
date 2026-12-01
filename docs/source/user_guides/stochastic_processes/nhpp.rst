@@ -84,7 +84,7 @@ AIC           : 50397.7
 AICc          : 50397.7
 BIC           : 50412.8
 
-The Gompertz intensity, :math:`c \lambda e^{\lambda t}`, fits better.
+The Gompertz intensity fits better.
 
 The intensity can also depend on covariates: add them as columns of ``assets`` and pass their
 names to ``fit`` as third argument, ``covar_columns``, the process being then built on a :doc:`parametric
