@@ -25,6 +25,35 @@ def _read_lifetime_csv(name: str, covars: Sequence[str] = ()) -> pl.DataFrame:
     )
 
 
+def _read_recurrent_events_csv(
+    name: str, covars: Sequence[str] = ()
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Failures and assets of ``csv/<name>.csv``, as expected by the NHPP fit.
+
+    The files store one row per failure, repeating the observation window and
+    the covariates of the asset, or a single row with an empty
+    ``age_at_repair`` (read as null) for an asset without any failure.
+    """
+    schema = pl.Schema({
+        "id_Eq": pl.Int64(),
+        "first_age": pl.Float64(),
+        "last_age": pl.Float64(),
+        "age_at_repair": pl.Float64(),
+        **{covar: pl.Float64() for covar in covars},
+    })
+    data = pl.read_csv(_CSV_DIR / f"{name}.csv", schema=schema).rename({
+        "id_Eq": "id",
+        "first_age": "start",
+        "last_age": "end",
+        "age_at_repair": "time",
+    })
+    failures = data.filter(pl.col("time").is_not_null()).select("id", "time")
+    assets = data.unique("id", keep="first", maintain_order=True).select(
+        "id", "start", "end", *covars
+    )
+    return failures, assets
+
+
 def load_power_transformer() -> pl.DataFrame:
     r"""
     Load example dataset of power transformers lifetimes.
@@ -106,3 +135,39 @@ def load_circuit_breaker() -> pl.DataFrame:
     """
 
     return _read_lifetime_csv("circuit_breaker")
+
+
+def load_gas_refill_circuit_breaker() -> tuple[pl.DataFrame, pl.DataFrame]:
+    r"""
+    Load example dataset of SF6 refills on circuit breakers.
+
+    Returns
+    -------
+    failures : polars.DataFrame
+        One row per refill, with columns:
+
+        - ``id`` (``Int64``): circuit breaker id.
+        - ``time`` (``Float64``): age at the refill.
+    assets : polars.DataFrame
+        One row per circuit breaker, including those without any refill, with
+        columns:
+
+        - ``id`` (``Int64``): circuit breaker id.
+        - ``start`` (``Float64``): age at the beginning of the observation
+          window.
+        - ``end`` (``Float64``): age at the end of the observation window.
+
+    Examples
+    --------
+    >>> from assetlife.datasets import load_gas_refill_circuit_breaker
+    >>> from assetlife.lifetime_models import Gompertz
+    >>> from assetlife.stochastic_processes import NonHomogeneousPoissonProcess
+    >>> failures, assets = load_gas_refill_circuit_breaker()
+    >>> failures.columns, assets.columns
+    (['id', 'time'], ['id', 'start', 'end'])
+    >>> failures.height, assets.height
+    (14154, 35695)
+    >>> nhpp = NonHomogeneousPoissonProcess(Gompertz()).fit(failures, assets)
+    """
+
+    return _read_recurrent_events_csv("gas_refill_circuit_breaker")
