@@ -7,7 +7,7 @@ import numpy as np
 import optype.numpy as onp
 from numpy.lib import recfunctions as rfn
 
-from ._base import StochasticDataIterator
+from ._base import StochasticDataIterator, TimeWindowObserver, _get_rvs_shape
 from assetlife._rewards import compute_rewards, exp_discounting_factor
 from assetlife._typing import CoercibleFloat64_1D, Seed
 from assetlife.lifetime_models._base import (
@@ -50,10 +50,10 @@ class RenewalProcessIterator(StochasticDataIterator[RenewalProcess]):
 class RenewalRewardProcessIterator(StochasticDataIterator[RenewalRewardProcess]):
     """Iterator for renewal reward process samples."""
 
-    cf: CoercibleFloat64_1D
-    cp: CoercibleFloat64_1D | None
-    cf1: CoercibleFloat64_1D | None
-    cp1: CoercibleFloat64_1D | None
+    cf: onp.ArrayND[np.float64]
+    cp: onp.ArrayND[np.float64]
+    cf1: onp.ArrayND[np.float64]
+    cp1: onp.ArrayND[np.float64]
     discounting_rate: float
 
     def __init__(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
@@ -70,11 +70,47 @@ class RenewalRewardProcessIterator(StochasticDataIterator[RenewalRewardProcess])
         discounting_rate: float = 0.0,
         seed: Seed = None,
     ) -> None:
-        super().__init__(process, nb_samples, time_window, a0, ar, seed)
-        self.cf = cf
-        self.cp = cp
-        self.cf1 = cf1
-        self.cp1 = cp1
+        self.process = process
+        self.sample_shape = _get_rvs_shape(
+            nb_samples, process.lifetime_model.args_shape, a0, ar, cp, cf, cf1, cp1
+        )
+        self.ar = (
+            np.broadcast_to(np.asarray(ar), self.sample_shape).copy().astype(np.float64)
+            if ar is not None
+            else None
+        )
+        self.ages = (
+            np.broadcast_to(a0, self.sample_shape).copy().astype(np.float64)
+            if a0 is not None
+            else np.zeros(self.sample_shape)
+        )
+
+        self.time_window_observer = TimeWindowObserver(
+            time_window[0], time_window[1], sample_shape=self.sample_shape
+        )
+
+        self.replacement_cycle = 0
+        self.random_generator = np.random.default_rng(seed)
+        self.cf = (
+            np.broadcast_to(cf, self.sample_shape).copy().astype(np.float64)
+            if cf is not None
+            else np.zeros(self.sample_shape)
+        )
+        self.cp = (
+            np.broadcast_to(cp, self.sample_shape).copy().astype(np.float64)
+            if cp is not None
+            else np.zeros(self.sample_shape)
+        )
+        self.cf1 = (
+            np.broadcast_to(cf1, self.sample_shape).copy().astype(np.float64)
+            if cf1 is not None
+            else self.cf
+        )
+        self.cp1 = (
+            np.broadcast_to(cp1, self.sample_shape).copy().astype(np.float64)
+            if cp1 is not None
+            else self.cp
+        )
         self.discounting_rate = discounting_rate
 
     @property
@@ -100,15 +136,19 @@ class RenewalRewardProcessIterator(StochasticDataIterator[RenewalRewardProcess])
     def __next__(self) -> onp.ArrayND[np.void]:
         struct_array = super().__next__()
         first_cycle = self.replacement_cycle == 1
+        observed_step = self.time_window_observer.observed_step
+        cp = self.cp1[observed_step] if first_cycle else self.cp[observed_step]
+        cf = self.cf1[observed_step] if first_cycle else self.cf[observed_step]
+        ar = self.ar[observed_step] if self.ar is not None else None
         return rfn.append_fields(
             struct_array,
             "reward",
             np.asarray(
                 compute_rewards(
                     struct_array["time"],
-                    cp=self.cp1 if self.cp1 is not None and first_cycle else self.cp,
-                    cf=self.cf1 if self.cf1 is not None and first_cycle else self.cf,
-                    ar=self.ar,
+                    cp=cp,
+                    cf=cf,
+                    ar=ar,
                 )
             )
             * exp_discounting_factor(
