@@ -57,13 +57,13 @@ def test_cox_params_eq(insulator_string_data: pl.DataFrame) -> None:
         dtype=np.float64,
     )
 
-    covar_column_names = ["pHCl", "pH2SO4", "HNO3"]
+    covar_columns = ["pHCl", "pH2SO4", "HNO3"]
     # without left truncation, as in the lifelines comparison
     re_model = SemiParametricProportionalHazard(
-        insulator_string_data.select("time", "event", *covar_column_names),
-        covar_column_names,
+        insulator_string_data.select("time", "event", *covar_columns),
+        covar_columns,
     )
-    covar = [insulator_string_data[name].to_numpy()[:2] for name in covar_column_names]
+    covar = [insulator_string_data[name].to_numpy()[:2] for name in covar_columns]
     sf_assetlife = re_model.sf(*covar, se=False)
 
     assert re_model.get_params() == pytest.approx(insulator_data_cox_params, rel=1e-3)

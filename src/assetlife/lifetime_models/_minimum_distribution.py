@@ -145,9 +145,9 @@ class MinimumDistribution(FittableParametricLifetimeModel[*CovarTs]):
     def fit(
         self,
         dataset: IntoDataFrame,
-        covar_column_names: Sequence[str] = (),
+        covar_columns: Sequence[str] = (),
         *,
-        field_column_names: Mapping[str, str] | None = None,
+        lifetime_columns: Mapping[str, str] | None = None,
         **kwargs: Any,
     ) -> Self:
         """
@@ -172,11 +172,11 @@ class MinimumDistribution(FittableParametricLifetimeModel[*CovarTs]):
 
             An optional ``entry`` column of floats holds left truncation values
             (``0.`` if missing). Other columns are ignored, except covariates
-            selected with ``covar_column_names``.
-        covar_column_names : sequence of str, default ()
+            selected with ``covar_columns``.
+        covar_columns : sequence of str, default ()
             Names of the covariate columns in ``dataset``, used if ``baseline``
             is a regression model. Each covariate must be a column of floats.
-        field_column_names : mapping of str to str, optional
+        lifetime_columns : mapping of str to str, optional
             Column name of each lifetime field in ``dataset``, as
             ``{field: column_name}``, e.g. ``{"time": "duration", "event": "failed"}``.
             Fields are the lifetime variables ``"time"``, ``"time_inf"``,
@@ -201,6 +201,6 @@ class MinimumDistribution(FittableParametricLifetimeModel[*CovarTs]):
             The fitted model. Estimated parameters are set in place.
         """
         data = validate_lifetime_data(
-            dataset, covar_column_names, field_column_names=field_column_names
+            dataset, covar_columns, lifetime_columns=lifetime_columns
         )
         return LifetimeLikelihood.from_model(self, data, **kwargs).fit(self)

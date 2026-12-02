@@ -233,7 +233,7 @@ def _read_partial_observations(
 def validate_nhpp_data(
     failures: IntoDataFrame,
     assets: IntoDataFrame,
-    covar_column_names: Sequence[str] = (),
+    covar_columns: Sequence[str] = (),
     *,
     partial_observations: IntoDataFrame | None = None,
 ) -> NHPPData:
@@ -249,8 +249,8 @@ def validate_nhpp_data(
         Assets, one row per asset, as any eager dataframe. Columns are ``id``,
         the unique asset id, and ``start`` and ``end``, the bounds of the
         observation window of the asset as floats. Other columns are ignored,
-        except covariates selected with ``covar_column_names``.
-    covar_column_names : sequence of str, default ()
+        except covariates selected with ``covar_columns``.
+    covar_columns : sequence of str, default ()
         Names of the covariate columns in ``assets``, used by regression models.
         Each covariate must be a column of floats.
     partial_observations : DataFrame, optional
@@ -279,7 +279,7 @@ def validate_nhpp_data(
         that ``0 <= start < end < inf`` and within the observation window of
         their asset, ``count`` finite and non-negative, and covariates finite.
     """
-    covars = list(covar_column_names)
+    covars = list(covar_columns)
     reserved = sorted(set(covars) & _RESERVED_NAMES)
     if reserved:
         msg = f"Reserved names cannot be used as covariates: {reserved}"

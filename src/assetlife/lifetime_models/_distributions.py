@@ -146,7 +146,7 @@ class LifetimeDistribution(FittableParametricLifetimeModel[()], ABC):
         self,
         dataset: IntoDataFrame,
         *,
-        field_column_names: Mapping[str, str] | None = None,
+        lifetime_columns: Mapping[str, str] | None = None,
         **kwargs: Any,
     ) -> Self:
         """
@@ -171,7 +171,7 @@ class LifetimeDistribution(FittableParametricLifetimeModel[()], ABC):
 
             An optional ``entry`` column of floats holds left truncation values
             (``0.`` if missing).
-        field_column_names : mapping of str to str, optional
+        lifetime_columns : mapping of str to str, optional
             Column name of each lifetime field in ``dataset``, as
             ``{field: column_name}``, e.g. ``{"time": "duration", "event": "failed"}``.
             Fields are the lifetime variables ``"time"``, ``"time_inf"``,
@@ -195,7 +195,7 @@ class LifetimeDistribution(FittableParametricLifetimeModel[()], ABC):
         self : LifetimeDistribution
             The fitted model. Estimated parameters are set in place.
         """
-        data = validate_lifetime_data(dataset, field_column_names=field_column_names)
+        data = validate_lifetime_data(dataset, lifetime_columns=lifetime_columns)
         return LifetimeLikelihood.from_model(self, data, **kwargs).fit(self)
 
 

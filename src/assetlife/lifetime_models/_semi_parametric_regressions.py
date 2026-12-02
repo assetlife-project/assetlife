@@ -51,11 +51,11 @@ class SemiParametricProportionalHazard:
         (``False``). If ``event`` is missing, all lifetimes are complete.
         An optional ``entry`` column of floats holds left truncation values
         (``0.`` if missing). Other columns are ignored, except covariates
-        selected with ``covar_column_names``.
-    covar_column_names : sequence of str
+        selected with ``covar_columns``.
+    covar_columns : sequence of str
         Names of the covariate columns in ``dataset``. At least one
         covariate is required. Each covariate must be a column of floats.
-    field_column_names : mapping of str to str, optional
+    lifetime_columns : mapping of str to str, optional
         Column name of each lifetime field in ``dataset``, as
         ``{field: column_name}``, e.g. ``{"time": "duration"}``. Fields are
         ``"time"``, ``"event"`` and ``"entry"``. Fields not given are
@@ -84,9 +84,9 @@ class SemiParametricProportionalHazard:
     def __init__(
         self,
         dataset: IntoDataFrame,
-        covar_column_names: Sequence[str],
+        covar_columns: Sequence[str],
         *,
-        field_column_names: Mapping[str, str] | None = None,
+        lifetime_columns: Mapping[str, str] | None = None,
         **kwargs: Any,
     ) -> None:
         """Fit the model to lifetime observations.
@@ -105,11 +105,11 @@ class SemiParametricProportionalHazard:
             (``False``). If ``event`` is missing, all lifetimes are complete.
             An optional ``entry`` column of floats holds left truncation values
             (``0.`` if missing). Other columns are ignored, except covariates
-            selected with ``covar_column_names``.
-        covar_column_names : sequence of str
+            selected with ``covar_columns``.
+        covar_columns : sequence of str
             Names of the covariate columns in ``dataset``. At least one
             covariate is required. Each covariate must be a column of floats.
-        field_column_names : mapping of str to str, optional
+        lifetime_columns : mapping of str to str, optional
             Column name of each lifetime field in ``dataset``, as
             ``{field: column_name}``, e.g. ``{"time": "duration"}``. Fields are
             ``"time"``, ``"event"`` and ``"entry"``. Fields not given are
@@ -125,7 +125,7 @@ class SemiParametricProportionalHazard:
             set, ``"exact"`` is used.
         """
         self._data = validate_cox_data(
-            dataset, covar_column_names, field_column_names=field_column_names
+            dataset, covar_columns, lifetime_columns=lifetime_columns
         )
         self._covar_effect = LinearCovarEffect(*(0.0,) * self._data.nb_covars)
         fitting_results = CoxPartialLifetimeLikelihood.from_model(

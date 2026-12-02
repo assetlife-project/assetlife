@@ -98,7 +98,7 @@ class NonHomogeneousPoissonProcess[*CovarTs](ParametricModel):
         self,
         failures: IntoDataFrame,
         assets: IntoDataFrame,
-        covar_column_names: Sequence[str] = (),
+        covar_columns: Sequence[str] = (),
         *,
         partial_observations: IntoDataFrame | None = None,
         **kwargs: Any,
@@ -117,8 +117,8 @@ class NonHomogeneousPoissonProcess[*CovarTs](ParametricModel):
             ``id``, the unique asset id, and ``start`` and ``end``, the bounds of
             the observation window of the asset as floats. Assets may have no
             failure. Other columns are ignored, except covariates selected with
-            ``covar_column_names``.
-        covar_column_names : sequence of str, default ()
+            ``covar_columns``.
+        covar_columns : sequence of str, default ()
             Names of the covariate columns in ``assets``. Each covariate must be
             a column of floats. Covariates are required if the lifetime model is
             a regression, and forbidden if it is a distribution.
@@ -189,7 +189,7 @@ class NonHomogeneousPoissonProcess[*CovarTs](ParametricModel):
         data = validate_nhpp_data(
             failures,
             assets,
-            covar_column_names,
+            covar_columns,
             partial_observations=partial_observations,
         )
         return NHPPLikelihood.from_model(self.lifetime_model, data, **kwargs).fit(self)

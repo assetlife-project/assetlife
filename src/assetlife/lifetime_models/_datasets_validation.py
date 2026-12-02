@@ -291,13 +291,51 @@ def _read_flat_right_censored(
 # Dataframe preparation
 
 
-def _rename_fields(
-    dataset: IntoDataFrame, field_column_names: Mapping[str, str] | None
+def _rename_columns(
+    dataset: IntoDataFrame,
+    lifetime_columns: Mapping[str, str] | None,
+    variables: Sequence[str],
 ) -> nw.DataFrame[Any]:
-    """``dataset`` as an eager dataframe, with columns renamed to their field."""
+    """``dataset`` as an eager dataframe, with columns renamed to their variable.
+
+    ``lifetime_columns`` maps lifetime variables, among ``variables``, to the
+    columns of ``dataset`` holding them.
+
+    Raises
+    ------
+    ValueError
+        If ``lifetime_columns`` has a variable not in ``variables``, names a
+        column that is not in ``dataset`` or a column twice, or maps a variable
+        that already is a column of ``dataset`` to another column.
+    """
     df = to_eager_df(dataset)
-    fields = field_column_names or {}
-    return df.rename({col: f for f, col in fields.items() if col in df.columns})
+    renamed: dict[str, str] = {}
+    for variable, column in (lifetime_columns or {}).items():
+        if variable not in variables:
+            msg = (
+                f"Unknown variable {variable!r} in lifetime_columns, expected one of "
+                f"{', '.join(variables)}"
+            )
+            raise ValueError(msg)
+        if column == variable:
+            continue
+        if column not in df.columns:
+            msg = f"Column {column!r}, given for {variable!r}, is not in the dataset"
+            raise ValueError(msg)
+        if column in renamed:
+            msg = (
+                f"Column {column!r} is given for both {renamed[column]!r} "
+                f"and {variable!r}"
+            )
+            raise ValueError(msg)
+        if variable in df.columns:
+            msg = (
+                f"The dataset already has a {variable!r} column, it cannot also "
+                f"be read from {column!r}"
+            )
+            raise ValueError(msg)
+        renamed[column] = variable
+    return df.rename(renamed)
 
 
 def _check_columns(df: nw.DataFrame[Any], columns: Sequence[str]) -> None:
@@ -319,9 +357,9 @@ def _entry_column(df: nw.DataFrame[Any]) -> list[str]:
 
 def validate_lifetime_data(
     dataset: IntoDataFrame,
-    covar_column_names: Sequence[str] = (),
+    covar_columns: Sequence[str] = (),
     *,
-    field_column_names: Mapping[str, str] | None = None,
+    lifetime_columns: Mapping[str, str] | None = None,
 ) -> LifetimeData:
     """Validate lifetime observations for parametric models.
 
@@ -344,11 +382,11 @@ def validate_lifetime_data(
 
         An optional ``entry`` column of floats holds left truncation values
         (``0.`` if missing). Other columns are ignored, except covariates
-        selected with ``covar_column_names``.
-    covar_column_names : sequence of str, default ()
+        selected with ``covar_columns``.
+    covar_columns : sequence of str, default ()
         Names of the covariate columns in ``dataset``, used by regression
         models. Each covariate must be a column of floats.
-    field_column_names : mapping of str to str, optional
+    lifetime_columns : mapping of str to str, optional
         Column name of each lifetime field in ``dataset``, as
         ``{field: column_name}``, e.g. ``{"time": "duration", "event": "failed"}``.
         Fields are the lifetime variables ``"time"``, ``"time_inf"``,
@@ -373,8 +411,10 @@ def validate_lifetime_data(
         time_sup``, ``time_sup`` must be greater than ``entry`` and covariates
         must be finite.
     """
-    df = _rename_fields(dataset, field_column_names)
-    covar_names = list(covar_column_names)
+    df = _rename_columns(
+        dataset, lifetime_columns, ("time", "time_inf", "time_sup", "event", "entry")
+    )
+    covar_names = list(covar_columns)
     interval = "time" not in df.columns
     if interval and "event" in df.columns:
         msg = "'event' must not be given with interval-censored lifetimes"
@@ -404,9 +444,9 @@ def validate_lifetime_data(
 
 def validate_cox_data(
     dataset: IntoDataFrame,
-    covar_column_names: Sequence[str],
+    covar_columns: Sequence[str],
     *,
-    field_column_names: Mapping[str, str] | None = None,
+    lifetime_columns: Mapping[str, str] | None = None,
 ) -> CoxData:
     """Validate lifetime observations for the Cox semi-parametric regression.
 
@@ -420,11 +460,11 @@ def validate_cox_data(
         failure (``True``) or right-censored (``False``). If ``event`` is
         missing, all lifetimes are complete. An optional ``entry`` column of
         floats holds left truncation values (``0.`` if missing). Other columns
-        are ignored, except covariates selected with ``covar_column_names``.
-    covar_column_names : sequence of str
+        are ignored, except covariates selected with ``covar_columns``.
+    covar_columns : sequence of str
         Names of the covariate columns in ``dataset``. At least one covariate
         is required. Each covariate must be a column of floats.
-    field_column_names : mapping of str to str, optional
+    lifetime_columns : mapping of str to str, optional
         Column name of each lifetime field in ``dataset``, as
         ``{field: column_name}``, e.g. ``{"time": "duration", "event": "failed"}``.
         Fields are the lifetime variables ``"time"``, ``"event"`` and
@@ -446,11 +486,11 @@ def validate_cox_data(
         or 1, ``time`` must be finite and greater than ``entry`` and covariates
         must be finite.
     """
-    covar_names = list(covar_column_names)
+    covar_names = list(covar_columns)
     if not covar_names:
         msg = "At least one covariate is required"
         raise ValueError(msg)
-    df = _rename_fields(dataset, field_column_names)
+    df = _rename_columns(dataset, lifetime_columns, ("time", "event", "entry"))
     _check_columns(df, ["time", *_entry_column(df), *covar_names])
 
     entry, time, complete = _read_flat_right_censored(df)
@@ -480,7 +520,7 @@ def validate_cox_data(
 def validate_non_parametric_data(
     dataset: IntoDataFrame,
     *,
-    field_column_names: Mapping[str, str] | None = None,
+    lifetime_columns: Mapping[str, str] | None = None,
 ) -> NonParametricData:
     """Validate lifetime observations for non-parametric models.
 
@@ -495,7 +535,7 @@ def validate_non_parametric_data(
         missing, all lifetimes are complete. An optional ``entry`` column of
         floats holds left truncation values (``0.`` if missing). Other columns
         are ignored.
-    field_column_names : mapping of str to str, optional
+    lifetime_columns : mapping of str to str, optional
         Column name of each lifetime field in ``dataset``, as
         ``{field: column_name}``, e.g. ``{"time": "duration", "event": "failed"}``.
         Fields are the lifetime variables ``"time"``, ``"event"`` and
@@ -516,7 +556,7 @@ def validate_non_parametric_data(
         non-negative, ``event`` must be 0 or 1 and ``time`` must be finite and
         greater than ``entry``.
     """
-    df = _rename_fields(dataset, field_column_names)
+    df = _rename_columns(dataset, lifetime_columns, ("time", "event", "entry"))
     _check_columns(df, ["time", *_entry_column(df)])
 
     entry, time, complete = _read_flat_right_censored(df)
@@ -536,7 +576,7 @@ def validate_non_parametric_data(
 def validate_complete_time(
     dataset: IntoDataFrame,
     *,
-    field_column_names: Mapping[str, str] | None = None,
+    lifetime_columns: Mapping[str, str] | None = None,
 ) -> onp.Array1D[np.float64]:
     """Validate observed times, all taken as complete lifetimes.
 
@@ -549,7 +589,7 @@ def validate_complete_time(
         Lifetime observations, one row per observation, as any eager dataframe
         supported by narwhals (polars, pandas, pyarrow...), with a ``time``
         column of floats.
-    field_column_names : mapping of str to str, optional
+    lifetime_columns : mapping of str to str, optional
         Column name of the ``"time"`` field in ``dataset``, as
         ``{"time": column_name}``. If not given, ``time`` is looked up under
         its own name.
@@ -567,6 +607,6 @@ def validate_complete_time(
         If ``time`` is missing or has missing values, if ``dataset`` is empty,
         or if ``time`` values are not finite and positive.
     """
-    df = _rename_fields(dataset, field_column_names)
+    df = _rename_columns(dataset, lifetime_columns, ("time",))
     _check_columns(df, ["time"])
     return _read_time(df, np.zeros((len(df), 1), dtype=np.float64)).ravel()
