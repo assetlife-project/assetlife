@@ -113,7 +113,10 @@ class RenewalRewardProcessIterator(StochasticDataIterator[RenewalRewardProcess])
             )
             * exp_discounting_factor(
                 struct_array["timeline"], rate=self.discounting_rate
-            ),
+            )
+            * np.asarray(
+                struct_array["timeline"] < self.time_window_observer.tf, dtype=float
+            ),  # Samples at the end of the timeline don't give rewards
             (np.dtype(np.float64),),
             usemask=False,
             asrecarray=False,
