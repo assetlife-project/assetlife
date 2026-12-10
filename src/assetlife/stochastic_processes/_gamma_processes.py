@@ -1,22 +1,100 @@
+"""Gamma process models."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, Self
+
 import numpy as np
+from scipy.optimize import Bounds
 from scipy.special import gammaincc
 
+from ._datasets_validation import validate_gamma_process_data
+from ._likelihoods import GammaProcessLikelihood
 from assetlife._base import ParametricModel
-from assetlife._typing import (
-    CoercibleFloat64_ND,
-    Float64_ND,
-)
+
+if TYPE_CHECKING:
+    from narwhals.typing import IntoDataFrame
+
+    from assetlife._typing import (
+        CoercibleFloat64_ND,
+        Float64_ND,
+    )
+
+# lower bound of the parameters, which must be strictly positive
+_EPS = 1e-8
 
 
 class GammaProcess(ParametricModel):
+    r"""Gamma process.
+
+    The degradation :math:`X` has independent increments, with
+    :math:`X(t) - X(s)` following a gamma distribution of shape
+    :math:`a(t) - a(s)` and rate :math:`\beta`, where the shape function is
+    :math:`a(t) = \alpha t^p`.
+
+    Parameters
+    ----------
+    rate : float, optional
+        Rate :math:`\beta` of the increments.
+    shape_rate : float, optional
+        Factor :math:`\alpha` of the shape function.
+    shape_power : float, optional
+        Power :math:`p` of the shape function.
+
+    Notes
+    -----
+    Parameters not set are estimated by ``fit``.
+
+    Attributes
+    ----------
+    fitting_results : FittingResults or None
+        Fitting results, None if the process is not fitted.
+    """
+
     def __init__(
-        self, rate: float | None, shape_rate: float | None, shape_power: float | None
+        self,
+        rate: float | None = None,
+        shape_rate: float | None = None,
+        shape_power: float | None = None,
     ) -> None:
         super().__init__(rate, shape_rate, shape_power)
 
+    def _power(self, time: CoercibleFloat64_ND) -> Float64_ND:
+        """``time**shape_power``, equal to 0 at ``time = 0`` whatever the power."""
+        time = np.asarray(time, dtype=np.float64)
+        _, _, shape_power = self.get_params()
+        positive = time > 0
+        return np.where(positive, np.where(positive, time, 1.0) ** shape_power, 0.0)
+
+    def _power_log(self, time: CoercibleFloat64_ND) -> Float64_ND:
+        """``time**shape_power * log(time)``, equal to 0 at ``time = 0``."""
+        time = np.asarray(time, dtype=np.float64)
+        _, _, shape_power = self.get_params()
+        positive = time > 0
+        safe = np.where(positive, time, 1.0)
+        return np.where(positive, safe**shape_power * np.log(safe), 0.0)
+
     def shape_function(self, time: CoercibleFloat64_ND) -> Float64_ND:
-        _, shape_rate, shape_power = self.get_params()
-        return shape_rate * time**shape_power
+        _, shape_rate, _ = self.get_params()
+        return shape_rate * self._power(time)
+
+    def jac_shape_function(self, time: CoercibleFloat64_ND) -> Float64_ND:
+        """Jacobian of the shape function with respect to the parameters.
+
+        Returns
+        -------
+        np.ndarray
+            Array of shape ``(3, n)``, one row per parameter ``(rate,
+            shape_rate, shape_power)``. The shape function does not depend on
+            ``rate``, so its row is null.
+        """
+        _, shape_rate, _ = self.get_params()
+        power = self._power(time)
+        return np.stack([
+            np.zeros_like(power),
+            power,
+            shape_rate * self._power_log(time),
+        ])
 
     def crossing_probability_function(
         self, time: CoercibleFloat64_ND, threshold: CoercibleFloat64_ND
@@ -33,3 +111,74 @@ class GammaProcess(ParametricModel):
         return self.crossing_probability_function(
             time, (np.float64(threshold) - np.float64(current_state))
         )
+
+    @staticmethod
+    def get_params_bounds() -> Bounds:
+        """Bounds of the parameters ``(rate, shape_rate, shape_power)``.
+
+        Returns
+        -------
+        out : scipy.optimize.Bounds
+            Parameters are strictly positive.
+        """
+        return Bounds(np.full(3, _EPS), np.full(3, np.inf))
+
+    def fit(
+        self,
+        measurements: IntoDataFrame,
+        assets: IntoDataFrame | None = None,
+        **kwargs: Any,
+    ) -> Self:
+        """Estimate the process parameters from degradation measurements.
+
+        Parameters
+        ----------
+        measurements : DataFrame
+            Degradation measurements, one row per measurement, as any eager
+            dataframe supported by narwhals (polars, pandas, pyarrow...).
+            Columns are ``id``, the asset id, ``time``, the measurement time as
+            float, and ``value``, the measured degradation as float. For each
+            asset, ``time`` and ``value`` must be strictly increasing. Other
+            columns are ignored.
+        assets : DataFrame, optional
+            Assets, one row per asset, as any eager dataframe. Columns are
+            ``id``, the unique asset id, and optionally ``start``, the time from
+            which the asset is observed, and ``initial_value``, its degradation
+            at ``start``. Both default to 0, as do all assets if ``assets`` is
+            not given. Each measurement id must be an asset id. Other columns
+            are ignored.
+        **kwargs
+            Extra keyword arguments passed to `scipy.optimize.minimize
+            <https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html>`_,
+            which searches for the parameters minimizing the negative
+            log-likelihood (e.g. ``x0``, ``bounds``, ``method``).
+
+            The additional keyword ``covariance_method`` controls how the
+            covariance matrix of the estimated parameters is computed. Allowed
+            values are ``"cs"``, ``"2point"``, ``"exact"`` or ``False``. If
+            ``False``, the covariance is not estimated. If ``"exact"``, ``hess``
+            must also be provided. Default is ``"cs"``.
+
+        Returns
+        -------
+        self : GammaProcess
+            The fitted process. Estimated parameters are set in place.
+
+        Examples
+        --------
+        >>> measurements
+           id  time  value
+        0   A   2.0    0.8
+        1   A   5.0    2.1
+        2   A   9.0    3.4
+        3   B   4.0    1.7
+        4   C   6.0    1.6
+        >>> assets
+           id  start  initial_value
+        0   A    0.0            0.0
+        1   B    0.0            0.0
+        2   C    3.0            0.5
+        >>> gp = GammaProcess().fit(measurements, assets)
+        """
+        data = validate_gamma_process_data(measurements, assets)
+        return GammaProcessLikelihood.from_model(self, data, **kwargs).fit(self)

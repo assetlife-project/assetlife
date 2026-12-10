@@ -3,6 +3,10 @@
 ``validate_nhpp_data`` checks the failures, assets and optional partial
 observations dataframes and returns a ``NHPPData`` container of numpy arrays,
 used by the likelihood of non-homogeneous Poisson processes.
+
+``validate_gamma_process_data`` checks the measurements and assets dataframes of
+a degradation process and returns a ``GammaProcessData`` container of numpy
+arrays, used by the likelihood of gamma processes.
 """
 
 from __future__ import annotations
@@ -11,6 +15,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+import narwhals as nw
 import numpy as np
 
 from assetlife._dataframe_validation import (
@@ -23,7 +28,6 @@ from assetlife._dataframe_validation import (
 )
 
 if TYPE_CHECKING:
-    import narwhals as nw
     import optype.numpy as onp
     from narwhals.typing import IntoDataFrame
 
@@ -31,6 +35,8 @@ _RESERVED_NAMES = frozenset({"id", "time", "start", "end", "count"})
 # asset window bounds, renamed to not clash with failures or partial columns
 _ASSET_START = "__asset_start__"
 _ASSET_END = "__asset_end__"
+# gamma process assets, renamed to not clash with measurements columns
+_ASSET_INITIAL_VALUE = "__asset_initial_value__"
 
 
 # Datasets containers
@@ -91,6 +97,29 @@ class NHPPData:
     observations_end: onp.Array1D[np.float64]
     observations_covars: tuple[onp.Array1D[np.float64], ...]
     partial_observations: PartialObservations | None
+
+
+@dataclass(frozen=True)
+class GammaProcessData:
+    """Degradation increments, as used by the likelihood of gamma processes.
+
+    Built by ``validate_gamma_process_data``. Each increment is the variation of
+    the degradation of an asset between two successive measurements, the first
+    one being taken from the start of the asset.
+
+    Attributes
+    ----------
+    time_start : np.ndarray
+        Time of the previous measurement of each increment, of shape ``(n,)``.
+    time_end : np.ndarray
+        Time of the measurement of each increment, of shape ``(n,)``.
+    increments : np.ndarray
+        Strictly positive degradation increments, of shape ``(n,)``.
+    """
+
+    time_start: onp.Array1D[np.float64]
+    time_end: onp.Array1D[np.float64]
+    increments: onp.Array1D[np.float64]
 
 
 # Dataframe readers
@@ -299,4 +328,119 @@ def validate_nhpp_data(
             if partial_observations is None
             else _read_partial_observations(partial_observations, assets_df, covars)
         ),
+    )
+
+
+# Gamma process validation
+
+
+def _read_gamma_assets(
+    assets: IntoDataFrame | None, measurements: nw.DataFrame[Any]
+) -> nw.DataFrame[Any]:
+    """Checked assets with ``start`` and ``initial_value``, renamed for joins.
+
+    If ``assets`` is None, assets are the ids of ``measurements``, starting at
+    time 0 with a null degradation. Columns ``start`` and ``initial_value`` of
+    ``assets`` are optional and default to 0.
+
+    Raises
+    ------
+    ValueError
+        If asset ids are not unique, ``start`` is not finite and non-negative or
+        ``initial_value`` is not finite and non-negative.
+    """
+    optional = ("start", "initial_value")
+    if assets is None:
+        df = measurements.select("id").unique(maintain_order=True)
+    else:
+        columns = to_eager_df(assets, "assets").columns
+        present = [c for c in optional if c in columns]
+        df = _read_dataframe(assets, "assets", present)
+        if df.get_column("id").is_duplicated().any():
+            msg = "Asset ids must be unique"
+            raise ValueError(msg)
+    df = df.with_columns(
+        *(nw.lit(0.0).alias(c) for c in optional if c not in df.columns)
+    )
+    for col in optional:
+        values = _to_float_1d(df, col)
+        if np.any(~np.isfinite(values) | (values < 0)):
+            msg = f"{col!r} values must be finite and >= 0"
+            raise ValueError(msg)
+    return df.select("id", "start", "initial_value").rename({
+        "start": _ASSET_START,
+        "initial_value": _ASSET_INITIAL_VALUE,
+    })
+
+
+def validate_gamma_process_data(
+    measurements: IntoDataFrame,
+    assets: IntoDataFrame | None = None,
+) -> GammaProcessData:
+    """Validate degradation measurements for gamma processes.
+
+    Parameters
+    ----------
+    measurements : DataFrame
+        Degradation measurements, one row per measurement, as any eager
+        dataframe supported by narwhals (polars, pandas, pyarrow...). Columns
+        are ``id``, the asset id, ``time``, the measurement time as float, and
+        ``value``, the measured degradation as float. Other columns are
+        ignored.
+    assets : DataFrame, optional
+        Assets, one row per asset, as any eager dataframe. Columns are ``id``,
+        the unique asset id, and optionally ``start``, the time from which the
+        asset is observed, and ``initial_value``, its degradation at ``start``.
+        Both default to 0, as do all assets if ``assets`` is not given. Other
+        columns are ignored.
+
+    Returns
+    -------
+    GammaProcessData
+
+    Raises
+    ------
+    TypeError
+        If a dataset is not an eager dataframe, if an ``id`` column is not
+        hashable, or if another used column is not numeric.
+    ValueError
+        If a column is missing, if a dataset is empty or has missing values, if
+        asset ids are not unique, if ids of ``measurements`` are not asset ids,
+        or if values are invalid: ``start`` and ``initial_value`` must be finite
+        and non-negative, and for each asset, measurement ``time`` must be
+        finite and strictly increasing after ``start``, and ``value`` finite and
+        strictly increasing after ``initial_value``.
+    """
+    df = _read_dataframe(measurements, "measurements", ["time", "value"])
+    df = _join_assets(df, _read_gamma_assets(assets, df), "measurements")
+    df = df.sort("id", "time")
+
+    time, value = _to_float_1d(df, "time"), _to_float_1d(df, "value")
+    if np.any(~np.isfinite(time) | ~np.isfinite(value)):
+        msg = "Measurements 'time' and 'value' must be finite"
+        raise ValueError(msg)
+
+    # rows are sorted by asset: the first row of an asset follows its start
+    ids = df.get_column("id")
+    first = (ids != ids.shift(1)).fill_null(value=True).to_numpy()
+    time_prev = np.roll(time, 1)
+    value_prev = np.roll(value, 1)
+    time_prev[first] = _to_float_1d(df, _ASSET_START)[first]
+    value_prev[first] = _to_float_1d(df, _ASSET_INITIAL_VALUE)[first]
+
+    if np.any(time <= time_prev):
+        msg = (
+            "Measurement 'time' must be strictly increasing for each asset, "
+            "and greater than the 'start' of the asset"
+        )
+        raise ValueError(msg)
+    if np.any(value <= value_prev):
+        msg = (
+            "Measurement 'value' must be strictly increasing for each asset, "
+            "and greater than the 'initial_value' of the asset: a null "
+            "increment has a null gamma density"
+        )
+        raise ValueError(msg)
+    return GammaProcessData(
+        time_start=time_prev, time_end=time, increments=value - value_prev
     )
