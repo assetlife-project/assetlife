@@ -76,8 +76,8 @@ is built by a script that you can download below to run the example yourself.
       - One row per span: section, coordinates, span length, elevation difference between the
         two towers, number of anchor towers at its ends
     * - ``climate``
-      - Climate at each span, from a weather reanalysis: yearly mean and standard deviation of
-        temperature, wind speed perpendicular to the cable, snow depth, sunshine duration
+      - Climate at each span: yearly mean and standard deviation of temperature, wind speed 
+        perpendicular to the cable, snow depth, sunshine duration
     * - ``vibration_model``
       - Probability of harmful aeolian vibrations on each span, computed by a separate model
     * - ``notices``
