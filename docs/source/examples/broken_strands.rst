@@ -1,37 +1,15 @@
-Which spans are prone to broken strands?
-========================================
+Which cables are exposed to broken strands?
+===========================================
 
 This example walks through a complete survival study of **broken strands** on the cables of
-overhead lines, from the definition of the event to the ranking of its explanatory factors. It
-is meant as a template: each step states what has to be decided, what to check in the data,
-and how to do it with AssetLife, `Polars <https://pola.rs/>`_ and SQL.
+overhead lines, from the definition of the event to the ranking of its explanatory factors.
 
-The study follows these steps:
+Simulation of data
+------------------
 
-#. define the event of interest and why it matters;
-#. choose the geographic mesh, i.e. the unit that carries the event;
-#. access the data in the asset database;
-#. check that the mandatory data is there;
-#. choose the observation window;
-#. build the lifetime data, one row per unit;
-#. explore the data with descriptive statistics;
-#. estimate survival curves with Kaplan-Meier;
-#. add covariates and fit a Cox model on standardized data;
-#. rank the covariates;
-#. conclude per cable nature and per mesh.
-
-The event happens at most once per unit, so the study relies on the unique events models of
-AssetLife (see :doc:`../user_guides/unique_events/index`).
-
-.. note::
-
-    The data of this example is simulated, so that every step can be run. The figures and
-    numbers illustrate the method, not the behavior of real cables.
-
-The simulated asset database ``db`` used throughout this page is built by a script that you
-can download below to run the example yourself. In a real study, replace it by a connection to
-your own database, for instance ``db = sqlite3.connect("assets.db")``: every step after it only
-uses ``db``.
+The data of this example is simulated, so the figures and numbers illustrate the method and 
+not the behavior of real cables. The simulated asset database ``db`` used throughout this page 
+is built by a script that you can download below to run the example yourself.
 
 .. plot::
     :context: reset
@@ -85,77 +63,6 @@ uses ``db``.
     >>> table("vibration_model", span_id=np.arange(m), p_vibration=p_vib)
     >>> table("notices", notice_id=np.arange(len(span)), span_id=span, notice_date=dates.astype(str), code=code)
 
-The event of interest
----------------------
-
-The cables of an overhead line, the phase **conductors** that carry the current and the
-**ground wires** (or shield wires) that protect the line from lightning, are made of stranded
-wires. A **broken strand** is the rupture of one of these wires. It is found during an
-inspection (foot or helicopter patrol, drone) and recorded as a **maintenance notice**. The
-event studied here is the *first* broken strand on a unit: after it, the cable is repaired
-(repair sleeve, preformed rods) and its history changes, so later breaks are not studied.
-
-A broken strand rarely has an immediate effect, but it is the first visible sign of a cable
-losing its mechanical strength. It matters because of its consequences, some of which can be
-priced and some of which cannot:
-
-.. list-table::
-    :header-rows: 1
-    :widths: 30 70
-
-    * - Consequence
-      - Description
-    * - Repair cost
-      - Crew, access to the span, repair sleeve or rods; quantifiable per notice
-    * - Outage
-      - Repairing a conductor often requires de-energizing the line; quantifiable as energy not
-        supplied or as congestion costs
-    * - Cable drop
-      - Several broken strands can end in the rupture of the cable: long outage, emergency
-        replacement
-    * - Safety
-      - A falling cable is a hazard for the public, and can start a fire; hard to price,
-        usually handled as a constraint
-    * - Loss of function
-      - A broken ground wire no longer protects the line from lightning; a broken OPGW (optical
-        ground wire) can cut the telecom fibres it carries
-
-The known mechanisms of broken strands guide the choice of covariates later on: fatigue due to
-**aeolian vibrations** near the clamps, especially at **anchor towers**, mechanical loads from
-**wind** and **snow**, **thermal cycling**, and corrosion.
-
-Choosing the geographic mesh
-----------------------------
-
-The mesh is the unit that carries the event: each unit gives one row of lifetime data. For
-cables, two meshes are natural:
-
-.. list-table::
-    :header-rows: 1
-    :widths: 20 40 40
-
-    * - Mesh
-      - Pros
-      - Cons
-    * - **Span**, the cable between two towers
-      - Many units; local covariates (elevation difference, span length, anchor towers) are
-        known exactly
-      - Few events per unit; neighbouring spans share the same cable and climate
-    * - **Homogeneous section**, a single cable unrolled over several kilometres, with the
-        same technology and installation date
-      - The natural unit of replacement; more events per unit
-      - Fewer units; local covariates must be aggregated (sums, means)
-
-The choice changes the meaning of the event: the lifetime of a section is the time until the
-first broken strand on *any* of its spans, so it is shorter than the lifetime of a span. This
-example builds both meshes and compares them.
-
-Accessing the data
-------------------
-
-The data comes from an asset database, queried in SQL. Its schema in this example, the one of
-the database ``db`` built by the script at the top of this page, is:
-
 .. list-table::
     :header-rows: 1
     :widths: 20 80
@@ -176,20 +83,53 @@ the database ``db`` built by the script at the top of this page, is:
     * - ``notices``
       - Maintenance notices: span, date and code (``BROKEN_STRAND``, ``VEGETATION``, ...)
 
-`Polars <https://pola.rs/>`_ reads the result of any SQL query into a dataframe with
-``pl.read_database``. A first query gives the size of each table:
+The event of interest
+---------------------
 
-.. plot::
-    :context: close-figs
-    :nofigs:
+The cables of an overhead line, the phase **conductors** that carry the current and the
+**ground wires** that protect the line from lightning, are made of stranded wires. 
+A **broken strand** is the rupture of a small part of these wires. It is found during an
+inspection (helicopter patrol, drone) and recorded as a **maintenance notice**. 
 
-    >>> import numpy as np
-    >>> import polars as pl
-    >>> for table in ("sections", "spans", "notices"):
-    ...     print(table, pl.read_database(f"SELECT COUNT(*) FROM {table}", db).item())
-    sections 600
-    spans 4539
-    notices 2595
+A broken strand rarely has an immediate effect, but it is the first visible sign of a cable
+that loses its normal state. It matters because of its eventual consequences such as a 
+start of fire created by the link between the strand and its environment.
+
+The event studied here is the *first* broken strand on a unit, and the model treats it as if
+the cable were replaced right after. Maintenance does not work this way: in reality, the
+broken strands are repaired and the cable stays in place. The modeling choice follows from
+the question we want to answer: when does the **first** broken strand appear? A repaired cable
+is no longer a new cable, so the notices that follow the first one do not describe the same
+phenomenon. Each unit therefore contributes a single lifetime, from its installation to its
+first broken strand, and the later notices are left out.
+
+Choosing the geographic mesh
+----------------------------
+
+The mesh is the unit that carries the event: each unit gives one row of lifetime data. For
+cables, two meshes are natural:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 20 20 30 30
+
+    * - Mesh
+      - Description
+      - Pros
+      - Cons
+    * - **Span**
+      - All cables between two towers
+      - Many units with local covariates (elevation difference, span length, anchor towers) that are
+        known exactly
+      - Few events per unit and neighbouring spans share the same cable and climate (redundancy)
+    * - **Homogeneous section**
+      - All cables unrolled over several kilometers with the same technology and installation date
+      - Longer section which means more events per unit
+      - Local covariates must be aggregated
+
+The choice changes the meaning of the event: the lifetime of a section is the time until the
+first broken strand on *any* of its spans, so it is shorter than the lifetime of a span. Also,
+all covariates about cables is aggregated for each mesh.
 
 Checking the mandatory data
 ---------------------------
@@ -197,17 +137,16 @@ Checking the mandatory data
 Two pieces of data are mandatory for a survival study, and the study cannot go further without
 them:
 
-- the **notices of the event**, attached to a unit, to date the events;
-- the **installation dates** of the units, to turn dates into ages.
+- the **notices of the event**, attached to a unit to date the events;
+- the **installation dates** of the units to turn dates into ages.
 
 Start by listing the notice codes, to find the one that describes the event, and count the
 notices that cannot be used because they are not attached to a span. Each row reads
 ``(code, number of notices, number of notices without span)``:
 
-.. plot::
-    :context: close-figs
-    :nofigs:
+.. code-block:: python
 
+    >>> import polars as pl
     >>> pl.read_database(
     ...     """
     ...     SELECT code, COUNT(*) AS n, SUM(span_id IS NULL) AS without_span
@@ -220,9 +159,7 @@ notices that cannot be used because they are not attached to a span. Each row re
 The code of the event is ``BROKEN_STRAND``. About 4 % of its notices have no span, and cannot
 be used. Then count the sections without an installation date:
 
-.. plot::
-    :context: close-figs
-    :nofigs:
+.. code-block:: python
 
     >>> pl.read_database(
     ...     "SELECT COUNT(*) FROM sections WHERE install_date IS NULL", db
@@ -243,6 +180,7 @@ per year:
     :context: close-figs
 
     >>> import matplotlib.pyplot as plt
+    >>> import polars as pl
     >>> per_year = pl.read_database(
     ...     """
     ...     SELECT CAST(strftime('%Y', notice_date) AS INTEGER) AS year, COUNT(*) AS n
@@ -260,34 +198,45 @@ per year:
 
 The number of notices grows steadily until 2005, then stays at a level consistent with the
 aging of the fleet: notices are reliable **from 2005**. The extraction was made in March 2025,
-so 2025 is incomplete and the window stops **at the end of 2024**. The window has two
+so 2025 is incomplete and the window stops **at the end of 2024**. The window has three
 consequences on the data (see :doc:`../user_guides/unique_events/censoring_and_truncation`):
 
 - units installed before 2005 only enter the observation at their age in 2005: they are
   **left-truncated**, and this age is their ``entry``;
 - units without a broken strand at the end of 2024 are **right-censored** at their age at that
   date.
+- units with a notice before 2005 had the event before the window opened: they are removed.
 
-Units with a notice before 2005 had the event before the window opened: they are removed.
-Units with an unrecorded event before 2005 cannot be detected, which is a limit of any window
-starting after the installation of the fleet.
+There is an inherent limit of doing this: units with an unrecorded event before 2005 cannot be 
+detected and may still be in the dataset.
 
 Building the lifetime data
 --------------------------
 
-A single query joins the description of the spans, their climate and the output of the
-vibration model, and takes the **first** broken strand notice of each span with ``MIN``:
-several notices can describe the same span, for instance a follow-up after the repair. Rows
-with a missing span or installation date are dropped by the joins and the ``WHERE`` clauses.
-SQLite stores dates as text, so they are parsed once read:
+Each span is described by its cable (nature, technology, installation date), its
+geographic zone and position, its local characteristics (length, elevation difference, anchor
+towers), its climate and the probability of vibration given by the external model. To this
+description, add the date of the **first** broken strand notice of the span, if any: later
+notices on the same span, such as a follow-up after the repair, are ignored (see
+`The event of interest`_). Units without an installation date, and notices not attached to a
+unit, cannot be used and are dropped. The section mesh is built from the same rows: each
+section takes the earliest first notice of its spans, sums the anchor towers and the lengths,
+and averages the other covariates.
+
+For both meshes, the same function then turns dates into ages, in years, and applies the
+observation window: it removes the units with an event before 2005, computes ``entry`` for the
+units installed before 2005, and censors the others at the end of 2024. The resulting
+``time``, ``event`` and ``entry`` columns are the ones AssetLife looks for in a dataframe. The
+code below can be downloaded and adapted to your own database:
 
 .. plot::
     :context: close-figs
     :nofigs:
+    :include-source: false
 
     >>> query = """
     ... SELECT s.span_id, s.section_id, c.nature, c.technology, c.zone, c.install_date,
-    ...        s.x, s.y, s.span_length_m AS length_m, s.elevation_diff_m, s.nb_anchor_towers,
+    ...        s.span_length_m AS length_m, s.elevation_diff_m, s.nb_anchor_towers,
     ...        w.temp_mean, w.temp_std, w.wind_perp, w.snow_depth, w.sunshine, v.p_vibration,
     ...        n.first_notice
     ... FROM spans s
@@ -306,15 +255,6 @@ SQLite stores dates as text, so they are parsed once read:
     ...     pl.col("install_date", "first_notice").str.to_date(),
     ...     pl.col("nb_anchor_towers").cast(pl.Float64),
     ... )
-
-The section mesh is built from the same rows. Each section takes the first notice of all its
-spans. Local covariates are aggregated: the anchor towers and the lengths are summed, the
-other covariates are averaged:
-
-.. plot::
-    :context: close-figs
-    :nofigs:
-
     >>> COVARIATES = [
     ...     "nb_anchor_towers", "elevation_diff_m", "length_m", "temp_mean", "temp_std",
     ...     "wind_perp", "snow_depth", "sunshine", "p_vibration",
@@ -326,16 +266,6 @@ other covariates are averaged:
     ...     pl.col("elevation_diff_m", "temp_mean", "temp_std", "wind_perp", "snow_depth",
     ...            "sunshine", "p_vibration").mean(),
     ... )
-
-The same function then turns dates into ages, in years, for both meshes. It applies the
-observation window: it removes the units with an event before 2005, computes ``entry`` for
-the units installed before 2005, and censors the others at the end of 2024. The resulting
-``time``, ``event`` and ``entry`` columns are the ones AssetLife looks for in a dataframe:
-
-.. plot::
-    :context: close-figs
-    :nofigs:
-
     >>> from datetime import date
     >>> START, END = date(2005, 1, 1), date(2024, 12, 31)
     >>> def years_since_installation(day):
@@ -368,43 +298,37 @@ units having the event, since each span covers a much shorter length of cable.
 Descriptive analysis
 --------------------
 
-Before any model, look at the data. The histograms below check the installation years, the
-technologies, where the events are located, and the map of the observations:
+Before fitting a model, see what's inside the dataset to check for any specificity. The 
+histograms below check the installation years, the technologies and where the events are 
+located:
 
 .. plot::
     :context: close-figs
 
     >>> zones = sorted(spans_data["zone"].unique())
-    >>> fig, axes = plt.subplots(2, 2, figsize=(12, 9))
+    >>> fig, axes = plt.subplots(1, 3, figsize=(15, 4.5))
     >>> for nature, color in (("conductor", "C0"), ("ground_wire", "C1")):
     ...     d = sections_data.filter(pl.col("nature") == nature)
-    ...     _ = axes[0, 0].hist(d["install_date"].dt.year(), bins=range(1955, 2020, 5),
+    ...     _ = axes[0].hist(d["install_date"].dt.year(), bins=range(1955, 2020, 5),
     ...                         alpha=0.6, color=color, label=nature)
-    >>> _ = axes[0, 0].set_xlabel("Installation year")
-    >>> _ = axes[0, 0].set_ylabel("Number of sections")
-    >>> _ = axes[0, 0].legend()
+    >>> _ = axes[0].set_xlabel("Installation year")
+    >>> _ = axes[0].set_ylabel("Number of sections")
+    >>> _ = axes[0].legend()
     >>> counts = sections_data.group_by("technology").len().sort("technology")
-    >>> _ = axes[0, 1].bar(counts["technology"], counts["len"],
+    >>> _ = axes[1].bar(counts["technology"], counts["len"],
     ...                    color=["C0", "C0", "C1", "C1"])
-    >>> _ = axes[0, 1].set_ylabel("Number of sections")
-    >>> _ = axes[0, 1].set_title("Technologies (conductors in blue, ground wires in orange)")
+    >>> _ = axes[1].set_ylabel("Number of sections")
+    >>> _ = axes[1].set_title("Technologies (conductors in blue, ground wires in orange)")
     >>> broken = spans_data.filter("event")
     >>> for i, (nature, color) in enumerate((("conductor", "C0"), ("ground_wire", "C1"))):
     ...     counts = [broken.filter((pl.col("zone") == z) & (pl.col("nature") == nature)).height
     ...               for z in zones]
-    ...     _ = axes[1, 0].bar(np.arange(3) + 0.4 * i - 0.2, counts, width=0.4, color=color,
+    ...     _ = axes[2].bar(np.arange(3) + 0.4 * i - 0.2, counts, width=0.4, color=color,
     ...                        label=nature)
-    >>> _ = axes[1, 0].set_xticks(range(3), zones)
-    >>> _ = axes[1, 0].set_xlabel("Zone")
-    >>> _ = axes[1, 0].set_ylabel("Number of broken strands in the window")
-    >>> _ = axes[1, 0].legend(loc="upper left")
-    >>> _ = axes[1, 1].scatter(spans_data["x"], spans_data["y"], s=2, color="lightgray",
-    ...                        label="span")
-    >>> _ = axes[1, 1].scatter(broken["x"], broken["y"], s=6, color="C3",
-    ...                        label="broken strand")
-    >>> _ = axes[1, 1].set_xlabel("x (km)")
-    >>> _ = axes[1, 1].set_ylabel("y (km)")
-    >>> _ = axes[1, 1].legend()
+    >>> _ = axes[2].set_xticks(range(3), zones)
+    >>> _ = axes[2].set_xlabel("Zone")
+    >>> _ = axes[2].set_ylabel("Number of broken strands in the window")
+    >>> _ = axes[2].legend(loc="upper left")
     >>> fig.tight_layout()
     >>> plt.show()
 
@@ -431,7 +355,7 @@ fitting a model:
 The temperature, the snow, the sunshine and the elevation difference are moderately
 correlated, because the mountain zone is colder, snowier and steeper. The wind and the output
 of the vibration model are strongly correlated (0.8), since the model uses the wind: their
-effects will be hard to tell apart.
+effects will be hard to tell apart and dropping one or the other covariate might be useful.
 
 Survival analysis with Kaplan-Meier
 -----------------------------------
@@ -487,8 +411,10 @@ regression is needed to separate them.
 Adding covariates
 -----------------
 
-The covariates come from the mechanisms of broken strands. Some describe the line itself,
-some its environment, and one comes from a separate model:
+The known mechanisms of broken strands guide the choice of covariates: fatigue due to
+**aeolian vibrations** near **anchor towers**, mechanical effects from **wind** or 
+**temperature**. Some describe the line itself, some its environment, and one comes 
+from a separate model:
 
 .. list-table::
     :header-rows: 1
@@ -534,9 +460,9 @@ Hazard ratios with the Cox model
 --------------------------------
 
 The Cox model (see :doc:`../user_guides/unique_events/semi_parametric_regressions`) estimates
-the effect of the covariates without assuming the shape of the baseline hazard, which is
-convenient at this exploratory stage. The function below standardizes the covariates, fits the
-model with ``entry`` for the truncation, and returns for each covariate:
+the effect of the covariates without assuming the shape of the baseline hazard. The function 
+below standardizes the covariates, fits the model with ``entry`` for the truncation, and 
+returns for each covariate:
 
 - the coefficient, on the log-hazard scale, and its standard error, from the covariance matrix
   of the fit;
@@ -616,11 +542,10 @@ the same change has no significant effect (:math:`|z| = 0.74`).
 Ranking the covariates
 ----------------------
 
-Two figures rank the covariates. The size of the hazard ratio says how strong an effect is, and
-the Wald statistic how sure we are that it exists. The forest plot below shows both at once,
-for the span mesh: each point is a hazard ratio, each bar its 95 % confidence interval, and a
-bar that does not cross 1 is a significant effect. Covariates are sorted by :math:`|z|`, the
-most influential at the top:
+The size of the hazard ratio says how strong an effect is, and the Wald statistic how sure we 
+are that it exists. The forest plot below shows both at once, for the span mesh: each point 
+is a hazard ratio, each bar its 95 % confidence interval, and a bar that does not cross 1 is 
+a significant effect. Covariates are sorted by :math:`|z|`, the most influential at the top:
 
 .. plot::
     :context: close-figs
@@ -740,24 +665,3 @@ Several lessons hold across the cases:
   the local covariates are averaged over many spans, so only the strongest effects survive.
   Study the factors at the span mesh, and use the section mesh for decisions taken at the
   scale of a section, like a replacement.
-
-Limits and next steps
----------------------
-
-- **Unrecorded events before the window.** A span whose first broken strand was not recorded
-  before 2005 enters the study as if it had none. The more reliable the old notices, the
-  smaller this bias.
-- **Correlated covariates.** Climate covariates depend on the zone and on each other. When two
-  covariates are strongly correlated, their individual effects are uncertain even if their
-  joint effect is clear: keep one of them, or combine them.
-- **Shared environment.** Spans of the same section share their cable and their climate, so
-  they are not fully independent. The standard errors of the span mesh are therefore somewhat
-  optimistic.
-- **Proportional hazards.** The Cox model assumes that each covariate multiplies the hazard by
-  the same factor at every age. Compare the Kaplan-Meier curves of groups of units, for
-  instance the quartiles of a covariate: curves that cross are a warning sign.
-
-Once the influential covariates are known, the study can go further: fit a
-:py:class:`~assetlife.lifetime_models.ParametricProportionalHazard` with them, then
-``freeze`` it for each span to compute its probability of a broken strand over the next years,
-and rank the spans to inspect first.
