@@ -28,6 +28,63 @@ AssetLife (see :doc:`../user_guides/unique_events/index`).
     The data of this example is simulated, so that every step can be run. The figures and
     numbers illustrate the method, not the behavior of real cables.
 
+The simulated asset database ``db`` used throughout this page is built by a script that you
+can download below to run the example yourself. In a real study, replace it by a connection to
+your own database, for instance ``db = sqlite3.connect("assets.db")``: every step after it only
+uses ``db``.
+
+.. plot::
+    :context: reset
+    :nofigs:
+    :include-source: false
+
+    >>> import sqlite3
+    >>> import numpy as np
+    >>> rng, n, ZONES = np.random.default_rng(7), 600, ["coastal", "plain", "mountain"]
+    >>> nature = rng.choice(["conductor", "ground_wire"], n, p=[0.6, 0.4])
+    >>> technology = np.where(nature == "conductor", rng.choice(["AAAC", "ACSR"], n), rng.choice(["GSW", "OPGW"], n))
+    >>> zone = rng.choice(ZONES, n); k = np.array([ZONES.index(z) for z in zone])
+    >>> install = ((rng.integers(1955, 2019, n) - 1970) * 12 + rng.integers(1, 13, n) - 1).astype("datetime64[M]").astype("datetime64[D]")
+    >>> orientation = rng.uniform(0., np.pi, n)
+    >>> sec_tm, sec_ts = np.array([13., 11., 6.])[k] + rng.normal(0., 2., n), np.array([5., 7., 8.])[k] + rng.normal(0., 1.5, n)
+    >>> sec_wind = np.array([6.5, 4.5, 6.])[k] * np.abs(np.sin(orientation - 0.8))
+    >>> sec_snow, sec_sun = (np.array([0., 5., 40.])[k] + rng.normal(0., 15., n)).clip(0.), np.array([2100., 1900., 1700.])[k] + rng.normal(0., 150., n)
+    >>> nb_spans = rng.integers(3, 13, n); s = np.repeat(np.arange(n), nb_spans); m = len(s)
+    >>> first = np.repeat(np.cumsum(nb_spans) - nb_spans, nb_spans); rank = np.arange(m) - first
+    >>> length = rng.normal(400., 80., m).clip(150., 700.).round(1)
+    >>> elevation = np.abs(rng.normal(0., np.where(zone[s] == "mountain", 60., 12.))).round(1)
+    >>> anchor_to = (rng.random(m) < 0.15) | (rank == nb_spans[s] - 1)
+    >>> anchors = np.where(rank == 0, True, np.roll(anchor_to, 1)).astype(int) + anchor_to
+    >>> cum = np.cumsum(length); distance = (cum - np.concatenate([[0.], cum])[first]) / 1000.
+    >>> x = (np.array([20., 60., 90.])[k][s] + rng.normal(0., 8., n)[s] + np.cos(orientation[s]) * distance).round(2)
+    >>> y = (np.array([60., 40., 80.])[k][s] + rng.normal(0., 8., n)[s] + np.sin(orientation[s]) * distance).round(2)
+    >>> temp_mean, temp_std = (sec_tm[s] + rng.normal(0., .3, m)).round(2), (sec_ts[s] + rng.normal(0., .3, m)).round(2)
+    >>> wind = (sec_wind[s] + rng.normal(0., .7, m)).clip(0.).round(2)
+    >>> snow, sunshine = (sec_snow[s] + rng.normal(0., 2., m)).clip(0.).round(1), (sec_sun[s] + rng.normal(0., 20., m)).round(0)
+    >>> p_vib = (1. / (1. + np.exp(-0.6 * (wind - 4.) - 0.006 * (length - 400.) + rng.normal(0., .8, m)))).round(3)
+    >>> std, gw = (lambda v: (v - v.mean()) / v.std(ddof=1)), nature[s] == "ground_wire"
+    >>> lhr = anchors + 0.6 * std(p_vib) + 0.3 * std(wind) + 0.25 * std(elevation) + 0.15 * std(length) + 0.8 * np.where(gw, std(snow), std(temp_std))
+    >>> lifetime = np.minimum(np.where(gw, 65., 80.) * (-np.log(rng.random(m)) / np.exp(lhr)) ** (1 / 3), 150.)
+    >>> event = install[s] + np.floor(lifetime * 365.25).astype("timedelta64[D]"); year0 = event.astype("datetime64[Y]")
+    >>> year = year0.astype(int) + 1970 + ((event - year0.astype("datetime64[D]")).astype(int) + 1) / 366.
+    >>> recorded = (year >= 1995) & (event < np.datetime64("2025-03-01")) & (rng.random(m) < np.where(year >= 2005, 1., 0.4 + 0.06 * (year - 1995)))
+    >>> follow = recorded & (rng.random(m) < 0.1)
+    >>> dates = np.concatenate([event[recorded], event[follow] + rng.integers(30, 900, follow.sum()).astype("timedelta64[D]")])
+    >>> span = np.concatenate([np.flatnonzero(recorded), np.flatnonzero(follow), rng.integers(0, m, 1500)])
+    >>> dates = np.concatenate([dates, np.datetime64("1995-01-01") + rng.integers(0, 30 * 365, 1500).astype("timedelta64[D]")])
+    >>> code = np.concatenate([np.full(recorded.sum() + follow.sum(), "BROKEN_STRAND"), rng.choice(["VEGETATION", "INSULATOR", "CORROSION"], 1500)])
+    >>> kept = dates < np.datetime64("2025-03-01"); span, dates, code = span[kept], dates[kept], code[kept]
+    >>> span = np.where(rng.random(len(span)) < 0.03, None, span); install = np.where(rng.random(n) < 0.03, None, install.astype(str))
+    >>> db = sqlite3.connect(":memory:")
+    >>> def table(name, **columns):
+    ...     db.execute(f"CREATE TABLE {name} ({', '.join(columns)})")
+    ...     db.executemany(f"INSERT INTO {name} VALUES ({', '.join('?' * len(columns))})", zip(*(np.asarray(c).tolist() for c in columns.values())))
+    >>> table("sections", section_id=np.arange(n), nature=nature, technology=technology, zone=zone, install_date=install)
+    >>> table("spans", span_id=np.arange(m), section_id=s, span_length_m=length, elevation_diff_m=elevation, nb_anchor_towers=anchors, x=x, y=y)
+    >>> table("climate", span_id=np.arange(m), temp_mean=temp_mean, temp_std=temp_std, wind_perp=wind, snow_depth=snow, sunshine=sunshine)
+    >>> table("vibration_model", span_id=np.arange(m), p_vibration=p_vib)
+    >>> table("notices", notice_id=np.arange(len(span)), span_id=span, notice_date=dates.astype(str), code=code)
+
 The event of interest
 ---------------------
 
@@ -96,7 +153,8 @@ example builds both meshes and compares them.
 Accessing the data
 ------------------
 
-The data comes from an asset database, queried in SQL. Its schema in this example is:
+The data comes from an asset database, queried in SQL. Its schema in this example, the one of
+the database ``db`` built by the script at the top of this page, is:
 
 .. list-table::
     :header-rows: 1
@@ -118,152 +176,15 @@ The data comes from an asset database, queried in SQL. Its schema in this exampl
     * - ``notices``
       - Maintenance notices: span, date and code (``BROKEN_STRAND``, ``VEGETATION``, ...)
 
-Setting up the example database
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-In a real study, this step is replaced by a connection to your own database, for instance
-``db = sqlite3.connect("assets.db")``. Here, an in-memory SQLite database is filled with
-simulated data. The simulation itself is not part of the method, so you can skip the code of
-this block:
-
-.. plot::
-    :context: reset
-    :nofigs:
-
-    >>> import sqlite3
-    >>> from datetime import date
-    >>> import numpy as np
-    >>> import polars as pl
-    >>> rng = np.random.default_rng(7)
-    >>> ZONES = ["coastal", "plain", "mountain"]
-    >>> zone_x, zone_y = np.array([20., 60., 90.]), np.array([60., 40., 80.])
-    >>> zone_temp_mean, zone_temp_std = np.array([13., 11., 6.]), np.array([5., 7., 8.])
-    >>> zone_wind, zone_snow = np.array([6.5, 4.5, 6.]), np.array([0., 5., 40.])
-    >>> zone_sunshine = np.array([2100., 1900., 1700.])
-    >>> n = 600
-    >>> nature = rng.choice(["conductor", "ground_wire"], n, p=[0.6, 0.4])
-    >>> technology = np.where(
-    ...     nature == "conductor",
-    ...     rng.choice(["AAAC", "ACSR"], n), rng.choice(["GSW", "OPGW"], n),
-    ... )
-    >>> zone = rng.choice(ZONES, n)
-    >>> k = np.array([ZONES.index(z) for z in zone])
-    >>> install_year = rng.integers(1955, 2019, n)
-    >>> install_month = rng.integers(1, 13, n)
-    >>> install_date = ((install_year - 1970) * 12 + install_month - 1).astype(
-    ...     "datetime64[M]"
-    ... ).astype("datetime64[D]")
-    >>> orientation = rng.uniform(0., np.pi, n)
-    >>> section_temp_mean = zone_temp_mean[k] + rng.normal(0., 2., n)
-    >>> section_temp_std = zone_temp_std[k] + rng.normal(0., 1.5, n)
-    >>> section_wind = zone_wind[k] * np.abs(np.sin(orientation - 0.8))
-    >>> section_snow = (zone_snow[k] + rng.normal(0., 15., n)).clip(0.)
-    >>> section_sunshine = zone_sunshine[k] + rng.normal(0., 150., n)
-    >>> nb_spans = rng.integers(3, 13, n)
-    >>> s = np.repeat(np.arange(n), nb_spans)
-    >>> m = len(s)
-    >>> first = np.repeat(np.cumsum(nb_spans) - nb_spans, nb_spans)
-    >>> rank = np.arange(m) - first
-    >>> span_length = rng.normal(400., 80., m).clip(150., 700.).round(1)
-    >>> elevation_diff = np.abs(
-    ...     rng.normal(0., np.where(zone[s] == "mountain", 60., 12.))
-    ... ).round(1)
-    >>> anchor_to = (rng.random(m) < 0.15) | (rank == nb_spans[s] - 1)
-    >>> anchor_from = np.where(rank == 0, True, np.roll(anchor_to, 1))
-    >>> nb_anchor_towers = anchor_from.astype(int) + anchor_to.astype(int)
-    >>> cumulated = np.cumsum(span_length)
-    >>> distance = (cumulated - np.concatenate([[0.], cumulated])[first]) / 1000.
-    >>> x = (zone_x[k][s] + rng.normal(0., 8., n)[s] + np.cos(orientation[s]) * distance).round(2)
-    >>> y = (zone_y[k][s] + rng.normal(0., 8., n)[s] + np.sin(orientation[s]) * distance).round(2)
-    >>> temp_mean = (section_temp_mean[s] + rng.normal(0., 0.3, m)).round(2)
-    >>> temp_std = (section_temp_std[s] + rng.normal(0., 0.3, m)).round(2)
-    >>> wind_perp = (section_wind[s] + rng.normal(0., 0.7, m)).clip(0.).round(2)
-    >>> snow_depth = (section_snow[s] + rng.normal(0., 2., m)).clip(0.).round(1)
-    >>> sunshine = (section_sunshine[s] + rng.normal(0., 20., m)).round(0)
-    >>> p_vibration = (1. / (1. + np.exp(
-    ...     -0.6 * (wind_perp - 4.) - 0.006 * (span_length - 400.) + rng.normal(0., 0.8, m)
-    ... ))).round(3)
-    >>> def std(values):
-    ...     return (values - values.mean()) / values.std(ddof=1)
-    >>> ground_wire = nature[s] == "ground_wire"
-    >>> log_hazard_ratio = (
-    ...     1.0 * nb_anchor_towers + 0.6 * std(p_vibration) + 0.3 * std(wind_perp)
-    ...     + 0.25 * std(elevation_diff) + 0.15 * std(span_length)
-    ...     + np.where(ground_wire, 0.8 * std(snow_depth), 0.8 * std(temp_std))
-    ... )
-    >>> lifetime = np.minimum(
-    ...     np.where(ground_wire, 65., 80.)
-    ...     * (-np.log(rng.random(m)) / np.exp(log_hazard_ratio)) ** (1 / 3),
-    ...     150.,
-    ... )
-    >>> event_date = install_date[s] + np.floor(lifetime * 365.25).astype("timedelta64[D]")
-    >>> event_year = event_date.astype("datetime64[Y]")
-    >>> day_of_year = (event_date - event_year.astype("datetime64[D]")).astype(int) + 1
-    >>> year = event_year.astype(int) + 1970 + day_of_year / 366.
-    >>> extraction = np.datetime64("2025-03-01")
-    >>> recorded = (year >= 1995) & (event_date < extraction) & (
-    ...     rng.random(m) < np.where(year >= 2005, 1., 0.4 + 0.06 * (year - 1995))
-    ... )
-    >>> follow_up = recorded & (rng.random(m) < 0.1)
-    >>> follow_up_date = event_date[follow_up] + rng.integers(
-    ...     30, 900, follow_up.sum()
-    ... ).astype("timedelta64[D]")
-    >>> other_span = rng.integers(0, m, 1500)
-    >>> other_date = np.datetime64("1995-01-01") + rng.integers(0, 30 * 365, 1500).astype(
-    ...     "timedelta64[D]"
-    ... )
-    >>> other_code = rng.choice(["VEGETATION", "INSULATOR", "CORROSION"], 1500)
-    >>> notice_span = np.concatenate([np.arange(m)[recorded], np.arange(m)[follow_up], other_span])
-    >>> notice_date = np.concatenate([event_date[recorded], follow_up_date, other_date])
-    >>> notice_code = np.concatenate([
-    ...     np.full(recorded.sum() + follow_up.sum(), "BROKEN_STRAND"), other_code
-    ... ])
-    >>> kept = notice_date < extraction
-    >>> notice_span, notice_date, notice_code = (
-    ...     notice_span[kept], notice_date[kept], notice_code[kept]
-    ... )
-    >>> missing_span = rng.random(len(notice_span)) < 0.03
-    >>> missing_date = rng.random(n) < 0.03
-    >>> db = sqlite3.connect(":memory:")
-    >>> def create_table(name, columns):
-    ...     values = [
-    ...         [None if v is None else v.item() if hasattr(v, "item") else v for v in row]
-    ...         for row in zip(*columns.values())
-    ...     ]
-    ...     _ = db.execute(f"CREATE TABLE {name} ({', '.join(columns)})")
-    ...     _ = db.executemany(
-    ...         f"INSERT INTO {name} VALUES ({', '.join('?' * len(columns))})", values
-    ...     )
-    >>> create_table("sections", {
-    ...     "section_id": np.arange(n), "nature": nature, "technology": technology,
-    ...     "zone": zone,
-    ...     "install_date": [None if missing else str(d)
-    ...                      for d, missing in zip(install_date, missing_date)],
-    ... })
-    >>> create_table("spans", {
-    ...     "span_id": np.arange(m), "section_id": s, "span_length_m": span_length,
-    ...     "elevation_diff_m": elevation_diff, "nb_anchor_towers": nb_anchor_towers,
-    ...     "x": x, "y": y,
-    ... })
-    >>> create_table("climate", {
-    ...     "span_id": np.arange(m), "temp_mean": temp_mean, "temp_std": temp_std,
-    ...     "wind_perp": wind_perp, "snow_depth": snow_depth, "sunshine": sunshine,
-    ... })
-    >>> create_table("vibration_model", {"span_id": np.arange(m), "p_vibration": p_vibration})
-    >>> create_table("notices", {
-    ...     "notice_id": np.arange(len(notice_span)),
-    ...     "span_id": [None if missing else span
-    ...                 for span, missing in zip(notice_span, missing_span)],
-    ...     "notice_date": [str(d) for d in notice_date], "code": notice_code,
-    ... })
-
-Once connected, `Polars <https://pola.rs/>`_ reads the result of any SQL query into a
-dataframe with ``pl.read_database``. A first query gives the size of each table:
+`Polars <https://pola.rs/>`_ reads the result of any SQL query into a dataframe with
+``pl.read_database``. A first query gives the size of each table:
 
 .. plot::
     :context: close-figs
     :nofigs:
 
+    >>> import numpy as np
+    >>> import polars as pl
     >>> for table in ("sections", "spans", "notices"):
     ...     print(table, pl.read_database(f"SELECT COUNT(*) FROM {table}", db).item())
     sections 600
@@ -415,6 +336,7 @@ the units installed before 2005, and censors the others at the end of 2024. The 
     :context: close-figs
     :nofigs:
 
+    >>> from datetime import date
     >>> START, END = date(2005, 1, 1), date(2024, 12, 31)
     >>> def years_since_installation(day):
     ...     return (day - pl.col("install_date")).dt.total_days() / 365.25
@@ -452,6 +374,7 @@ technologies, where the events are located, and the map of the observations:
 .. plot::
     :context: close-figs
 
+    >>> zones = sorted(spans_data["zone"].unique())
     >>> fig, axes = plt.subplots(2, 2, figsize=(12, 9))
     >>> for nature, color in (("conductor", "C0"), ("ground_wire", "C1")):
     ...     d = sections_data.filter(pl.col("nature") == nature)
@@ -468,10 +391,10 @@ technologies, where the events are located, and the map of the observations:
     >>> broken = spans_data.filter("event")
     >>> for i, (nature, color) in enumerate((("conductor", "C0"), ("ground_wire", "C1"))):
     ...     counts = [broken.filter((pl.col("zone") == z) & (pl.col("nature") == nature)).height
-    ...               for z in ZONES]
+    ...               for z in zones]
     ...     _ = axes[1, 0].bar(np.arange(3) + 0.4 * i - 0.2, counts, width=0.4, color=color,
     ...                        label=nature)
-    >>> _ = axes[1, 0].set_xticks(range(3), ZONES)
+    >>> _ = axes[1, 0].set_xticks(range(3), zones)
     >>> _ = axes[1, 0].set_xlabel("Zone")
     >>> _ = axes[1, 0].set_ylabel("Number of broken strands in the window")
     >>> _ = axes[1, 0].legend(loc="upper left")
@@ -837,4 +760,4 @@ Limits and next steps
 Once the influential covariates are known, the study can go further: fit a
 :py:class:`~assetlife.lifetime_models.ParametricProportionalHazard` with them, then
 ``freeze`` it for each span to compute its probability of a broken strand over the next years,
-and rank the spans to inspect first (see :doc:`risk_prioritisation`).
+and rank the spans to inspect first.
