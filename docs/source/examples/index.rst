@@ -7,6 +7,6 @@ data, the models and eventually the maintenance policies needed to answer it.
 
 .. toctree::
     :maxdepth: 1
-    :hidden:
+    :numbered:
 
     broken_strands
