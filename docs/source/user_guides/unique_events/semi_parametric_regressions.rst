@@ -49,17 +49,18 @@ The same story as the parametric fit: ``pHCl`` dominates, ``HNO3`` raises the fa
 ``pH2SO4`` lowers it.
 
 The fitted model gives the survival function of an individual asset from its covariate values,
-here for the first two assets of the dataset:
+here for the first two assets of the dataset. The timeline starts at zero with
+survival probability one (and zero standard error when requested):
 
 >>> first_two = standardized_data.head(2)
 >>> estimation = cox.sf(*(first_two[name].to_numpy() for name in names), se=False)
 >>> timeline, sf_values = estimation.timeline, estimation.values
 >>> timeline[:3]
-array([1.1, 2.6, 3. ])
+array([0. , 1.1, 2.6])
 >>> np.round(sf_values[0][:3], 4)
-array([0.9999, 0.9999, 0.9998])
+array([1.    , 0.9999, 0.9999])
 >>> np.round(sf_values[1][:3], 4)
-array([0.9997, 0.9994, 0.9991])
+array([1.    , 0.9997, 0.9994])
 
 .. plot::
     :context: close-figs

@@ -67,5 +67,30 @@ def test_cox_params_eq(insulator_string_data: pl.DataFrame) -> None:
     sf_assetlife = re_model.sf(*covar, se=False)
 
     assert re_model.get_params() == pytest.approx(insulator_data_cox_params, rel=1e-3)
-    assert sf_assetlife[0][:19] == pytest.approx(timeline_head, rel=1e-3)
-    assert np.transpose(sf_assetlife[1][:, :19]) == pytest.approx(sf_head, rel=1e-3)
+    assert sf_assetlife[0][1:20] == pytest.approx(timeline_head, rel=1e-3)
+    assert np.transpose(sf_assetlife[1][:, 1:20]) == pytest.approx(sf_head, rel=1e-3)
+
+
+@pytest.mark.parametrize("se", [False, True])
+@pytest.mark.parametrize("covar", [0.0, np.array([0.0, 1.0])])
+def test_cox_survival_starts_at_origin(se: bool, covar: float | np.ndarray) -> None:
+    data = pl.DataFrame({
+        "time": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+        "event": [True, True, False, True, True, False],
+        "x": [0.0, 1.0, 0.0, 1.0, 0.0, 1.0],
+    })
+    model = SemiParametricProportionalHazard(data, ["x"])
+    estimation = model.sf(covar, se=se)
+    np.testing.assert_array_equal(estimation.timeline, [0.0, 1.0, 2.0, 4.0, 5.0])
+    np.testing.assert_array_equal(
+        estimation.values[..., 0], np.ones_like(estimation.values[..., 0])
+    )
+    assert estimation.values.shape[-1] == len(estimation.timeline)
+    if se:
+        assert estimation.se is not None
+        assert estimation.se.shape == estimation.values.shape
+        np.testing.assert_array_equal(
+            estimation.se[..., 0], np.zeros_like(estimation.se[..., 0])
+        )
+    else:
+        assert estimation.se is None
