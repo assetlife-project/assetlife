@@ -180,26 +180,33 @@ class SemiParametricProportionalHazard:
         Returns
         -------
         out : CoxEstimation
-            The ordered event times, the survival function values at these
-            times, of shape ``(k, m)`` for ``k`` covariate values (``(m,)`` for
-            scalars), and their standard errors (None if not computed).
+            The timeline starts at zero with survival probability one, followed
+            by the ordered event times. The survival values have shape
+            ``(k, m)`` for ``k`` covariate values (``(m,)`` for scalars),
+            with their standard errors (None if not computed). The initial
+            standard error is zero.
         """
         g = self._covar_effect.g(*covar)
         g = g[:, None] if g.ndim == 1 else g
+        timeline = np.insert(self._sf0_estimation.timeline, 0, 0.0)
+        values = self._sf0_estimation.values**g
+        standard_errors = None
         if se and self.fitting_results.covariance_matrix is not None:
-            return CoxEstimation(
-                self._sf0_estimation.timeline,
-                self._sf0_estimation.values**g,
-                se=self._sf0_estimation.values**g
+            standard_errors = np.insert(
+                values
                 * np.sqrt(
                     self._q1_q2_sum(
                         *covar, covariance_matrix=self.fitting_results.covariance_matrix
                     )
                 ),
+                0,
+                0.0,
+                axis=-1,
             )
         return CoxEstimation(
-            self._sf0_estimation.timeline,
-            self._sf0_estimation.values**g,
+            timeline,
+            np.insert(values, 0, 1.0, axis=-1),
+            se=standard_errors,
         )
 
     def _q1_q2_sum(
