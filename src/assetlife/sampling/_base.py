@@ -214,14 +214,10 @@ class SampleStep:
 
 
 def _get_rvs_shape(
-    nb_samples: int,
-    process_shape: tuple[int, ...],
-    a0: CoercibleFloat64_1D | None,
-    ar: CoercibleFloat64_1D | None,
+    nb_samples: int, process_shape: tuple[int, ...], *args: CoercibleFloat64_1D | None
 ) -> tuple[int, ...]:
-    a0_shape = np.array(a0).shape
-    ar_shape = np.array(ar).shape
-    broadcasted_shape = np.broadcast_shapes(a0_shape, ar_shape, process_shape)
+    shapes = [np.asarray(x).shape for x in args]
+    broadcasted_shape = np.broadcast_shapes(*shapes, process_shape)
     return (nb_samples, *broadcasted_shape)
 
 
