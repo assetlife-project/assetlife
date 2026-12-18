@@ -163,11 +163,7 @@ def sample_process(  # ruff: ignore[too-many-arguments]
     out : StochasticSample
         Sampled timeline, events, preventive renewals and optional rewards.
     """
-    if isinstance(process, RenewalProcess):
-        iterable = RenewalProcessIterable(
-            process, nb_samples, time_window, a0=a0, ar=ar, seed=seed
-        )
-    elif isinstance(process, RenewalRewardProcess):
+    if isinstance(process, RenewalRewardProcess):
         assert cf is not None
         iterable = RenewalRewardProcessIterable(
             process,
@@ -181,6 +177,10 @@ def sample_process(  # ruff: ignore[too-many-arguments]
             cp1=cp1,
             discounting_rate=discounting_rate,
             seed=seed,
+        )
+    elif isinstance(process, RenewalProcess):
+        iterable = RenewalProcessIterable(
+            process, nb_samples, time_window, a0=a0, ar=ar, seed=seed
         )
     elif isinstance(process, NonHomogeneousPoissonProcess):
         iterable = NonHomogeneousPoissonProcessIterable(
@@ -213,7 +213,7 @@ def sample_process(  # ruff: ignore[too-many-arguments]
     preventive_renewals = preventive_renewals.squeeze()
 
     rewards = None
-    if "rewards" in struct_array.dtype.names:
+    if "reward" in struct_array.dtype.names:
         rewards = np.zeros((nb_samples, timeline.size), dtype=float)
         rewards[struct_array["id"], col_timeline] = struct_array["reward"]
         rewards = rewards.squeeze()
