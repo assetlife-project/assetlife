@@ -56,7 +56,7 @@ class RenewalRewardProcessIterator(StochasticDataIterator[RenewalRewardProcess])
     cp1: onp.ArrayND[np.float64]
     discounting_rate: float
 
-    def __init__(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+    def __init__(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]  # pyright: ignore[reportMissingSuperCall]
         self,
         process: RenewalRewardProcess,
         nb_samples: int,
@@ -91,11 +91,7 @@ class RenewalRewardProcessIterator(StochasticDataIterator[RenewalRewardProcess])
 
         self.replacement_cycle = 0
         self.random_generator = np.random.default_rng(seed)
-        self.cf = (
-            np.broadcast_to(cf, self.sample_shape).copy().astype(np.float64)
-            if cf is not None
-            else np.zeros(self.sample_shape)
-        )
+        self.cf = np.broadcast_to(cf, self.sample_shape).copy().astype(np.float64)
         self.cp = (
             np.broadcast_to(cp, self.sample_shape).copy().astype(np.float64)
             if cp is not None
