@@ -1,6 +1,7 @@
 import numpy as np
 import polars as pl
 import pytest
+from optype.numpy import Array1D
 
 from assetlife.lifetime_models import SemiParametricProportionalHazard
 
@@ -73,7 +74,9 @@ def test_cox_params_eq(insulator_string_data: pl.DataFrame) -> None:
 
 @pytest.mark.parametrize("se", [False, True])
 @pytest.mark.parametrize("covar", [0.0, np.array([0.0, 1.0])])
-def test_cox_survival_starts_at_origin(se: bool, covar: float | np.ndarray) -> None:
+def test_cox_survival_starts_at_origin(
+    se: bool, covar: float | Array1D[np.float64]
+) -> None:
     data = pl.DataFrame({
         "time": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
         "event": [True, True, False, True, True, False],
