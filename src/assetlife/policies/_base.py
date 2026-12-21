@@ -418,6 +418,29 @@ class BaseRunToFailurePolicy[M: ParametricModel](ABC):
             The asymptotic expected values.
         """
 
+    @abstractmethod
+    def annual_number_of_failures(
+        self,
+        nb_years: int,
+        *,
+        a0: CoercibleFloat64_1D | None = None,
+    ) -> tuple[Timeline, onp.Array1D[np.float64] | onp.Array2D[np.float64]]:
+        """
+        The expected annual number of replacements upon failure.
+
+        Parameters
+        ----------
+        nb_years : int
+            Number of years used to project annual replacements.
+        a0 : float or np.ndarray, optional
+            Initial ages.
+
+        Returns
+        -------
+        out : tuple of np.ndarray
+            Timeline and corresponding values.
+        """
+
 
 class BaseAgeReplacementPolicy[M: ParametricModel](ABC):
     """Base class for age replacement policies."""
@@ -584,6 +607,58 @@ class BaseAgeReplacementPolicy[M: ParametricModel](ABC):
         -------
         ndarray
             The asymptotic expected values.
+        """
+
+    @abstractmethod
+    def annual_number_of_replacements(
+        self,
+        nb_years: int,
+        *,
+        ar: CoercibleFloat64_1D,
+        a0: CoercibleFloat64_1D | None = None,
+    ) -> tuple[Timeline, onp.Array1D[np.float64] | onp.Array2D[np.float64]]:
+        """
+        The expected annual number of replacements.
+
+        Parameters
+        ----------
+        nb_years : int
+            Number of years used to project annual replacements.
+        ar : float or np.ndarray
+            Ages of replacement.
+        a0 : float or np.ndarray, optional
+            Initial ages.
+
+        Returns
+        -------
+        out : tuple of np.ndarray
+            Timeline and corresponding values.
+        """
+
+    @abstractmethod
+    def annual_number_of_failures(
+        self,
+        nb_years: int,
+        *,
+        ar: CoercibleFloat64_1D,
+        a0: CoercibleFloat64_1D | None = None,
+    ) -> tuple[Timeline, onp.Array1D[np.float64] | onp.Array2D[np.float64]]:
+        """
+        The expected annual number of replacements upon failure.
+
+        Parameters
+        ----------
+        nb_years : int
+            Number of years used to project annual replacements.
+        ar : float or np.ndarray
+            Ages of replacement.
+        a0 : float or np.ndarray, optional
+            Initial ages.
+
+        Returns
+        -------
+        out : tuple of np.ndarray
+            Timeline and corresponding values.
         """
 
     @abstractmethod
