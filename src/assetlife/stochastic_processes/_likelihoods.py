@@ -312,21 +312,13 @@ class GammaProcessLikelihood(
     def nb_observations(self) -> int:
         return self.data.increments.size
 
-    def _shape_increments(self) -> onp.Array1D[np.float64]:
-        return self.model.shape_function(
-            self.data.time_end
-        ) - self.model.shape_function(self.data.time_start)
-
-    def _jac_shape_increments(self) -> onp.Array2D[np.float64]:
-        return self.model.jac_shape_function(
-            self.data.time_end
-        ) - self.model.jac_shape_function(self.data.time_start)
-
     @override
     def negative_log(self, params: onp.Array1D[np.float64]) -> float:
         self.model.set_params(params)
         rate = self.model.get_params()[0]
-        da = self._shape_increments()
+        da = self.model.shape_function(self.data.time_end) - self.model.shape_function(
+            self.data.time_start
+        )
         dx = self.data.increments
         return np.sum(
             -da * np.log(rate) + gammaln(da) - (da - 1) * np.log(dx) + rate * dx
@@ -337,10 +329,15 @@ class GammaProcessLikelihood(
     ) -> onp.Array1D[np.float64]:
         self.model.set_params(params)
         rate = self.model.get_params()[0]
-        da = self._shape_increments()
+        da = self.model.shape_function(self.data.time_end) - self.model.shape_function(
+            self.data.time_start
+        )
+        jac_da = self.model.jac_shape_function(
+            self.data.time_end
+        ) - self.model.jac_shape_function(self.data.time_start)
         dx = self.data.increments
         # derivative of each term with respect to the shape increment
         d_da = -np.log(rate) + digamma(da) - np.log(dx)
-        jac = np.sum(d_da * self._jac_shape_increments(), axis=1)
+        jac = np.sum(d_da * jac_da, axis=1)
         # the rate is the only parameter that is not carried by the shape
         return jac + np.array([np.sum(dx - da / rate), 0.0, 0.0])
