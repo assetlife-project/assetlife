@@ -30,7 +30,7 @@ class GammaProcess(ParametricModel):
     The degradation :math:`X` has independent increments, with
     :math:`X(t) - X(s)` following a gamma distribution of shape
     :math:`a(t) - a(s)` and rate :math:`\beta`, where the shape function is
-    :math:`a(t) = \alpha t^p`.
+    :math:`a(t) = \alpha t^\beta`.
 
     Parameters
     ----------
@@ -39,7 +39,7 @@ class GammaProcess(ParametricModel):
     shape_rate : float, optional
         Factor :math:`\alpha` of the shape function.
     shape_power : float, optional
-        Power :math:`p` of the shape function.
+        Power :math:`\beta` of the shape function.
 
     Notes
     -----
@@ -64,7 +64,8 @@ class GammaProcess(ParametricModel):
         time = np.asarray(time, dtype=np.float64)
         _, _, shape_power = self.get_params()
         positive = time > 0
-        return np.where(positive, np.where(positive, time, 1.0) ** shape_power, 0.0)
+        safe = np.where(positive, time, 1.0)
+        return np.where(positive, safe**shape_power, 0.0)
 
     def _power_log(self, time: CoercibleFloat64_ND) -> Float64_ND:
         """``time**shape_power * log(time)``, equal to 0 at ``time = 0``."""
