@@ -3,13 +3,11 @@
 from __future__ import annotations
 
 import copy
-import math
 from typing import TYPE_CHECKING, Any, Self, final, override
 
 import numpy as np
-from scipy.special import digamma, gammaln
 
-from ._datasets_validation import GammaProcessData, NHPPData
+from ._datasets_validation import NHPPData
 from assetlife._optimization import FitConfig, MaximumLikelihoodOptimizer
 from assetlife._typing import (
     CoercibleFloat64_ND,
@@ -20,8 +18,6 @@ from assetlife.lifetime_models import (
 
 if TYPE_CHECKING:
     import optype.numpy as onp
-
-    from ._gamma_processes import GammaProcess
 
 
 @final
@@ -210,135 +206,3 @@ class NHPPLikelihood(
         )
         jac = -partial.failures_count * (a / b)
         return np.sum(jac, axis=1)
-
-
-@final
-class GammaProcessLikelihood(
-    MaximumLikelihoodOptimizer["GammaProcess", GammaProcessData]
-):
-    r"""
-    Likelihood of a gamma process given degradation measurements.
-
-    With :math:`\Delta x_i` the increments of the degradation and
-    :math:`\Delta a_i = a(t_i) - a(t_{i-1})` the increments of the shape
-    function, the negative log-likelihood is
-
-    .. math::
-
-        \sum_i -\Delta a_i \log\beta + \log\Gamma(\Delta a_i)
-        - (\Delta a_i - 1)\log\Delta x_i + \beta\,\Delta x_i.
-
-    Use ``from_model`` to build it from a model.
-
-    Parameters
-    ----------
-    model : GammaProcess
-        Process whose parameters are optimized.
-    data : GammaProcessData
-        Validated degradation increments.
-    config : FitConfig
-        Configuration used by the optimizer.
-    """
-
-    def __init__(
-        self,
-        model: GammaProcess,
-        data: GammaProcessData,
-        config: FitConfig,
-    ) -> None:
-        self.model = model
-        self.data = data
-        self.config = config
-        if "jac" not in self.config.scipy_minimize_options:
-            self.config.scipy_minimize_options["jac"] = self.jac_negative_log
-
-    @classmethod
-    def from_model(
-        cls,
-        model: GammaProcess,
-        data: GammaProcessData,
-        **kwargs: Any,
-    ) -> Self:
-        """Likelihood of ``model`` given ``data``.
-
-        The likelihood works on a copy of ``model``, so ``model`` is not changed
-        by the optimization: use ``.fit(model)`` to set the optimal parameters.
-
-        Parameters
-        ----------
-        model : GammaProcess
-            Process whose parameters are optimized.
-        data : GammaProcessData
-            Validated degradation increments.
-        **kwargs
-            Extra keyword arguments passed to `scipy.optimize.minimize
-            <https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html>`_
-            (e.g. ``x0``, ``bounds``, ``method``) and ``covariance_method``.
-            Defaults are parameters initialized by moments, strictly positive
-            bounds, ``method="L-BFGS-B"`` and ``covariance_method="cs"``.
-
-        Returns
-        -------
-        GammaProcessLikelihood
-        """
-        config = FitConfig(kwargs["x0"] if "x0" in kwargs else cls._init_params(data))
-        config.scipy_minimize_options["bounds"] = kwargs.get(
-            "bounds", model.get_params_bounds()
-        )
-        config.scipy_minimize_options["method"] = kwargs.get("method", "L-BFGS-B")
-        config.covariance_method = kwargs.get("covariance_method", "cs")
-        for key in ("jac", "hess"):
-            if key in kwargs:
-                config.scipy_minimize_options[key] = kwargs[key]
-        return cls(copy.deepcopy(model), data, config)
-
-    @staticmethod
-    def _init_params(data: GammaProcessData) -> onp.Array1D[np.float64]:
-        """Initial ``(rate, shape_rate, shape_power)`` by moments, for ``p = 1``.
-
-        With ``p = 1``, increments have mean ``alpha/beta * dt`` and variance
-        ``alpha/beta**2 * dt``.
-        """
-        dt = data.time_end - data.time_start
-        mean_rate = data.increments.sum() / dt.sum()
-        variance_rate = np.sum((data.increments - mean_rate * dt) ** 2) / dt.sum()
-        if not np.isfinite(variance_rate) or variance_rate <= 0:
-            rate = 1.0
-        else:
-            rate = mean_rate / variance_rate
-        return np.array([rate, mean_rate * rate, 1.0])
-
-    @property
-    @override
-    def nb_observations(self) -> int:
-        return self.data.increments.size
-
-    @override
-    def negative_log(self, params: onp.Array1D[np.float64]) -> float:
-        self.model.set_params(params)
-        rate = float(self.model.get_params()[0])
-        da = self.model.shape_function(self.data.time_end) - self.model.shape_function(
-            self.data.time_start
-        )
-        dx = self.data.increments
-        return np.sum(
-            -da * math.log(rate) + gammaln(da) - (da - 1) * np.log(dx) + rate * dx
-        )
-
-    def jac_negative_log(
-        self, params: onp.Array1D[np.float64]
-    ) -> onp.Array1D[np.float64]:
-        self.model.set_params(params)
-        rate = float(self.model.get_params()[0])
-        da = self.model.shape_function(self.data.time_end) - self.model.shape_function(
-            self.data.time_start
-        )
-        jac_da = self.model.jac_shape_function(
-            self.data.time_end
-        ) - self.model.jac_shape_function(self.data.time_start)
-        dx = self.data.increments
-        # derivative of each term with respect to the shape increment
-        d_da = -math.log(rate) + digamma(da) - np.log(dx)
-        jac = np.sum(d_da * jac_da, axis=1)
-        # the rate is the only parameter that is not carried by the shape
-        return jac + np.array([np.sum(dx - da / rate), 0.0, 0.0])
