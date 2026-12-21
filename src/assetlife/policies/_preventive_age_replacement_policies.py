@@ -281,7 +281,6 @@ class AgeReplacementPolicy(BaseAgeReplacementPolicy[ParametricLifetimeModel[()]]
             a0=a0, ar=ar, cp=cp, cf=cf, discounting_rate=discounting_rate
         )
 
-    @override
     def annual_number_of_replacements(
         self,
         nb_years: int,
@@ -289,13 +288,29 @@ class AgeReplacementPolicy(BaseAgeReplacementPolicy[ParametricLifetimeModel[()]]
         ar: CoercibleFloat64_1D,
         a0: CoercibleFloat64_1D | None = None,
     ) -> tuple[Timeline, onp.Array1D[np.float64] | onp.Array2D[np.float64]]:
+        """
+        The expected annual number of replacements.
+
+        Parameters
+        ----------
+        nb_years : int
+            Number of years used to project annual replacements.
+        ar : float or np.ndarray
+            Ages of replacement.
+        a0 : float or np.ndarray, optional
+            Initial ages.
+
+        Returns
+        -------
+        out : tuple of np.ndarray
+            Timeline and corresponding values.
+        """
         check_impossible_replacements(ar, a0)
         timeline, nb_renewals = RenewalProcess(self.baseline).renewal_function(
             nb_years, nb_years + 1, a0=a0, ar=ar
         )
         return timeline[1:], np.diff(nb_renewals, axis=0)
 
-    @override
     def annual_number_of_failures(
         self,
         nb_years: int,
@@ -303,6 +318,23 @@ class AgeReplacementPolicy(BaseAgeReplacementPolicy[ParametricLifetimeModel[()]]
         ar: CoercibleFloat64_1D,
         a0: CoercibleFloat64_1D | None = None,
     ) -> tuple[Timeline, onp.Array1D[np.float64] | onp.Array2D[np.float64]]:
+        """
+        The expected annual number of replacements upon failure.
+
+        Parameters
+        ----------
+        nb_years : int
+            Number of years used to project annual replacements.
+        ar : float or np.ndarray
+            Ages of replacement.
+        a0 : float or np.ndarray, optional
+            Initial ages.
+
+        Returns
+        -------
+        out : tuple of np.ndarray
+            Timeline and corresponding values.
+        """
         check_impossible_replacements(ar, a0)
         timeline, nb_events = RenewalProcess(self.baseline).expected_number_of_events(
             nb_years, nb_years + 1, a0=a0, ar=ar
@@ -565,7 +597,6 @@ class RecurrentEventAgeReplacementPolicy(
             ar=ar, a0=a0, discounting_rate=discounting_rate, cr=cr, cp=cp
         )
 
-    @override
     def annual_number_of_replacements(
         self,
         nb_years: int,
@@ -573,11 +604,27 @@ class RecurrentEventAgeReplacementPolicy(
         ar: CoercibleFloat64_1D,
         a0: CoercibleFloat64_1D | None = None,
     ) -> tuple[Timeline, onp.Array1D[np.float64] | onp.Array2D[np.float64]]:
+        """
+        The expected annual number of replacements.
+
+        Parameters
+        ----------
+        nb_years : int
+            Number of years used to project annual replacements.
+        ar : float or np.ndarray
+            Ages of replacement.
+        a0 : float or np.ndarray, optional
+            Initial ages.
+
+        Returns
+        -------
+        out : tuple of np.ndarray
+            Timeline and corresponding values.
+        """
         check_impossible_replacements(ar, a0)
         timeline = np.linspace(0, nb_years, nb_years + 1, dtype=np.float64)
         return timeline[1:], np.diff(self._n_renewals(timeline, ar, a0), axis=0)
 
-    @override
     def annual_number_of_failures(
         self,
         nb_years: int,
@@ -585,6 +632,23 @@ class RecurrentEventAgeReplacementPolicy(
         ar: CoercibleFloat64_1D,
         a0: CoercibleFloat64_1D | None = None,
     ) -> tuple[Timeline, onp.Array1D[np.float64] | onp.Array2D[np.float64]]:
+        """
+        The expected annual number of replacements upon failure.
+
+        Parameters
+        ----------
+        nb_years : int
+            Number of years used to project annual replacements.
+        ar : float or np.ndarray
+            Ages of replacement.
+        a0 : float or np.ndarray, optional
+            Initial ages.
+
+        Returns
+        -------
+        out : tuple of np.ndarray
+            Timeline and corresponding values.
+        """
         check_impossible_replacements(ar, a0)
         timeline = np.linspace(0, nb_years, nb_years + 1, dtype=np.float64)
         return timeline[1:], np.diff(self._n_failures(timeline, ar, a0), axis=0)
