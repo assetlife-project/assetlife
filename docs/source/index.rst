@@ -6,5 +6,3 @@
     user_guides/index
     api/index
     examples/index
-    qa
-
