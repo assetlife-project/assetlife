@@ -10,23 +10,18 @@ repairing it?**
 replacement ``ar`` and two costs:
 
 * ``cr``, the cost of a **repair**. The asset is repaired minimally and put back
-  into service. ``cr`` therefore covers everything related to a repair, the repair itself but
-  also emergency work, collateral damage or energy not supplied;
+  into service. ``cr`` therefore covers everything related to the repair and collateral impact 
+  such as carbon release;
 * ``cp``, the cost of the **preventive replacement** of the asset when it reaches ``ar``.
-
-.. warning::
-
-    This policy has no ``cf`` argument: a repair never ends the life of the asset, so its whole
-    cost goes into ``cr``.
 
 We take the Gompertz process fitted on the SF6 gas refills of circuit breakers dataset:
 
 >>> import numpy as np
->>> from assetlife.datasets import load_gas_refill_circuit_breaker
+>>> from assetlife.datasets import load_sf6_leaks
 >>> from assetlife.lifetime_models import Gompertz
 >>> from assetlife.policies import RecurrentEventAgeReplacementPolicy
 >>> from assetlife.stochastic_processes import NonHomogeneousPoissonProcess
->>> failures, assets = load_gas_refill_circuit_breaker()
+>>> failures, assets = load_sf6_leaks()
 >>> nhpp = NonHomogeneousPoissonProcess(Gompertz()).fit(failures, assets)
 >>> policy = RecurrentEventAgeReplacementPolicy(nhpp)
 
@@ -60,11 +55,11 @@ in the next section:
 
     >>> import matplotlib.pyplot as plt
     >>> import numpy as np
-    >>> from assetlife.datasets import load_gas_refill_circuit_breaker
+    >>> from assetlife.datasets import load_sf6_leaks
     >>> from assetlife.lifetime_models import Gompertz
     >>> from assetlife.policies import RecurrentEventAgeReplacementPolicy
     >>> from assetlife.stochastic_processes import NonHomogeneousPoissonProcess
-    >>> failures, assets = load_gas_refill_circuit_breaker()
+    >>> failures, assets = load_sf6_leaks()
     >>> nhpp = NonHomogeneousPoissonProcess(Gompertz()).fit(failures, assets)
     >>> policy = RecurrentEventAgeReplacementPolicy(nhpp)
     >>> ar_star = policy.compute_optimal_ar(cr=1., cp=10.)
@@ -99,8 +94,8 @@ keeping the asset is cheaper than the average cost of the policy:
 >>> round(float(1. * nhpp.intensity(ar_star)), 4)
 0.2321
 
-On a plot, the cost of the repairs :math:`c_r \, \lambda(a)` crosses the cost per unit of time
-of the policy exactly at its minimum:
+The cost per unit of time as a function of the age of replacement reaches its minimum at
+:math:`a_r^*`:
 
 .. plot::
     :context: close-figs
@@ -108,17 +103,10 @@ of the policy exactly at its minimum:
     >>> ar_range = np.linspace(20., 70., 100)
     >>> costs = policy.asymptotic_expected_equivalent_annual_cost(ar=ar_range, cr=1., cp=10.)
     >>> ar_star = policy.compute_optimal_ar(cr=1., cp=10.)
-    >>> _ = plt.plot(
-    ...     ar_range, costs, label=r"$q^\infty(a_r)$: cost per unit of time, replacing at $a_r$"
-    ... )
-    >>> _ = plt.plot(
-    ...     ar_range, 1. * nhpp.intensity(ar_range),
-    ...     label=r"$c_r \, \lambda(a)$: cost per unit of time of repairs at age $a$",
-    ... )
+    >>> _ = plt.plot(ar_range, costs)
     >>> _ = plt.axvline(ar_star, color="grey", linestyle=":", label=r"optimal $a_r^*$")
-    >>> _ = plt.ylim(0., 1.)
-    >>> _ = plt.xlabel(r"Age of replacement $a_r$, or age $a$")
-    >>> _ = plt.ylabel("Cost per unit of time")
+    >>> _ = plt.xlabel(r"Age of replacement $a_r$")
+    >>> _ = plt.ylabel(r"Cost per unit of time $q^\infty(a_r)$")
     >>> _ = plt.legend()
     >>> plt.show()
 
@@ -156,109 +144,3 @@ remain to pay. With discounting, the expected net present value accounts for it:
 array([1.875, 4.166, 8.982])
 
 The older the asset, the sooner its replacement, and the higher the cost in today's money.
-
-Planning the fleet
-------------------
-
-To estimate the maintenance workload, apply the optimal replacement age to the
-entire fleet of 35,695 breakers. Each breaker's current age is its age at the end
-of the observation period. Breakers already older than :math:`a_r^*` are overdue
-and replaced immediately, so their age is reset to zero:
-
->>> ages = np.minimum(assets["end"].to_numpy(), ar_star)
->>> int((assets["end"] >= ar_star).sum())
-2712
-
-The policy does not provide annual counts directly, but they can be derived
-from the cumulative intensity. Consider a breaker with current age :math:`a_0`,
-after applying the initial replacements. Its scheduled replacement dates are
-
-.. math::
-
-    a_r - a_0,\quad 2a_r - a_0,\quad 3a_r - a_0,\quad \dots
-
-where :math:`a_r = a_r^*`. Between replacements, the breaker follows the same
-failure process as a new asset, with its age reset to zero at each replacement.
-
-To calculate the expected number of repairs over the next :math:`t` years,
-count the completed cycles and the elapsed time in the current cycle:
-
-.. math::
-
-    k \Lambda(a_r)
-    + \Lambda\big((a_0 + t) \bmod a_r\big)
-    - \Lambda(a_0)
-
-where
-
-.. math::
-
-    k = \left\lfloor \frac{a_0 + t}{a_r} \right\rfloor
-
-is the number of completed cycles. Each completed cycle contributes
-:math:`\Lambda(a_r)` expected repairs. The last two terms account for repairs
-during the current cycle, subtracting the cumulative intensity accumulated
-before the observation period. In particular, the expected number of future
-repairs is zero at :math:`t=0`.
-
-Summing these quantities over the entire fleet gives the expected cumulative
-numbers of replacements and repairs at each year:
-
->>> years = np.arange(0., 101.)[:, None]
->>> replacements = np.clip(np.ceil((years - (ar_star - ages)) / ar_star), 0., None).sum(axis=1)
->>> cycles = np.floor((ages + years) / ar_star)
->>> repairs = (
-...     cycles * nhpp.cumulative_intensity(ar_star)
-...     + nhpp.cumulative_intensity((ages + years) % ar_star)
-...     - nhpp.cumulative_intensity(ages)
-... ).sum(axis=1)
->>> annual_replacements, annual_repairs = np.diff(replacements), np.diff(repairs)
->>> annual_replacements[:5]
-array([3267.,  729.,  884., 1206., 1628.])
->>> np.round(annual_repairs[:5])
-array([1369., 1487., 1589., 1641., 1602.])
-
-The cumulative counts are evaluated at integer years, and their differences
-give the annual workload. Replacements occurring immediately at the start of
-the planning period are included in the first year.
-
-The first year concentrates the 2,712 overdue breakers, bringing the total to
-3,267 replacements. Subsequent replacements follow the current age
-distribution of the fleet, while the expected number of repairs stabilizes
-around 1,500 to 1,600 per year:
-
-.. plot::
-    :context: close-figs
-
-    >>> ages = np.minimum(assets["end"].to_numpy(), ar_star)
-    >>> years = np.arange(0., 101.)[:, None]
-    >>> replacements = np.clip(np.ceil((years - (ar_star - ages)) / ar_star), 0., None).sum(axis=1)
-    >>> cycles = np.floor((ages + years) / ar_star)
-    >>> repairs = (
-    ...     cycles * nhpp.cumulative_intensity(ar_star)
-    ...     + nhpp.cumulative_intensity((ages + years) % ar_star)
-    ...     - nhpp.cumulative_intensity(ages)
-    ... ).sum(axis=1)
-    >>> calendar = 2025 + years[:-1, 0]
-    >>> fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
-    >>> _ = ax1.bar(
-    ...     calendar, np.diff(replacements), width=1., align="edge", color="C1",
-    ...     edgecolor="black", linewidth=0.3, label="preventive replacements",
-    ... )
-    >>> _ = ax1.set_ylabel("Replacements per year")
-    >>> _ = ax1.legend(loc="upper right")
-    >>> _ = ax2.bar(
-    ...     calendar, np.diff(repairs), width=1., align="edge", color="C0",
-    ...     edgecolor="black", linewidth=0.3, label=f"repairs, replaced at {ar_star:.1f} years",
-    ... )
-    >>> _ = ax2.set_xlabel("Year")
-    >>> _ = ax2.set_ylabel("Expected repairs per year")
-    >>> _ = ax2.legend(loc="upper right")
-    >>> plt.show()
-
-The replacement schedule is periodic: each breaker is replaced every
-:math:`a_r^*` years after its initial replacement. Consequently, the annual
-replacement pattern repeats every 48 years. The initial replacement wave
-therefore reappears after 48 years. Spreading overdue replacements over
-several years would smooth this initial peak and the subsequent replacement
-waves as well.

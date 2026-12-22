@@ -8,7 +8,7 @@ leaks, a technician refills it. Service is restored, but the leaking seal is sti
 asset restarts *as bad as old*. Such a repair is called **minimal**. Refills come back more and more 
 often as the asset ages, without replacement.
 
-The number of events :math:`N(t)` an asset goes through up to age :math:`t` is then a
+The number of events :math:`N(t)` an asset goes through up to age :math:`t` can be modeled as a
 **non-homogeneous Poisson process** (NHPP). Its pace is given by the **intensity**
 :math:`\lambda(t)`. A constant intensity gives the (homogeneous) Poisson process. An 
 increasing one describes an asset that is aging, the most common case in maintenance.
@@ -23,17 +23,34 @@ each asset. This information comes as two tables:
 * ``assets``: one row per asset, with its ``id`` and the ages ``start`` and ``end`` at which its
   observation began and ended. An asset without any event appears in this table only.
 
-The *gas refill circuit breaker* dataset, about SF6 refills, is loaded directly in this format,
+The *SF6 leaks* dataset, about SF6 refills of circuit breakers, is loaded directly in this format,
 as two polars DataFrames:
 
 >>> import numpy as np
 >>> import polars as pl
->>> from assetlife.datasets import load_gas_refill_circuit_breaker
->>> failures, assets = load_gas_refill_circuit_breaker()
->>> failures.head(3).rows()
-[(4, 43.088), (4, 47.37), (4, 49.325)]
->>> assets.slice(3, 2).rows()
-[(3, 42.0, 51.0), (4, 42.0, 51.0)]
+>>> from assetlife.datasets import load_sf6_leaks
+>>> failures, assets = load_sf6_leaks()
+>>> failures.head(3)
+shape: (3, 2)
+┌─────┬────────┐
+│ id  ┆ time   │
+│ --- ┆ ---    │
+│ i64 ┆ f64    │
+╞═════╪════════╡
+│ 4   ┆ 43.088 │
+│ 4   ┆ 47.37  │
+│ 4   ┆ 49.325 │
+└─────┴────────┘
+>>> assets.slice(3, 2)
+shape: (2, 3)
+┌─────┬───────┬──────┐
+│ id  ┆ start ┆ end  │
+│ --- ┆ ---   ┆ ---  │
+│ i64 ┆ f64   ┆ f64  │
+╞═════╪═══════╪══════╡
+│ 3   ┆ 42.0  ┆ 51.0 │
+│ 4   ┆ 42.0  ┆ 51.0 │
+└─────┴───────┴──────┘
 
 Equipment 3 was observed from 42 to 51 years without any refill. Equipment 4, observed over the
 same ages, was refilled three times.
@@ -41,31 +58,14 @@ same ages, was refilled three times.
 >>> assets.height, failures.height, failures["id"].n_unique()
 (35695, 14154, 6329)
 
-Out of 35,695 circuit breakers, 14,1546 happened in total and 6,329 had at least one refill over 
+Out of 35,695 circuit breakers, 14,154 happened in total and 6,329 had at least one refill over 
 their observation window.
 
 Fitting
 -------
 
-The parameters are estimated by maximum likelihood. Each event contributes its intensity, and
-each observation window the expected number of events in it:
-
-.. math::
-
-    \ln L = \sum_{\text{events}} \ln \lambda(t_{ij})
-          - \sum_{\text{assets}} \left( \Lambda(e_i) - \Lambda(s_i) \right)
-
-where :math:`t_{ij}` is the age at the :math:`j`-th event of asset :math:`i`, observed between
-:math:`s_i` and :math:`e_i`, and :math:`\Lambda(t) = \int_0^t \lambda(x) \, \mathrm{d}x` is the
-**cumulative intensity**.
-
-The intensity is given by a model (Weibull for instance). The time to the first event follows that 
-model.
-After a minimal repair, the asset is as old as it was just before, so the time to the next
-event follows the same model, conditioned on having survived up to the current age. The
-intensity of
-:py:class:`~assetlife.stochastic_processes.NonHomogeneousPoissonProcess` is thus the hazard
-function of the model, and its cumulative intensity the cumulative hazard function.
+The parameters are estimated by maximum likelihood. The intensity function is always the hazard 
+function of a lifetime distribution (Weibull for instance):
 
 >>> from assetlife.lifetime_models import Gompertz, Weibull
 >>> from assetlife.stochastic_processes import NonHomogeneousPoissonProcess
@@ -84,10 +84,10 @@ BIC           : 50412.8
 
 The Gompertz intensity fits better.
 
-The intensity can also depend on covariates: add them as columns of ``assets`` and pass their
-names to ``fit`` as third argument, ``covar_columns``, the process being then built on a :doc:`parametric
-regression <../unique_events/parametric_regressions>` such as
-``ParametricProportionalHazard(Gompertz())``.
+The intensity can also depend on covariates: in this case, the NHPP object is created on a 
+:doc:`parametric regression <../unique_events/parametric_regressions>` such as
+``ParametricProportionalHazard(Gompertz())``. You need to add covariates as columns of 
+``assets`` dataframe and pass their names to ``fit`` as ``covar_columns``.
 
 The intensity
 -------------
@@ -97,8 +97,17 @@ The intensity
 >>> np.round(nhpp.intensity(np.array([30., 40., 50.])), 3)
 array([0.007, 0.047, 0.328])
 
-A 30-year-old breaker needs about one refill every 150 years, a 50-year-old one about one every
-3 years.
+The intensity is the instantaneous rate of events: over a short period :math:`\Delta t` around
+age :math:`t`, the expected number of events is
+
+.. math::
+
+    \mathbb{E}[N(t + \Delta t) - N(t)] \approx \lambda(t) \, \Delta t
+
+So, if the intensity stayed at its current value, an event would occur on average every
+:math:`1 / \lambda(t)` years. A 30-year-old breaker needs about one refill every
+:math:`1 / 0.007 \approx 150` years, a 50-year-old one about one every
+:math:`1 / 0.328 \approx 3` years.
 
 The cumulative intensity is the expected number of events up to :math:`t`,
 :math:`\mathbb{E}[N(t)] = \Lambda(t)`. For a breaker aged 40, the expected number of refills 
@@ -115,10 +124,10 @@ This expected number is the area under the intensity between the two ages:
 
     >>> import numpy as np
     >>> import matplotlib.pyplot as plt
-    >>> from assetlife.datasets import load_gas_refill_circuit_breaker
+    >>> from assetlife.datasets import load_sf6_leaks
     >>> from assetlife.lifetime_models import Gompertz, Weibull
     >>> from assetlife.stochastic_processes import NonHomogeneousPoissonProcess
-    >>> failures, assets = load_gas_refill_circuit_breaker()
+    >>> failures, assets = load_sf6_leaks()
     >>> nhpp = NonHomogeneousPoissonProcess(Gompertz()).fit(failures, assets)
     >>> timeline = np.linspace(0., 55., 200)
     >>> _ = plt.plot(timeline, nhpp.intensity(timeline), label="Gompertz intensity")
