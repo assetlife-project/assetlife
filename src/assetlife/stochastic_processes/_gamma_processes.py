@@ -31,14 +31,16 @@ class GammaProcess(ParametricModel):
     r"""Gamma process.
 
     The degradation :math:`X` has independent increments, with
-    :math:`X(t) - X(s)` following a gamma distribution of shape
-    :math:`a(t) - a(s)` and rate :math:`\beta`, where the shape function is
-    :math:`a(t) = \alpha t^\beta`.
+    :math:`X(t) - X(s)` following a gamma distribution of rate :math:`u` and
+    shape :math:`a(t) - a(s)`, where:
+
+    - :math:`u > 0`,
+    - :math:`a(t) = \alpha t^\beta`, with :math:`\alpha > 0` and :math:`\beta > 0`.
 
     Parameters
     ----------
     rate : float, optional
-        Rate :math:`\beta` of the increments.
+        Rate :math:`u` of the increments.
     shape_rate : float, optional
         Factor :math:`\alpha` of the shape function.
     shape_power : float, optional
@@ -46,7 +48,9 @@ class GammaProcess(ParametricModel):
 
     Notes
     -----
-    Parameters not set are estimated by ``fit``.
+    Parameters not set are estimated by ``fit``. The shape function is
+    deliberately chosen to be :math:`\alpha t^\beta`. Other forms could exist
+    but, for now, we don't see the need to propose them.
 
     Attributes
     ----------
@@ -79,6 +83,22 @@ class GammaProcess(ParametricModel):
         return np.where(positive, safe**shape_power * np.log(safe), 0.0)
 
     def shape_function(self, time: CoercibleFloat64_ND) -> Float64_ND:
+        r"""Shape function :math:`a(t) = \alpha t^\beta` of the process.
+
+        The increment :math:`X(t) - X(s)` follows a gamma distribution of shape
+        :math:`a(t) - a(s)` and rate :math:`u`, so the mean degradation at time
+        :math:`t` is :math:`a(t) / u`.
+
+        Parameters
+        ----------
+        time : float or np.ndarray
+            Time value(s) at which to compute the function. Must be non-negative.
+
+        Returns
+        -------
+        out : np.float64 or np.ndarray
+            Values of the shape function. Equal to 0 at ``time = 0``.
+        """
         _, shape_rate, _ = self.get_params()
         return shape_rate * self._power(time)
 
@@ -103,6 +123,21 @@ class GammaProcess(ParametricModel):
     def crossing_probability_function(
         self, time: CoercibleFloat64_ND, threshold: CoercibleFloat64_ND
     ) -> Float64_ND:
+        r"""Probability that the degradation reached ``threshold`` at ``time``.
+
+        Parameters
+        ----------
+        time : float or np.ndarray
+            Time value(s) :math:`t`, non-negative.
+        threshold : float or np.ndarray
+            Degradation threshold(s) :math:`x`, strictly positive. Broadcast
+            with ``time``.
+
+        Returns
+        -------
+        np.float64 or np.ndarray
+            Crossing probabilities, between 0 and 1.
+        """
         rate, _, _ = self.get_params()
         return gammaincc(self.shape_function(time), rate * threshold)
 
@@ -112,6 +147,24 @@ class GammaProcess(ParametricModel):
         time: CoercibleFloat64_ND,
         threshold: CoercibleFloat64_ND,
     ) -> Float64_ND:
+        r"""Probability that the degradation reached ``threshold`` at ``time``,
+        starting from ``current_state``.
+
+        Parameters
+        ----------
+        current_state : float or np.ndarray
+            Degradation values at the current state.
+        time : float or np.ndarray
+            Time value(s) :math:`t`, non-negative.
+        threshold : float or np.ndarray
+            Degradation threshold(s) :math:`x`, strictly greater than
+            ``current_state``.
+
+        Returns
+        -------
+        np.float64 or np.ndarray
+            Crossing probabilities, between 0 and 1.
+        """
         return self.crossing_probability_function(
             time, (np.float64(threshold) - np.float64(current_state))
         )
