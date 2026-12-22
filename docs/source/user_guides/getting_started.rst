@@ -55,7 +55,7 @@ See :doc:`unique_events/censoring_and_truncation`.
     A **non-homogeneous Poisson process** is fitted on something else, the *sequence* of failure 
     and repair dates observed on each asset, so a single asset contributes several records
     instead of one, as in the SF6 refills of circuit breakers
-    (``load_gas_refill_circuit_breaker``, see :doc:`datasets`).
+    (``load_sf6_leaks``, see :doc:`datasets`).
     A **gamma process** would need deterioration measurements: a measured level and the date it was 
     measured, repeated over the asset's life.
 
