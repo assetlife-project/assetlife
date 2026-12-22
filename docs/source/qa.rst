@@ -31,7 +31,7 @@ Few assets, few observed events or heavy censoring widen it.
 
 For a parametric CI, it *assumes that the chosen model is the right one*. It does not cover 
 the error of picking the wrong distribution: a narrow band around a Weibull fit says nothing 
-about whether a Weibull is appropriate. For that, compare the AIC of different models.
+about whether a Weibull is appropriate.
 
 3. How do I read a Kaplan-Meier curve?
 --------------------------------------
@@ -49,6 +49,8 @@ It has the following characteristics:
   that reach age :math:`t` without the event. Horizontally, at level :math:`p`: the age by which 
   a proportion :math:`1 - p` of the assets have experienced the event. The confidence band tells 
   how precise each value is and widens where few assets are at risk, typically in the tail.
+  When two populations mix, you might see a first sequence of small steps, followed by bigger
+  steps. This could suggest that the first population was failing alone, followed by the second.
 - **Final value:** the curve reaches zero only if the longest observed duration ends with an 
   event: at that age, every asset still at risk fails. If the longest duration is censored the 
   curve stops above zero at that age. The estimator says nothing beyond the last observed age: 
@@ -74,12 +76,9 @@ the data.
   asset.
 
 An event that recurs in practice can still be modeled as a unique event, **as long as the
-event of interest is the first occurrence and not the following ones**. Define the event as
-"first occurrence", keep one duration per asset from its time origin to that first
-occurrence, and leave the later occurrences out. Assets without any occurrence during the
-observation are right-censored, as usual. This is what the :doc:`examples/broken_strands` 
-example does: a cable can have several broken strands over its life, but the question is when 
-the *first* one appears.
+event of interest is the first occurrence and not the following ones**. This is what the 
+:doc:`examples/broken_strands` example does: a cable can have several broken strands over 
+its life, but the question is when the *first* one appears.
 
 Switch to recurrent events when the following occurrences matter: counting the expected number 
 of events over a horizon, calculating the cost of repeated repairs, or evaluating the 
