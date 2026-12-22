@@ -58,16 +58,16 @@ the insulators are exposed to, which may accelerate their degradation. Used for 
 regression (:doc:`unique_events/parametric_regressions`) and the semi-parametric Cox
 model (:doc:`unique_events/semi_parametric_regressions`).
 
-SF6 refills of circuit breakers
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Recurrent repairs
+^^^^^^^^^^^^^^^^^
 
-The insulating gas of a circuit breaker can leak. The breaker is then refilled and put back 
-into service without being rejuvenated. Unlike the three datasets above, this one is not made of 
-lifetimes but of **repair histories**: the same breaker can be refilled several times over its 
-observation window. It is loaded as two DataFrames, ``failures`` and ``assets``:
+This dataset is inspired by insulating gas refill of a circuit breaker that can leak. The breaker 
+is then refilled and put back into service without being rejuvenated. Unlike the three datasets 
+above, this one is not made of lifetimes but of **repair histories**: the same breaker can be 
+refilled several times over its observation window. It is loaded as two DataFrames, ``failures`` and ``assets``:
 
->>> from assetlife.datasets import load_gas_refill_circuit_breaker
->>> failures, assets = load_gas_refill_circuit_breaker()
+>>> from assetlife.datasets import load_sf6_leaks
+>>> failures, assets = load_sf6_leaks()
 >>> failures.columns
 ['id', 'time']
 >>> len(failures)
@@ -81,10 +81,3 @@ observation window. It is loaded as two DataFrames, ``failures`` and ``assets``:
   refill.
 - ``assets`` has one row per breaker, including those without any refill: ``start`` and ``end``
   are the ages of the breaker at the beginning and at the end of its observation window.
-
-These are the two tables used to fit a non-homogeneous Poisson process.
-
-Your own data does not need to be in polars: ``fit`` and the non-parametric estimators accept
-any eager dataframe supported by `narwhals <https://narwhals-dev.github.io/narwhals/>`_, such as
-pandas or pyarrow. Columns may also have other names, mapped with ``lifetime_columns``, e.g.
-``lifetime_columns={"time": "duration", "event": "failed"}``.

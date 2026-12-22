@@ -137,7 +137,7 @@ def load_circuit_breaker() -> pl.DataFrame:
     return _read_lifetime_csv("circuit_breaker")
 
 
-def load_gas_refill_circuit_breaker() -> tuple[pl.DataFrame, pl.DataFrame]:
+def load_sf6_leaks() -> tuple[pl.DataFrame, pl.DataFrame]:
     r"""
     Load example dataset of SF6 refills on circuit breakers.
 
@@ -159,10 +159,10 @@ def load_gas_refill_circuit_breaker() -> tuple[pl.DataFrame, pl.DataFrame]:
 
     Examples
     --------
-    >>> from assetlife.datasets import load_gas_refill_circuit_breaker
+    >>> from assetlife.datasets import load_sf6_leaks
     >>> from assetlife.lifetime_models import Gompertz
     >>> from assetlife.stochastic_processes import NonHomogeneousPoissonProcess
-    >>> failures, assets = load_gas_refill_circuit_breaker()
+    >>> failures, assets = load_sf6_leaks()
     >>> failures.columns, assets.columns
     (['id', 'time'], ['id', 'start', 'end'])
     >>> failures.height, assets.height
@@ -170,4 +170,4 @@ def load_gas_refill_circuit_breaker() -> tuple[pl.DataFrame, pl.DataFrame]:
     >>> nhpp = NonHomogeneousPoissonProcess(Gompertz()).fit(failures, assets)
     """
 
-    return _read_recurrent_events_csv("gas_refill_circuit_breaker")
+    return _read_recurrent_events_csv("sf6_leaks")
