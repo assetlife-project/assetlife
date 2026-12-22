@@ -4,64 +4,24 @@ Which cables are exposed to broken strands?
 This example walks through a complete survival study of **broken strands** on the cables of
 overhead lines, from the definition of the event to the ranking of its explanatory factors.
 
-Simulation of data
-------------------
-
-The data of this example is simulated, so the figures and numbers illustrate the method and 
-not the behavior of real cables. The simulated asset database ``db`` used throughout this page 
-is built by a script that you can download below to run the example yourself.
-
 .. plot::
     :context: reset
     :nofigs:
     :include-source: false
+    :show-source-link: false
 
     >>> import sqlite3
     >>> import numpy as np
-    >>> rng, n, ZONES = np.random.default_rng(7), 600, ["coastal", "plain", "mountain"]
-    >>> nature = rng.choice(["conductor", "ground_wire"], n, p=[0.6, 0.4])
-    >>> technology = np.where(nature == "conductor", rng.choice(["AAAC", "ACSR"], n), rng.choice(["GSW", "OPGW"], n))
-    >>> zone = rng.choice(ZONES, n); k = np.array([ZONES.index(z) for z in zone])
-    >>> install = ((rng.integers(1955, 2019, n) - 1970) * 12 + rng.integers(1, 13, n) - 1).astype("datetime64[M]").astype("datetime64[D]")
-    >>> orientation = rng.uniform(0., np.pi, n)
-    >>> sec_tm, sec_ts = np.array([13., 11., 6.])[k] + rng.normal(0., 2., n), np.array([5., 7., 8.])[k] + rng.normal(0., 1.5, n)
-    >>> sec_wind = np.array([6.5, 4.5, 6.])[k] * np.abs(np.sin(orientation - 0.8))
-    >>> sec_snow, sec_sun = (np.array([0., 5., 40.])[k] + rng.normal(0., 15., n)).clip(0.), np.array([2100., 1900., 1700.])[k] + rng.normal(0., 150., n)
-    >>> nb_spans = rng.integers(3, 13, n); s = np.repeat(np.arange(n), nb_spans); m = len(s)
-    >>> first = np.repeat(np.cumsum(nb_spans) - nb_spans, nb_spans); rank = np.arange(m) - first
-    >>> length = rng.normal(400., 80., m).clip(150., 700.).round(1)
-    >>> elevation = np.abs(rng.normal(0., np.where(zone[s] == "mountain", 60., 12.))).round(1)
-    >>> anchor_to = (rng.random(m) < 0.15) | (rank == nb_spans[s] - 1)
-    >>> anchors = np.where(rank == 0, True, np.roll(anchor_to, 1)).astype(int) + anchor_to
-    >>> cum = np.cumsum(length); distance = (cum - np.concatenate([[0.], cum])[first]) / 1000.
-    >>> x = (np.array([20., 60., 90.])[k][s] + rng.normal(0., 8., n)[s] + np.cos(orientation[s]) * distance).round(2)
-    >>> y = (np.array([60., 40., 80.])[k][s] + rng.normal(0., 8., n)[s] + np.sin(orientation[s]) * distance).round(2)
-    >>> temp_mean, temp_std = (sec_tm[s] + rng.normal(0., .3, m)).round(2), (sec_ts[s] + rng.normal(0., .3, m)).round(2)
-    >>> wind = (sec_wind[s] + rng.normal(0., .7, m)).clip(0.).round(2)
-    >>> snow, sunshine = (sec_snow[s] + rng.normal(0., 2., m)).clip(0.).round(1), (sec_sun[s] + rng.normal(0., 20., m)).round(0)
-    >>> p_vib = (1. / (1. + np.exp(-0.6 * (wind - 4.) - 0.006 * (length - 400.) + rng.normal(0., .8, m)))).round(3)
-    >>> std, gw = (lambda v: (v - v.mean()) / v.std(ddof=1)), nature[s] == "ground_wire"
-    >>> lhr = anchors + 0.6 * std(p_vib) + 0.3 * std(wind) + 0.25 * std(elevation) + 0.15 * std(length) + 0.8 * np.where(gw, std(snow), std(temp_std))
-    >>> lifetime = np.minimum(np.where(gw, 65., 80.) * (-np.log(rng.random(m)) / np.exp(lhr)) ** (1 / 3), 150.)
-    >>> event = install[s] + np.floor(lifetime * 365.25).astype("timedelta64[D]"); year0 = event.astype("datetime64[Y]")
-    >>> year = year0.astype(int) + 1970 + ((event - year0.astype("datetime64[D]")).astype(int) + 1) / 366.
-    >>> recorded = (year >= 1995) & (event < np.datetime64("2025-03-01")) & (rng.random(m) < np.where(year >= 2005, 1., 0.4 + 0.06 * (year - 1995)))
-    >>> follow = recorded & (rng.random(m) < 0.1)
-    >>> dates = np.concatenate([event[recorded], event[follow] + rng.integers(30, 900, follow.sum()).astype("timedelta64[D]")])
-    >>> span = np.concatenate([np.flatnonzero(recorded), np.flatnonzero(follow), rng.integers(0, m, 1500)])
-    >>> dates = np.concatenate([dates, np.datetime64("1995-01-01") + rng.integers(0, 30 * 365, 1500).astype("timedelta64[D]")])
-    >>> code = np.concatenate([np.full(recorded.sum() + follow.sum(), "BROKEN_STRAND"), rng.choice(["VEGETATION", "INSULATOR", "CORROSION"], 1500)])
-    >>> kept = dates < np.datetime64("2025-03-01"); span, dates, code = span[kept], dates[kept], code[kept]
-    >>> span = np.where(rng.random(len(span)) < 0.03, None, span); install = np.where(rng.random(n) < 0.03, None, install.astype(str))
+    >>> import polars as pl
     >>> db = sqlite3.connect(":memory:")
-    >>> def table(name, **columns):
-    ...     db.execute(f"CREATE TABLE {name} ({', '.join(columns)})")
-    ...     db.executemany(f"INSERT INTO {name} VALUES ({', '.join('?' * len(columns))})", zip(*(np.asarray(c).tolist() for c in columns.values())))
-    >>> table("sections", section_id=np.arange(n), nature=nature, technology=technology, zone=zone, install_date=install)
-    >>> table("spans", span_id=np.arange(m), section_id=s, span_length_m=length, elevation_diff_m=elevation, nb_anchor_towers=anchors, x=x, y=y)
-    >>> table("climate", span_id=np.arange(m), temp_mean=temp_mean, temp_std=temp_std, wind_perp=wind, snow_depth=snow, sunshine=sunshine)
-    >>> table("vibration_model", span_id=np.arange(m), p_vibration=p_vib)
-    >>> table("notices", notice_id=np.arange(len(span)), span_id=span, notice_date=dates.astype(str), code=code)
+    >>> for name in ("sections", "spans", "climate", "vibration_model", "notices"):
+    ...     table = pl.read_csv(f"broken_strands_data/{name}.csv")
+    ...     _ = db.execute(f"CREATE TABLE {name} ({', '.join(table.columns)})")
+    ...     _ = db.executemany(
+    ...         f"INSERT INTO {name} VALUES ({', '.join('?' * table.width)})", table.rows()
+    ...     )
+
+The study relies on an asset database, ``db``, with the following tables:
 
 .. list-table::
     :header-rows: 1
