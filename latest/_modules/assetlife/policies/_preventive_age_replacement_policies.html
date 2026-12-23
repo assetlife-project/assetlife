@@ -62,7 +62,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.5.2" />
+  <meta name="docsearch:version" content="0.6.0" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -786,7 +786,6 @@
 <span class="sd">        out : tuple of np.ndarray</span>
 <span class="sd">            Timeline and corresponding values.</span>
 <span class="sd">        """</span>
-
         <span class="n">check_impossible_replacements</span><span class="p">(</span><span class="n">ar</span><span class="p">,</span> <span class="n">a0</span><span class="p">)</span>
         <span class="n">timeline</span><span class="p">,</span> <span class="n">nb_renewals</span> <span class="o">=</span> <span class="n">RenewalProcess</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">baseline</span><span class="p">)</span><span class="o">.</span><span class="n">renewal_function</span><span class="p">(</span>
             <span class="n">nb_years</span><span class="p">,</span> <span class="n">nb_years</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">a0</span><span class="o">=</span><span class="n">a0</span><span class="p">,</span> <span class="n">ar</span><span class="o">=</span><span class="n">ar</span>
@@ -820,7 +819,6 @@
 <span class="sd">        out : tuple of np.ndarray</span>
 <span class="sd">            Timeline and corresponding values.</span>
 <span class="sd">        """</span>
-
         <span class="n">check_impossible_replacements</span><span class="p">(</span><span class="n">ar</span><span class="p">,</span> <span class="n">a0</span><span class="p">)</span>
         <span class="n">timeline</span><span class="p">,</span> <span class="n">nb_events</span> <span class="o">=</span> <span class="n">RenewalProcess</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">baseline</span><span class="p">)</span><span class="o">.</span><span class="n">expected_number_of_events</span><span class="p">(</span>
             <span class="n">nb_years</span><span class="p">,</span> <span class="n">nb_years</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">a0</span><span class="o">=</span><span class="n">a0</span><span class="p">,</span> <span class="n">ar</span><span class="o">=</span><span class="n">ar</span>
@@ -1100,6 +1098,68 @@
         <span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">asymptotic_expected_net_present_value</span><span class="p">(</span>
             <span class="n">ar</span><span class="o">=</span><span class="n">ar</span><span class="p">,</span> <span class="n">a0</span><span class="o">=</span><span class="n">a0</span><span class="p">,</span> <span class="n">discounting_rate</span><span class="o">=</span><span class="n">discounting_rate</span><span class="p">,</span> <span class="n">cr</span><span class="o">=</span><span class="n">cr</span><span class="p">,</span> <span class="n">cp</span><span class="o">=</span><span class="n">cp</span>
         <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RecurrentEventAgeReplacementPolicy.annual_number_of_replacements">
+<a class="viewcode-back" href="../../../api/maintenance_policies/assetlife.policies.RecurrentEventAgeReplacementPolicy.html#assetlife.policies.RecurrentEventAgeReplacementPolicy.annual_number_of_replacements">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">annual_number_of_replacements</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">nb_years</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">ar</span><span class="p">:</span> <span class="n">CoercibleFloat64_1D</span><span class="p">,</span>
+        <span class="n">a0</span><span class="p">:</span> <span class="n">CoercibleFloat64_1D</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Timeline</span><span class="p">,</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array2D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The expected annual number of replacements.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        nb_years : int</span>
+<span class="sd">            Number of years used to project annual replacements.</span>
+<span class="sd">        ar : float or np.ndarray</span>
+<span class="sd">            Ages of replacement.</span>
+<span class="sd">        a0 : float or np.ndarray, optional</span>
+<span class="sd">            Initial ages.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        out : tuple of np.ndarray</span>
+<span class="sd">            Timeline and corresponding values.</span>
+<span class="sd">        """</span>
+        <span class="n">check_impossible_replacements</span><span class="p">(</span><span class="n">ar</span><span class="p">,</span> <span class="n">a0</span><span class="p">)</span>
+        <span class="n">timeline</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">nb_years</span><span class="p">,</span> <span class="n">nb_years</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">timeline</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_renewals</span><span class="p">(</span><span class="n">timeline</span><span class="p">,</span> <span class="n">ar</span><span class="p">,</span> <span class="n">a0</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RecurrentEventAgeReplacementPolicy.annual_number_of_failures">
+<a class="viewcode-back" href="../../../api/maintenance_policies/assetlife.policies.RecurrentEventAgeReplacementPolicy.html#assetlife.policies.RecurrentEventAgeReplacementPolicy.annual_number_of_failures">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">annual_number_of_failures</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">nb_years</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">ar</span><span class="p">:</span> <span class="n">CoercibleFloat64_1D</span><span class="p">,</span>
+        <span class="n">a0</span><span class="p">:</span> <span class="n">CoercibleFloat64_1D</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Timeline</span><span class="p">,</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">|</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array2D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        The expected annual number of replacements upon failure.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        nb_years : int</span>
+<span class="sd">            Number of years used to project annual replacements.</span>
+<span class="sd">        ar : float or np.ndarray</span>
+<span class="sd">            Ages of replacement.</span>
+<span class="sd">        a0 : float or np.ndarray, optional</span>
+<span class="sd">            Initial ages.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        out : tuple of np.ndarray</span>
+<span class="sd">            Timeline and corresponding values.</span>
+<span class="sd">        """</span>
+        <span class="n">check_impossible_replacements</span><span class="p">(</span><span class="n">ar</span><span class="p">,</span> <span class="n">a0</span><span class="p">)</span>
+        <span class="n">timeline</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">nb_years</span><span class="p">,</span> <span class="n">nb_years</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">timeline</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_n_failures</span><span class="p">(</span><span class="n">timeline</span><span class="p">,</span> <span class="n">ar</span><span class="p">,</span> <span class="n">a0</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="RecurrentEventAgeReplacementPolicy.compute_optimal_ar">

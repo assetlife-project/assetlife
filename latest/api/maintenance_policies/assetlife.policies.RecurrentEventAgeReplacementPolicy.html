@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.5.2" />
+  <meta name="docsearch:version" content="0.6.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -534,6 +534,12 @@
 <p class="rubric">Methods</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#assetlife.policies.RecurrentEventAgeReplacementPolicy.annual_number_of_failures" title="assetlife.policies.RecurrentEventAgeReplacementPolicy.annual_number_of_failures"><code class="xref py py-obj docutils literal notranslate"><span class="pre">annual_number_of_failures</span></code></a></p></td>
+<td><p>The expected annual number of replacements upon failure.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#assetlife.policies.RecurrentEventAgeReplacementPolicy.annual_number_of_replacements" title="assetlife.policies.RecurrentEventAgeReplacementPolicy.annual_number_of_replacements"><code class="xref py py-obj docutils literal notranslate"><span class="pre">annual_number_of_replacements</span></code></a></p></td>
+<td><p>The expected annual number of replacements.</p></td>
+</tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#assetlife.policies.RecurrentEventAgeReplacementPolicy.asymptotic_expected_equivalent_annual_cost" title="assetlife.policies.RecurrentEventAgeReplacementPolicy.asymptotic_expected_equivalent_annual_cost"><code class="xref py py-obj docutils literal notranslate"><span class="pre">asymptotic_expected_equivalent_annual_cost</span></code></a></p></td>
 <td><p>The asymptotic expected equivalent annual cost.</p></td>
 </tr>
@@ -552,6 +558,54 @@
 </tbody>
 </table>
 </div>
+<dl class="py method">
+<dt class="sig sig-object py" id="assetlife.policies.RecurrentEventAgeReplacementPolicy.annual_number_of_failures">
+<span class="sig-name descname"><span class="pre">annual_number_of_failures</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nb_years</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">ar</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/assetlife/policies/_preventive_age_replacement_policies.html#RecurrentEventAgeReplacementPolicy.annual_number_of_failures"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#assetlife.policies.RecurrentEventAgeReplacementPolicy.annual_number_of_failures" title="Link to this definition">#</a></dt>
+<dd><p>The expected annual number of replacements upon failure.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>nb_years</strong><span class="classifier">int</span></dt><dd><p>Number of years used to project annual replacements.</p>
+</dd>
+<dt><strong>ar</strong><span class="classifier">float or np.ndarray</span></dt><dd><p>Ages of replacement.</p>
+</dd>
+<dt><strong>a0</strong><span class="classifier">float or np.ndarray, optional</span></dt><dd><p>Initial ages.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>out</strong><span class="classifier">tuple of np.ndarray</span></dt><dd><p>Timeline and corresponding values.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="assetlife.policies.RecurrentEventAgeReplacementPolicy.annual_number_of_replacements">
+<span class="sig-name descname"><span class="pre">annual_number_of_replacements</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nb_years</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">ar</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/assetlife/policies/_preventive_age_replacement_policies.html#RecurrentEventAgeReplacementPolicy.annual_number_of_replacements"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#assetlife.policies.RecurrentEventAgeReplacementPolicy.annual_number_of_replacements" title="Link to this definition">#</a></dt>
+<dd><p>The expected annual number of replacements.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>nb_years</strong><span class="classifier">int</span></dt><dd><p>Number of years used to project annual replacements.</p>
+</dd>
+<dt><strong>ar</strong><span class="classifier">float or np.ndarray</span></dt><dd><p>Ages of replacement.</p>
+</dd>
+<dt><strong>a0</strong><span class="classifier">float or np.ndarray, optional</span></dt><dd><p>Initial ages.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>out</strong><span class="classifier">tuple of np.ndarray</span></dt><dd><p>Timeline and corresponding values.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="assetlife.policies.RecurrentEventAgeReplacementPolicy.asymptotic_expected_equivalent_annual_cost">
 <span class="sig-name descname"><span class="pre">asymptotic_expected_equivalent_annual_cost</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">ar</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">discounting_rate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">costs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/assetlife/policies/_preventive_age_replacement_policies.html#RecurrentEventAgeReplacementPolicy.asymptotic_expected_equivalent_annual_cost"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#assetlife.policies.RecurrentEventAgeReplacementPolicy.asymptotic_expected_equivalent_annual_cost" title="Link to this definition">#</a></dt>
@@ -760,6 +814,8 @@
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#assetlife.policies.RecurrentEventAgeReplacementPolicy"><code class="docutils literal notranslate"><span class="pre">RecurrentEventAgeReplacementPolicy</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#assetlife.policies.RecurrentEventAgeReplacementPolicy.annual_number_of_failures"><code class="docutils literal notranslate"><span class="pre">RecurrentEventAgeReplacementPolicy.annual_number_of_failures()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#assetlife.policies.RecurrentEventAgeReplacementPolicy.annual_number_of_replacements"><code class="docutils literal notranslate"><span class="pre">RecurrentEventAgeReplacementPolicy.annual_number_of_replacements()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#assetlife.policies.RecurrentEventAgeReplacementPolicy.asymptotic_expected_equivalent_annual_cost"><code class="docutils literal notranslate"><span class="pre">RecurrentEventAgeReplacementPolicy.asymptotic_expected_equivalent_annual_cost()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#assetlife.policies.RecurrentEventAgeReplacementPolicy.asymptotic_expected_net_present_value"><code class="docutils literal notranslate"><span class="pre">RecurrentEventAgeReplacementPolicy.asymptotic_expected_net_present_value()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#assetlife.policies.RecurrentEventAgeReplacementPolicy.compute_optimal_ar"><code class="docutils literal notranslate"><span class="pre">RecurrentEventAgeReplacementPolicy.compute_optimal_ar()</span></code></a></li>

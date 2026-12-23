@@ -22,6 +22,9 @@ RunToFailurePolicy
     
         
         
+            ~RunToFailurePolicy.annual_number_of_failures
+        
+        
             ~RunToFailurePolicy.asymptotic_expected_equivalent_annual_cost
         
         

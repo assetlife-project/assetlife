@@ -22,6 +22,12 @@ RecurrentEventAgeReplacementPolicy
     
         
         
+            ~RecurrentEventAgeReplacementPolicy.annual_number_of_failures
+        
+        
+            ~RecurrentEventAgeReplacementPolicy.annual_number_of_replacements
+        
+        
             ~RecurrentEventAgeReplacementPolicy.asymptotic_expected_equivalent_annual_cost
         
         
