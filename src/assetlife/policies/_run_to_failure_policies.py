@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, override
 
+import numpy as np
+
 from ._base import BaseRunToFailurePolicy, OneCycleExpectedCosts
 from assetlife.lifetime_models import ParametricLifetimeModel
 from assetlife.stochastic_processes import RenewalRewardProcess
 
 if TYPE_CHECKING:
-    import numpy as np
     import optype.numpy as onp
 
     from assetlife._typing import CoercibleFloat64_1D, Float64_1D, Timeline
@@ -171,3 +172,31 @@ class RunToFailurePolicy(BaseRunToFailurePolicy[ParametricLifetimeModel[()]]):
                 a0=a0, cf=cf, discounting_rate=discounting_rate
             )
         )
+
+    def annual_number_of_failures(
+        self,
+        nb_years: int,
+        *,
+        a0: CoercibleFloat64_1D | None = None,
+    ) -> tuple[Timeline, onp.Array1D[np.float64] | onp.Array2D[np.float64]]:
+        """
+        The expected annual number of replacements upon failure.
+
+        Parameters
+        ----------
+        nb_years : int
+            Number of years used to project annual replacements.
+        a0 : float or np.ndarray, optional
+            Initial ages.
+
+        Returns
+        -------
+        out : tuple of np.ndarray
+            Timeline and corresponding values.
+        """
+        timeline, nb_events = self._stochastic_reward_process.expected_number_of_events(
+            nb_years,
+            nb_years + 1,
+            a0=a0,
+        )
+        return timeline[1:], np.diff(nb_events, axis=0)
