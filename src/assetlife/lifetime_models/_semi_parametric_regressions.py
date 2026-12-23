@@ -194,7 +194,7 @@ class SemiParametricProportionalHazard:
         if se and self.fitting_results.covariance_matrix is not None:
             standard_errors = np.insert(
                 values
-                * np.sqrt(
+                * g * np.sqrt(
                     self._q1_q2_sum(
                         *covar, covariance_matrix=self.fitting_results.covariance_matrix
                     )
