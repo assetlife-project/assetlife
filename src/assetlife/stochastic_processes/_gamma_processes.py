@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import copy
-import math
 from typing import TYPE_CHECKING, Any, Self, final, override
 
 import numpy as np
@@ -345,20 +344,18 @@ class GammaProcessLikelihood(
     @override
     def negative_log(self, params: onp.Array1D[np.float64]) -> float:
         self.model.set_params(params)
-        rate = float(self.model.get_params()[0])
+        rate, _, _ = self.model.get_params()  # unpacking is better typed
         da = self.model.shape_function(self.data.time_end) - self.model.shape_function(
             self.data.time_start
         )
         dx = self.data.increments
-        return np.sum(
-            -da * math.log(rate) + gammaln(da) - (da - 1) * np.log(dx) + rate * dx
-        )
+        return np.sum(gammaln(da) - da * np.log(rate * dx) + np.log(dx) + rate * dx)
 
     def jac_negative_log(
         self, params: onp.Array1D[np.float64]
     ) -> onp.Array1D[np.float64]:
         self.model.set_params(params)
-        rate = float(self.model.get_params()[0])
+        rate, _, _ = self.model.get_params()
         da = self.model.shape_function(self.data.time_end) - self.model.shape_function(
             self.data.time_start
         )
@@ -367,7 +364,7 @@ class GammaProcessLikelihood(
         ) - self.model.jac_shape_function(self.data.time_start)
         dx = self.data.increments
         # derivative of each term with respect to the shape increment
-        d_da = -math.log(rate) + digamma(da) - np.log(dx)
+        d_da = digamma(da) - np.log(rate * dx)
         jac = np.sum(d_da * jac_da, axis=1)
         # the rate is the only parameter that is not carried by the shape
         return jac + np.array([np.sum(dx - da / rate), 0.0, 0.0])
