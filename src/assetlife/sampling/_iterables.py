@@ -33,7 +33,7 @@ class RenewalRewardProcessIterable(StochasticDataIterable[RenewalRewardProcess])
 
     iterator_cls = RenewalRewardProcessIterator
 
-    def __init__(  # ruff: ignore[too-many-arguments]
+    def __init__(  # ruff: ignore[too-many-parameters]
         self,
         process: RenewalRewardProcess,
         nb_samples: int,

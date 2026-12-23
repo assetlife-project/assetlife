@@ -113,7 +113,7 @@ def sample_process(
     discounting_rate: float = 0.0,
     seed: Seed = None,
 ) -> StochasticSample: ...
-def sample_process(  # ruff: ignore[too-many-arguments]
+def sample_process(  # ruff: ignore[too-many-parameters]
     process: RenewalProcess
     | RenewalRewardProcess
     | NonHomogeneousPoissonProcess[()]

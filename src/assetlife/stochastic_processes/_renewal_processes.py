@@ -519,7 +519,7 @@ class RenewalRewardProcess(RenewalProcess):
         a0: CoercibleFloat64_1D | None = None,
         discounting_rate: float = 0.0,
     ) -> tuple[Timeline, onp.Array1D[np.float64] | onp.Array2D[np.float64]]: ...
-    def expected_total_reward(  # ruff: ignore[too-many-arguments]
+    def expected_total_reward(  # ruff: ignore[too-many-parameters]
         self,
         tf: float,
         nb_steps: int,
@@ -685,7 +685,7 @@ class RenewalRewardProcess(RenewalProcess):
         a0: CoercibleFloat64_1D | None = None,
         discounting_rate: float = 0.0,
     ) -> Float64_1D: ...
-    def asymptotic_expected_total_reward(  # ruff: ignore[too-many-arguments]
+    def asymptotic_expected_total_reward(  # ruff: ignore[too-many-parameters]
         self,
         *,
         cf: CoercibleFloat64_1D,
@@ -847,7 +847,7 @@ class RenewalRewardProcess(RenewalProcess):
         a0: CoercibleFloat64_1D | None = None,
         discounting_rate: float = 0.0,
     ) -> tuple[Timeline, onp.Array1D[np.float64] | onp.Array2D[np.float64]]: ...
-    def expected_equivalent_annual_worth(  # ruff: ignore[too-many-arguments]
+    def expected_equivalent_annual_worth(  # ruff: ignore[too-many-parameters]
         self,
         tf: float,
         nb_steps: int,
@@ -960,7 +960,7 @@ class RenewalRewardProcess(RenewalProcess):
         a0: CoercibleFloat64_1D | None = None,
         discounting_rate: float = 0.0,
     ) -> Float64_1D: ...
-    def asymptotic_expected_equivalent_annual_worth(  # ruff: ignore[too-many-arguments]
+    def asymptotic_expected_equivalent_annual_worth(  # ruff: ignore[too-many-parameters]
         self,
         *,
         cf: CoercibleFloat64_1D,

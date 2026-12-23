@@ -42,7 +42,7 @@ def sample_lifetimes_from_renewal_process(
     ar: CoercibleFloat64_1D | None = None,
     seed: Seed = None,
 ) -> LifetimeFitArgs: ...
-def sample_lifetimes_from_renewal_process(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+def sample_lifetimes_from_renewal_process(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
     lifetime_model: LifetimeDistribution | ParametricLifetimeRegression,
     nb_samples: int,
     time_window: tuple[float, float],
@@ -117,7 +117,7 @@ def sample_failures_from_nhpp(
     covariates_labels: Sequence[str],
     covariates_values: Sequence[Array1D[np.float64]],
 ) -> tuple[pl.DataFrame, pl.DataFrame]: ...
-def sample_failures_from_nhpp(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+def sample_failures_from_nhpp(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
     lifetime_model: LifetimeDistribution | ParametricLifetimeRegression,
     n_assets: int,
     n_failures_per_asset: int,
@@ -224,7 +224,7 @@ def sample_failures_from_nhpp(  # ruff: ignore[too-many-arguments, too-many-posi
     return failures, assets
 
 
-def sample_measurements_from_gamma_process(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+def sample_measurements_from_gamma_process(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
     gamma_process: GammaProcess,
     n_assets: int,
     times: CoercibleFloat64_ND,

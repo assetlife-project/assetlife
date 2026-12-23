@@ -120,9 +120,9 @@ ignore = [
   "FIX", # flake8-fixme
   "D", # pydocstyle
   "missing-trailing-comma", # conflict with formatter
-  "docstring-missing-returns", # pydoclint
-  "docstring-extraneous-exception", # pydoclint: misses exceptions raised by called helpers
-  "raise-vanilla-args", # tryceratops
+  "missing-docstring-returns-section", # pydoclint
+  "extraneous-docstring-exception", # pydoclint: misses exceptions raised by called helpers
+  "raise-exception-with-message", # tryceratops
   "non-empty-init-module", # ruff
 ]
 
@@ -182,9 +182,9 @@ allow-magic-value-types = ["int", "str"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = [
-  "too-many-arguments",
-  "too-many-positional-arguments",
-  "no-self-use", # pytest test classes group tests, methods need not use self
+  "too-many-parameters",
+  "too-many-positional-parameters",
+  "unused-self", # pytest test classes group tests, methods need not use self
 ]
 "docs/source/conf.py" = [
   "implicit-namespace-package", # Sphinx loads conf.py as a script, not a package
