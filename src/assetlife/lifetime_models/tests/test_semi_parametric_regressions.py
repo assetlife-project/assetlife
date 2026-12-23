@@ -97,3 +97,25 @@ def test_cox_survival_starts_at_origin(
         )
     else:
         assert estimation.se is None
+
+
+@pytest.mark.parametrize("c", [0,0.5,1])
+@pytest.mark.parametrize("covars", [["pHCl", "pH2SO4", "HNO3"]])
+def test_invariant_test_variance_estimator(insulator_string_data: pl.DataFrame, c: float, covars) -> None:
+    #arrange
+    insulator_string_data = insulator_string_data.select("time", "event", *covars)
+    insulator_string_data_shifted = insulator_string_data.with_columns(pl.col(*covars) + c)
+
+    covar = np.array([insulator_string_data[name].to_numpy()[:2] for name in covars]) 
+    covar_shifted = np.array([insulator_string_data[name].to_numpy()[:2] for name in covars]) + c
+
+    cox_model = SemiParametricProportionalHazard(insulator_string_data, covars)
+    cox_model_shifted = SemiParametricProportionalHazard(insulator_string_data_shifted, covars)
+    
+    # act 
+    sf = cox_model.sf(*covar, se=True)
+    sf_shifted = cox_model_shifted.sf(*covar_shifted, se=True)
+
+    # assert
+    np.testing.assert_allclose(sf.se, sf_shifted.se, rtol=1e-6) 
+
