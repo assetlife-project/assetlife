@@ -125,4 +125,6 @@ def test_invariant_test_variance_estimator(
     sf_shifted = cox_model_shifted.sf(*covar_shifted, se=True)
 
     # assert
+    assert sf.se is not None
+    assert sf_shifted.se is not None
     np.testing.assert_allclose(sf.se, sf_shifted.se, rtol=1e-6)
