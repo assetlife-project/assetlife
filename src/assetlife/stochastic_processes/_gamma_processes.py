@@ -223,18 +223,18 @@ class GammaProcess(ParametricModel):
 
         Examples
         --------
-        >>> measurements
-           id  time  value
-        0   A   2.0    0.8
-        1   A   5.0    2.1
-        2   A   9.0    3.4
-        3   B   4.0    1.7
-        4   C   6.0    1.6
-        >>> assets
-           id  start_time  start_value
-        0   A    0.0            0.0
-        1   B    0.0            0.0
-        2   C    3.0            0.5
+        >>> import polars as pl
+        >>> from assetlife.stochastic_processes import GammaProcess
+        >>> measurements = pl.DataFrame({
+        ...     "id": ["A", "A", "A", "B", "C"],
+        ...     "time": [2.0, 5.0, 9.0, 4.0, 6.0],
+        ...     "value": [0.8, 2.1, 3.4, 1.7, 1.6],
+        ... })
+        >>> assets = pl.DataFrame({
+        ...     "id": ["A", "B", "C"],
+        ...     "start_time": [0.0, 0.0, 3.0],
+        ...     "start_value": [0.0, 0.0, 0.5],
+        ... })
         >>> gp = GammaProcess().fit(measurements, assets)
         """
         data = validate_gamma_process_data(measurements, assets)
