@@ -348,7 +348,7 @@ def validate_nhpp_data(
 # Gamma process
 
 # gamma process initial degradation of assets, renamed like _ASSET_START
-_GAMMA_ASSET_INITIAL_VALUE = "__gamma_asset_initial_value__"
+_GAMMA_ASSET_START_VALUE = "__gamma_asset_start_value__"
 # previous measurement of each measurement, renamed like _ASSET_START
 _GAMMA_TIME_PREV = "__gamma_time_prev__"
 _GAMMA_VALUE_PREV = "__gamma_value_prev__"
@@ -378,18 +378,18 @@ class GammaProcessData:
 
 
 def _read_gamma_assets(assets: IntoDataFrame) -> nw.DataFrame[Any]:
-    """Checked assets with ``start`` and ``initial_value``, renamed for joins.
+    """Checked assets with ``start_time`` and ``start_value``, renamed for joins.
 
-    Columns ``start`` and ``initial_value`` of ``assets`` are optional and
+    Columns ``start_time`` and ``start_value`` of ``assets`` are optional and
     default to 0.
 
     Raises
     ------
     ValueError
-        If asset ids are not unique, ``start`` is not finite and non-negative or
-        ``initial_value`` is not finite and non-negative.
+        If asset ids are not unique, ``start_time`` is not finite and non-negative or
+        ``start_value`` is not finite and non-negative.
     """
-    optional = ("start", "initial_value")
+    optional = ("start_time", "start_value")
     columns = to_eager_df(assets, "assets").columns
     df = _read_assets_dataframe(assets, [c for c in optional if c in columns])
     df = df.with_columns(
@@ -397,9 +397,9 @@ def _read_gamma_assets(assets: IntoDataFrame) -> nw.DataFrame[Any]:
     )
     for col in optional:
         _check_finite_non_negative(df, col)
-    return df.select("id", "start", "initial_value").rename({
-        "start": _ASSET_START,
-        "initial_value": _GAMMA_ASSET_INITIAL_VALUE,
+    return df.select("id", "start_time", "start_value").rename({
+        "start_time": _ASSET_START,
+        "start_value": _GAMMA_ASSET_START_VALUE,
     })
 
 
@@ -417,7 +417,7 @@ def _read_gamma_measurements(
     ValueError
         If ``time`` or ``value`` are not finite, if ids of ``measurements`` are
         not asset ids, or if for an asset ``time`` and ``value`` are not
-        strictly increasing after its ``start`` and ``initial_value``.
+        strictly increasing after its ``start_time`` and ``start_value``.
     """
     df = _read_dataframe(measurements, "measurements", ["time", "value"])
     for column in ("time", "value"):
@@ -433,7 +433,7 @@ def _read_gamma_measurements(
             .unique(maintain_order=True)
             .with_columns(
                 nw.lit(0.0).alias(_ASSET_START),
-                nw.lit(0.0).alias(_GAMMA_ASSET_INITIAL_VALUE),
+                nw.lit(0.0).alias(_GAMMA_ASSET_START_VALUE),
             )
         )
     df = _join_assets(df, assets, "measurements")
@@ -443,7 +443,7 @@ def _read_gamma_measurements(
     )
     df = df.with_columns(
         nw.coalesce(_GAMMA_TIME_PREV, _ASSET_START).alias(_GAMMA_TIME_PREV),
-        nw.coalesce(_GAMMA_VALUE_PREV, _GAMMA_ASSET_INITIAL_VALUE).alias(
+        nw.coalesce(_GAMMA_VALUE_PREV, _GAMMA_ASSET_START_VALUE).alias(
             _GAMMA_VALUE_PREV
         ),
     )
@@ -451,13 +451,13 @@ def _read_gamma_measurements(
     if np.any(_to_float_1d(df, "time") <= _to_float_1d(df, _GAMMA_TIME_PREV)):
         msg = (
             "Measurement 'time' must be strictly increasing for each asset, "
-            "and greater than the 'start' of the asset"
+            "and greater than the 'start_time' of the asset"
         )
         raise ValueError(msg)
     if np.any(_to_float_1d(df, "value") <= _to_float_1d(df, _GAMMA_VALUE_PREV)):
         msg = (
             "Measurement 'value' must be strictly increasing for each asset, "
-            "and greater than the 'initial_value' of the asset: a null "
+            "and greater than the 'start_value' of the asset: a null "
             "increment has a null gamma density"
         )
         raise ValueError(msg)
@@ -480,8 +480,8 @@ def validate_gamma_process_data(
         ignored.
     assets : DataFrame, optional
         Assets, one row per asset, as any eager dataframe. Columns are ``id``,
-        the unique asset id, and optionally ``start``, the time from which the
-        asset is observed, and ``initial_value``, its degradation at ``start``.
+        the unique asset id, and optionally ``start_time``, the time from which the
+        asset is observed, and ``start_value``, its degradation at ``start_time``.
         Both default to 0, as do all assets if ``assets`` is not given. Other
         columns are ignored.
 
@@ -497,10 +497,10 @@ def validate_gamma_process_data(
     ValueError
         If a column is missing, if a dataset is empty or has missing values, if
         asset ids are not unique, if ids of ``measurements`` are not asset ids,
-        or if values are invalid: ``start`` and ``initial_value`` must be finite
+        or if values are invalid: ``start_time`` and ``start_value`` must be finite
         and non-negative, and for each asset, measurement ``time`` must be
-        finite and strictly increasing after ``start``, and ``value`` finite and
-        strictly increasing after ``initial_value``.
+        finite and strictly increasing after ``start_time``, and ``value`` finite and
+        strictly increasing after ``start_value``.
     """
     assets_ = None if assets is None else _read_gamma_assets(assets)
     df = _read_gamma_measurements(measurements, assets_)

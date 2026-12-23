@@ -199,9 +199,9 @@ class GammaProcess(ParametricModel):
             columns are ignored.
         assets : DataFrame, optional
             Assets, one row per asset, as any eager dataframe. Columns are
-            ``id``, the unique asset id, and optionally ``start``, the time from
-            which the asset is observed, and ``initial_value``, its degradation
-            at ``start``. Both default to 0, as do all assets if ``assets`` is
+            ``id``, the unique asset id, and optionally ``start_time``, the time from
+            which the asset is observed, and ``start_value``, its degradation
+            at ``start_time``. Both default to 0, as do all assets if ``assets`` is
             not given. Each measurement id must be an asset id. Other columns
             are ignored.
         **kwargs
@@ -231,7 +231,7 @@ class GammaProcess(ParametricModel):
         3   B   4.0    1.7
         4   C   6.0    1.6
         >>> assets
-           id  start  initial_value
+           id  start_time  start_value
         0   A    0.0            0.0
         1   B    0.0            0.0
         2   C    3.0            0.5
