@@ -8,10 +8,10 @@ import polars as pl
 from optype.numpy import Array1D
 
 from ._iterables import RenewalProcessIterable
-from assetlife._typing import CoercibleFloat64_1D, Seed
+from assetlife._typing import CoercibleFloat64_1D, CoercibleFloat64_ND, Seed
 from assetlife.lifetime_models import LifetimeDistribution, ParametricLifetimeRegression
 from assetlife.lifetime_models._distributions import Exponential
-from assetlife.stochastic_processes import RenewalProcess
+from assetlife.stochastic_processes import GammaProcess, RenewalProcess
 
 
 class LifetimeFitArgs(NamedTuple):
@@ -222,3 +222,95 @@ def sample_failures_from_nhpp(  # ruff: ignore[too-many-arguments, too-many-posi
     })
 
     return failures, assets
+
+
+def sample_measurements_from_gamma_process(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+    gamma_process: GammaProcess,
+    n_assets: int,
+    times: CoercibleFloat64_ND,
+    start_time: float = 0.0,
+    start_value: CoercibleFloat64_1D | float = 0.0,
+    seed: Seed = None,
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Sample degradation measurements from a gamma process, used for fit
+
+    Each asset is a trajectory of the process, starting from ``start_value``
+    at ``start``, and measured at the given times.
+
+    Parameters
+    ----------
+    gamma_process : GammaProcess
+        Parametrized gamma process to sample from.
+    n_assets : int
+        Number of assets present in the sample
+    times : 1d or 2d-array of float
+        Measurement times, strictly increasing and greater than ``start``. Either
+        a 1d array of shape ``(n_measurements,)``, shared by all assets, or a 2d
+        array of shape ``(n_assets, n_measurements)``, one row per asset.
+    start_time : float, default 0.0
+        Time from which the assets are observed.
+    start_value : float or 1d-array of float, default 0.0
+        Degradation of the assets at ``start``. Either one value for all assets,
+        or one value per asset.
+    seed : int, BitGenerator, Generator or RandomState, optional
+        Random seed or random number generator, see ``np.random``.
+
+    Returns
+    -------
+    measurements : polars.DataFrame
+        Measurement table, one row per measurement, with columns ``id`` (asset
+        id), ``time`` and ``value``, as used by the gamma process fit.
+    assets : polars.DataFrame
+        Asset table, one row per asset, with columns ``id``, ``start`` and
+        ``start_value``.
+
+    Raises
+    ------
+    ValueError
+        If ``times`` are not strictly increasing and greater than ``start``.
+
+    Notes
+    -----
+    Two very close measurements may give an increment so small that it is lost
+    in the floating-point precision of the degradation. The fit rejects such
+    null increments: space the measurement times to avoid it.
+
+    Examples
+    --------
+    Sample measurements of 50 assets, then fit a gamma process on them:
+
+    .. code-block::
+
+        measurements, assets = sample_measurements_from_gamma_process(
+            GammaProcess(2, 1.5, 1.2), n_assets=50, times=[3, 6, 9, 12, 15]
+        )
+        GammaProcess().fit(measurements, assets)
+    """
+    rng = np.random.default_rng(seed)
+    rate = gamma_process.get_params()[0]
+    start_value = np.broadcast_to(np.asarray(start_value, dtype=np.float64), n_assets)
+    times = np.asarray(times, dtype=np.float64)
+    if times.ndim not in {1, 2}:
+        msg = "times must be a 1d or 2d array"
+        raise ValueError(msg)
+    times = np.broadcast_to(times, (n_assets, times.shape[-1]))
+    grid = np.hstack([np.full((n_assets, 1), start_time), times])
+    if np.any(np.diff(grid, axis=1) <= 0):
+        msg = "times must be strictly increasing and greater than start"
+        raise ValueError(msg)
+    shape_increments = np.diff(gamma_process.shape_function(grid), axis=1)
+    values = start_value[:, None] + np.cumsum(
+        rng.gamma(shape_increments, 1 / rate), axis=1
+    )
+
+    measurements = pl.DataFrame({
+        "id": np.repeat(np.arange(n_assets), times.shape[1]),
+        "time": times.ravel(),
+        "value": values.ravel(),
+    })
+    assets = pl.DataFrame({
+        "id": np.arange(n_assets),
+        "start_time": np.full(n_assets, start_time, dtype=np.float64),
+        "start_value": start_value,
+    })
+    return measurements, assets
