@@ -61,7 +61,7 @@ class OneCycleExpectedCosts:
         a0: CoercibleFloat64_1D | None = None,
         discounting_rate: float = 0.0,
     ) -> tuple[Timeline, onp.Array1D[np.float64] | onp.Array2D[np.float64]]: ...
-    def expected_net_present_value(  # ruff: ignore[too-many-arguments]
+    def expected_net_present_value(  # ruff: ignore[too-many-parameters]
         self,
         tf: float,
         nb_steps: int,
@@ -111,7 +111,7 @@ class OneCycleExpectedCosts:
         a0: CoercibleFloat64_1D | None = None,
         discounting_rate: float = 0.0,
     ) -> tuple[Timeline, onp.Array1D[np.float64] | onp.Array2D[np.float64]]: ...
-    def expected_equivalent_annual_cost(  # ruff: ignore[too-many-arguments]
+    def expected_equivalent_annual_cost(  # ruff: ignore[too-many-parameters]
         self,
         tf: float,
         nb_steps: int,
@@ -210,7 +210,7 @@ class OneCycleExpectedCosts:
         assert onp.is_array_1d(value) or isinstance(value, np.float64)  # typeguard
         return value
 
-    def _expected_equivalent_annual_cost(  # ruff: ignore[too-many-arguments]
+    def _expected_equivalent_annual_cost(  # ruff: ignore[too-many-parameters]
         self,
         timeline: onp.ArrayND[np.float64],
         *,

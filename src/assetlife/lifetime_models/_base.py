@@ -1213,7 +1213,7 @@ class FittableParametricLifetimeModel(ParametricLifetimeModel[*CovarTs], ABC):
             If the model cannot be fitted with ``nb_covars`` covariates.
         """
 
-    def _default_covariance_method(self) -> Literal["cs", "2point"]:  # ruff: ignore[no-self-use]
+    def _default_covariance_method(self) -> Literal["cs", "2point"]:  # ruff: ignore[unused-self]
         """Covariance method used if ``covariance_method`` is not given to fit.
 
         Returns

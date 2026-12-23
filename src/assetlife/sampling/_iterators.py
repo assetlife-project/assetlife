@@ -56,7 +56,7 @@ class RenewalRewardProcessIterator(StochasticDataIterator[RenewalRewardProcess])
     cp1: onp.ArrayND[np.float64]
     discounting_rate: float
 
-    def __init__(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]  # pyright: ignore[reportMissingSuperCall]
+    def __init__(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]  # pyright: ignore[reportMissingSuperCall]
         self,
         process: RenewalRewardProcess,
         nb_samples: int,
@@ -203,7 +203,7 @@ class VirtualAgeProcessIterator(StochasticDataIterator[KPT], ABC):
     ages: onp.ArrayND[np.float64]
     virtual_ages: onp.ArrayND[np.float64]
 
-    def __init__(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+    def __init__(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
         self,
         process: KPT,
         nb_samples: int,

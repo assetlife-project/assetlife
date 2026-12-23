@@ -43,7 +43,7 @@ class StochasticDataIterable[
     ar: CoercibleFloat64_1D | None
     seed: Seed
 
-    def __init__(  # ruff: ignore[too-many-arguments]
+    def __init__(  # ruff: ignore[too-many-parameters]
         self,
         process: PT,
         nb_samples: int,
@@ -240,7 +240,7 @@ class StochasticDataIterator[
     replacement_cycle: int
     random_generator: np.random.Generator
 
-    def __init__(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+    def __init__(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
         self,
         process: PT,
         nb_samples: int,

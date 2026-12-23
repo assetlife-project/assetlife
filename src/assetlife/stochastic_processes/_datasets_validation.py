@@ -1,8 +1,16 @@
 """Validation of failure datasets into the container used by stochastic processes.
 
+The module is organized in three parts: helpers common to all processes, then
+the datasets of non-homogeneous Poisson processes (NHPP), then the datasets of
+gamma processes.
+
 ``validate_nhpp_data`` checks the failures, assets and optional partial
 observations dataframes and returns a ``NHPPData`` container of numpy arrays,
 used by the likelihood of non-homogeneous Poisson processes.
+
+``validate_gamma_process_data`` checks the measurements and assets dataframes of
+a degradation process and returns a ``GammaProcessData`` container of numpy
+arrays, used by the likelihood of gamma processes.
 """
 
 from __future__ import annotations
@@ -11,6 +19,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+import narwhals as nw
 import numpy as np
 
 from assetlife._dataframe_validation import (
@@ -23,17 +32,95 @@ from assetlife._dataframe_validation import (
 )
 
 if TYPE_CHECKING:
-    import narwhals as nw
     import optype.numpy as onp
     from narwhals.typing import IntoDataFrame
 
-_RESERVED_NAMES = frozenset({"id", "time", "start", "end", "count"})
-# asset window bounds, renamed to not clash with failures or partial columns
+
+# Common
+
+# asset window start, renamed to not clash with the columns of the joined dataset
 _ASSET_START = "__asset_start__"
-_ASSET_END = "__asset_end__"
 
 
-# Datasets containers
+# Dataframe readers
+
+
+def _to_float_1d(df: nw.DataFrame[Any], name: str) -> onp.Array1D[np.float64]:
+    return df.get_column(name).to_numpy().astype(np.float64)
+
+
+def _read_dataframe(
+    dataset: IntoDataFrame, name: str, columns: Sequence[str]
+) -> nw.DataFrame[Any]:
+    """``dataset`` restricted to ``id`` and ``columns``, checked.
+
+    Columns must exist and have no missing values, ``id`` must be hashable,
+    ``columns`` must be numeric and ``dataset`` must have rows, else a
+    TypeError or ValueError is raised.
+    """
+    df = to_eager_df(dataset, name)
+    check_columns_exist(df, ["id", *columns], name)
+    check_not_empty(df, name)
+    check_hashable(df, ["id"], name)
+    check_numeric(df, columns, name)
+    check_no_missing_values(df, ["id", *columns], name)
+    return df.select("id", *columns)
+
+
+def _join_assets(
+    df: nw.DataFrame[Any], assets: nw.DataFrame[Any], name: str
+) -> nw.DataFrame[Any]:
+    """``df`` with the window bounds and covariates of its asset.
+
+    Raises
+    ------
+    ValueError
+        If ids of ``df`` are not asset ids.
+    """
+    joined = df.join(assets, on="id", how="left")
+    if joined.get_column(_ASSET_START).is_null().any():
+        msg = f"Ids of {name} must be asset ids"
+        raise ValueError(msg)
+    return joined
+
+
+def _read_assets_dataframe(
+    assets: IntoDataFrame, columns: Sequence[str]
+) -> nw.DataFrame[Any]:
+    """``assets`` restricted to ``id`` and ``columns``, checked.
+
+    Raises
+    ------
+    ValueError
+        If asset ids are not unique, in addition to the checks of
+        ``_read_dataframe``.
+    """
+    df = _read_dataframe(assets, "assets", columns)
+    if df.get_column("id").is_duplicated().any():
+        msg = "Asset ids must be unique"
+        raise ValueError(msg)
+    return df
+
+
+def _check_finite_non_negative(df: nw.DataFrame[Any], column: str) -> None:
+    """Check that ``column`` values are finite and non-negative.
+
+    Raises
+    ------
+    ValueError
+        If a value is not finite or is negative.
+    """
+    values = _to_float_1d(df, column)
+    if np.any(~np.isfinite(values) | (values < 0)):
+        msg = f"{column!r} values must be finite and >= 0"
+        raise ValueError(msg)
+
+
+# NHPP
+
+_NHPP_RESERVED_NAMES = frozenset({"id", "time", "start", "end", "count"})
+# NHPP asset window end, renamed like _ASSET_START
+_NHPP_ASSET_END = "__nhpp_asset_end__"
 
 
 @dataclass(frozen=True)
@@ -93,49 +180,9 @@ class NHPPData:
     partial_observations: PartialObservations | None
 
 
-# Dataframe readers
-
-
-def _to_float_1d(df: nw.DataFrame[Any], name: str) -> onp.Array1D[np.float64]:
-    return df.get_column(name).to_numpy().astype(np.float64)
-
-
-def _read_dataframe(
-    dataset: IntoDataFrame, name: str, columns: Sequence[str]
+def _read_nhpp_assets(
+    assets: IntoDataFrame, covars: Sequence[str]
 ) -> nw.DataFrame[Any]:
-    """``dataset`` restricted to ``id`` and ``columns``, checked.
-
-    Columns must exist and have no missing values, ``id`` must be hashable,
-    ``columns`` must be numeric and ``dataset`` must have rows, else a
-    TypeError or ValueError is raised.
-    """
-    df = to_eager_df(dataset, name)
-    check_columns_exist(df, ["id", *columns], name)
-    check_not_empty(df, name)
-    check_hashable(df, ["id"], name)
-    check_numeric(df, columns, name)
-    check_no_missing_values(df, ["id", *columns], name)
-    return df.select("id", *columns)
-
-
-def _join_assets(
-    df: nw.DataFrame[Any], assets: nw.DataFrame[Any], name: str
-) -> nw.DataFrame[Any]:
-    """``df`` with the window bounds and covariates of its asset.
-
-    Raises
-    ------
-    ValueError
-        If ids of ``df`` are not asset ids.
-    """
-    joined = df.join(assets, on="id", how="left")
-    if joined.get_column(_ASSET_START).is_null().any():
-        msg = f"Ids of {name} must be asset ids"
-        raise ValueError(msg)
-    return joined
-
-
-def _read_assets(assets: IntoDataFrame, covars: Sequence[str]) -> nw.DataFrame[Any]:
     """Checked assets, with ``start`` and ``end`` renamed for joins.
 
     Raises
@@ -145,14 +192,9 @@ def _read_assets(assets: IntoDataFrame, covars: Sequence[str]) -> nw.DataFrame[A
         ``end`` is not finite and greater than ``start``, or covariates are not
         finite.
     """
-    df = _read_dataframe(assets, "assets", ["start", "end", *covars])
-    if df.get_column("id").is_duplicated().any():
-        msg = "Asset ids must be unique"
-        raise ValueError(msg)
+    df = _read_assets_dataframe(assets, ["start", "end", *covars])
+    _check_finite_non_negative(df, "start")
     start, end = _to_float_1d(df, "start"), _to_float_1d(df, "end")
-    if np.any(~np.isfinite(start) | (start < 0)):
-        msg = "'start' values must be finite and >= 0"
-        raise ValueError(msg)
     if np.any(~np.isfinite(end) | (end <= start)):
         msg = "'end' must be finite and > 'start'"
         raise ValueError(msg)
@@ -160,10 +202,10 @@ def _read_assets(assets: IntoDataFrame, covars: Sequence[str]) -> nw.DataFrame[A
         if np.any(~np.isfinite(_to_float_1d(df, name))):
             msg = f"{name!r} values must be finite"
             raise ValueError(msg)
-    return df.rename({"start": _ASSET_START, "end": _ASSET_END})
+    return df.rename({"start": _ASSET_START, "end": _NHPP_ASSET_END})
 
 
-def _read_failures(
+def _read_nhpp_failures(
     failures: IntoDataFrame, assets: nw.DataFrame[Any]
 ) -> nw.DataFrame[Any]:
     """Checked failures, joined with ``assets``.
@@ -178,14 +220,15 @@ def _read_failures(
     )
     time = _to_float_1d(df, "time")
     if np.any(
-        (time <= _to_float_1d(df, _ASSET_START)) | (time > _to_float_1d(df, _ASSET_END))
+        (time <= _to_float_1d(df, _ASSET_START))
+        | (time > _to_float_1d(df, _NHPP_ASSET_END))
     ):
         msg = "Failure 'time' must be within its asset window: start < time <= end"
         raise ValueError(msg)
     return df
 
 
-def _read_partial_observations(
+def _read_nhpp_partial_observations(
     partial_observations: IntoDataFrame,
     assets: nw.DataFrame[Any],
     covars: Sequence[str],
@@ -209,10 +252,11 @@ def _read_partial_observations(
     if np.any((start < 0) | ~np.isfinite(end) | (end <= start)):
         msg = "Partial observations must satisfy 0 <= 'start' < 'end' < inf"
         raise ValueError(msg)
-    # NEW: the likelihood takes the -(chf(end) - chf(start)) term of each window
+    # the likelihood takes the -(chf(end) - chf(start)) term of each window
     # from the observation window of its asset, so it must be inside it
     if np.any(
-        (start < _to_float_1d(df, _ASSET_START)) | (end > _to_float_1d(df, _ASSET_END))
+        (start < _to_float_1d(df, _ASSET_START))
+        | (end > _to_float_1d(df, _NHPP_ASSET_END))
     ):
         msg = "Partial observations must be within their asset window"
         raise ValueError(msg)
@@ -225,9 +269,6 @@ def _read_partial_observations(
         end=end,
         covars=tuple(_to_float_1d(df, c) for c in covars),
     )
-
-
-# Validation functions
 
 
 def validate_nhpp_data(
@@ -280,23 +321,191 @@ def validate_nhpp_data(
         their asset, ``count`` finite and non-negative, and covariates finite.
     """
     covars = list(covar_columns)
-    reserved = sorted(set(covars) & _RESERVED_NAMES)
+    reserved = sorted(set(covars) & _NHPP_RESERVED_NAMES)
     if reserved:
         msg = f"Reserved names cannot be used as covariates: {reserved}"
         raise ValueError(msg)
 
-    assets_df = _read_assets(assets, covars)
-    failures_df = _read_failures(failures, assets_df)
+    assets_df = _read_nhpp_assets(assets, covars)
+    failures_df = _read_nhpp_failures(failures, assets_df)
     return NHPPData(
         nb_covars=len(covars),
         failures_time=_to_float_1d(failures_df, "time"),
         failures_covars=tuple(_to_float_1d(failures_df, c) for c in covars),
         observations_start=_to_float_1d(assets_df, _ASSET_START),
-        observations_end=_to_float_1d(assets_df, _ASSET_END),
+        observations_end=_to_float_1d(assets_df, _NHPP_ASSET_END),
         observations_covars=tuple(_to_float_1d(assets_df, c) for c in covars),
         partial_observations=(
             None
             if partial_observations is None
-            else _read_partial_observations(partial_observations, assets_df, covars)
+            else _read_nhpp_partial_observations(
+                partial_observations, assets_df, covars
+            )
         ),
+    )
+
+
+# Gamma process
+
+# gamma process initial degradation of assets, renamed like _ASSET_START
+_GAMMA_ASSET_START_VALUE = "__gamma_asset_start_value__"
+# previous measurement of each measurement, renamed like _ASSET_START
+_GAMMA_TIME_PREV = "__gamma_time_prev__"
+_GAMMA_VALUE_PREV = "__gamma_value_prev__"
+
+
+@dataclass(frozen=True)
+class GammaProcessData:
+    """Degradation increments, as used by the likelihood of gamma processes.
+
+    Built by ``validate_gamma_process_data``. Each increment is the variation of
+    the degradation of an asset between two successive measurements, the first
+    one being taken from the start of the asset.
+
+    Attributes
+    ----------
+    time_start : np.ndarray
+        Time of the previous measurement of each increment, of shape ``(n,)``.
+    time_end : np.ndarray
+        Time of the measurement of each increment, of shape ``(n,)``.
+    increments : np.ndarray
+        Strictly positive degradation increments, of shape ``(n,)``.
+    """
+
+    time_start: onp.Array1D[np.float64]
+    time_end: onp.Array1D[np.float64]
+    increments: onp.Array1D[np.float64]
+
+
+def _read_gamma_assets(assets: IntoDataFrame) -> nw.DataFrame[Any]:
+    """Checked assets with ``start_time`` and ``start_value``, renamed for joins.
+
+    Columns ``start_time`` and ``start_value`` of ``assets`` are optional and
+    default to 0.
+
+    Raises
+    ------
+    ValueError
+        If asset ids are not unique, ``start_time`` is not finite and non-negative or
+        ``start_value`` is not finite and non-negative.
+    """
+    optional = ("start_time", "start_value")
+    columns = to_eager_df(assets, "assets").columns
+    df = _read_assets_dataframe(assets, [c for c in optional if c in columns])
+    df = df.with_columns(
+        *(nw.lit(0.0).alias(c) for c in optional if c not in df.columns)
+    )
+    for col in optional:
+        _check_finite_non_negative(df, col)
+    return df.select("id", "start_time", "start_value").rename({
+        "start_time": _ASSET_START,
+        "start_value": _GAMMA_ASSET_START_VALUE,
+    })
+
+
+def _read_gamma_measurements(
+    measurements: IntoDataFrame, assets: nw.DataFrame[Any] | None
+) -> nw.DataFrame[Any]:
+    """Checked measurements, joined with ``assets``, with the previous measurement.
+
+    If ``assets`` is None, assets are the ids of ``measurements``, starting at
+    time 0 with no degradation. Measurements are sorted by asset and time. The
+    previous measurement of the first measurement of an asset is its start.
+
+    Raises
+    ------
+    ValueError
+        If ``time`` or ``value`` are not finite, if ids of ``measurements`` are
+        not asset ids, or if for an asset ``time`` and ``value`` are not
+        strictly increasing after its ``start_time`` and ``start_value``.
+    """
+    df = _read_dataframe(measurements, "measurements", ["time", "value"])
+    for column in ("time", "value"):
+        if np.any(~np.isfinite(_to_float_1d(df, column))):
+            msg = "Measurements 'time' and 'value' must be finite"
+            raise ValueError(msg)
+
+    if assets is None:
+        # assets are the ids of measurements, with no start and no degradation
+        assets = (
+            df
+            .select("id")
+            .unique(maintain_order=True)
+            .with_columns(
+                nw.lit(0.0).alias(_ASSET_START),
+                nw.lit(0.0).alias(_GAMMA_ASSET_START_VALUE),
+            )
+        )
+    df = _join_assets(df, assets, "measurements")
+    df = df.sort("id", "time").with_columns(
+        nw.col("time").shift(1).over("id", order_by="time").alias(_GAMMA_TIME_PREV),
+        nw.col("value").shift(1).over("id", order_by="time").alias(_GAMMA_VALUE_PREV),
+    )
+    df = df.with_columns(
+        nw.coalesce(_GAMMA_TIME_PREV, _ASSET_START).alias(_GAMMA_TIME_PREV),
+        nw.coalesce(_GAMMA_VALUE_PREV, _GAMMA_ASSET_START_VALUE).alias(
+            _GAMMA_VALUE_PREV
+        ),
+    )
+
+    if np.any(_to_float_1d(df, "time") <= _to_float_1d(df, _GAMMA_TIME_PREV)):
+        msg = (
+            "Measurement 'time' must be strictly increasing for each asset, "
+            "and greater than the 'start_time' of the asset"
+        )
+        raise ValueError(msg)
+    if np.any(_to_float_1d(df, "value") <= _to_float_1d(df, _GAMMA_VALUE_PREV)):
+        msg = (
+            "Measurement 'value' must be strictly increasing for each asset, "
+            "and greater than the 'start_value' of the asset: a null "
+            "increment has a null gamma density"
+        )
+        raise ValueError(msg)
+    return df
+
+
+def validate_gamma_process_data(
+    measurements: IntoDataFrame,
+    assets: IntoDataFrame | None = None,
+) -> GammaProcessData:
+    """Validate degradation measurements for gamma processes.
+
+    Parameters
+    ----------
+    measurements : DataFrame
+        Degradation measurements, one row per measurement, as any eager
+        dataframe supported by narwhals (polars, pandas, pyarrow...). Columns
+        are ``id``, the asset id, ``time``, the measurement time as float, and
+        ``value``, the measured degradation as float. Other columns are
+        ignored.
+    assets : DataFrame, optional
+        Assets, one row per asset, as any eager dataframe. Columns are ``id``,
+        the unique asset id, and optionally ``start_time``, the time from which the
+        asset is observed, and ``start_value``, its degradation at ``start_time``.
+        Both default to 0, as do all assets if ``assets`` is not given. Other
+        columns are ignored.
+
+    Returns
+    -------
+    GammaProcessData
+
+    Raises
+    ------
+    TypeError
+        If a dataset is not an eager dataframe, if an ``id`` column is not
+        hashable, or if another used column is not numeric.
+    ValueError
+        If a column is missing, if a dataset is empty or has missing values, if
+        asset ids are not unique, if ids of ``measurements`` are not asset ids,
+        or if values are invalid: ``start_time`` and ``start_value`` must be finite
+        and non-negative, and for each asset, measurement ``time`` must be
+        finite and strictly increasing after ``start_time``, and ``value`` finite and
+        strictly increasing after ``start_value``.
+    """
+    assets_ = None if assets is None else _read_gamma_assets(assets)
+    df = _read_gamma_measurements(measurements, assets_)
+    return GammaProcessData(
+        time_start=_to_float_1d(df, _GAMMA_TIME_PREV),
+        time_end=_to_float_1d(df, "time"),
+        increments=_to_float_1d(df, "value") - _to_float_1d(df, _GAMMA_VALUE_PREV),
     )
