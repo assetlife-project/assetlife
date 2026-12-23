@@ -77,6 +77,7 @@ Stochastic processes
     RenewalProcess
     RenewalRewardProcess
     NonHomogeneousPoissonProcess
+    GammaProcess
 
 Maintenance policies
 --------------------

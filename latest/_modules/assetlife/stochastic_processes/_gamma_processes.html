@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>assetlife.stochastic_processes._gamma_processes &#8212; AssetLife documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/plot_directive.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/css/custom.css?v=0ebd861e" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/assetlife/stochastic_processes/_gamma_processes';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://docs.assetlife.org/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'latest';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script defer="defer" src="../../../_static/custom-icon.js?v=74687d30"></script>
+    <link rel="icon" href="../../../_static/assetlife-icon-color.svg"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.6.1" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="auto">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/assetlife-horizontal-color.svg" class="logo__image only-light" alt="AssetLife documentation - Home"/>
+    <img src="../../../_static/assetlife-horizontal-white.svg" class="logo__image only-dark pst-js-only" alt="AssetLife documentation - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../install.html">
+    Install
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../user_guides/index.html">
+    User guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/index.html">
+    API
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/assetlife-project/assetlife/" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/assetlife/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-custom fa-lg" data-prefix="fa-custom" data-icon="pypi" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../install.html">
+    Install
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../user_guides/index.html">
+    User guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/index.html">
+    API
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/assetlife-project/assetlife/" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/assetlife/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-custom fa-lg" data-prefix="fa-custom" data-icon="pypi" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">assetlife.stochastic_processes._gamma_processes</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for assetlife.stochastic_processes._gamma_processes</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Gamma process models."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Self</span><span class="p">,</span> <span class="n">final</span><span class="p">,</span> <span class="n">override</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bounds</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.special</span><span class="w"> </span><span class="kn">import</span> <span class="n">digamma</span><span class="p">,</span> <span class="n">gammaincc</span><span class="p">,</span> <span class="n">gammaln</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">._datasets_validation</span><span class="w"> </span><span class="kn">import</span> <span class="n">GammaProcessData</span><span class="p">,</span> <span class="n">validate_gamma_process_data</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">assetlife._base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParametricModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">assetlife._optimization</span><span class="w"> </span><span class="kn">import</span> <span class="n">FitConfig</span><span class="p">,</span> <span class="n">MaximumLikelihoodOptimizer</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">optype.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">onp</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">narwhals.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntoDataFrame</span>
+
+    <span class="kn">from</span><span class="w"> </span><span class="nn">assetlife._typing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+        <span class="n">CoercibleFloat64_ND</span><span class="p">,</span>
+        <span class="n">Float64_ND</span><span class="p">,</span>
+    <span class="p">)</span>
+
+<span class="c1"># lower bound of the parameters, which must be strictly positive</span>
+<span class="n">_EPS</span> <span class="o">=</span> <span class="mf">1e-8</span>
+
+
+<div class="viewcode-block" id="GammaProcess">
+<a class="viewcode-back" href="../../../api/stochastic_process/assetlife.stochastic_processes.GammaProcess.html#assetlife.stochastic_processes.GammaProcess">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">GammaProcess</span><span class="p">(</span><span class="n">ParametricModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Gamma process.</span>
+
+<span class="sd">    The degradation :math:`X` has independent increments, with</span>
+<span class="sd">    :math:`X(t) - X(s)` following a gamma distribution of rate :math:`u` and</span>
+<span class="sd">    shape :math:`a(t) - a(s)`, where:</span>
+
+<span class="sd">    - :math:`u &gt; 0`,</span>
+<span class="sd">    - :math:`a(t) = \alpha t^\beta`, with :math:`\alpha &gt; 0` and :math:`\beta &gt; 0`.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    rate : float, optional</span>
+<span class="sd">        Rate :math:`u` of the increments.</span>
+<span class="sd">    shape_rate : float, optional</span>
+<span class="sd">        Factor :math:`\alpha` of the shape function.</span>
+<span class="sd">    shape_power : float, optional</span>
+<span class="sd">        Power :math:`\beta` of the shape function.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    Parameters not set are estimated by ``fit``. The shape function is</span>
+<span class="sd">    deliberately chosen to be :math:`\alpha t^\beta`. Other forms could exist</span>
+<span class="sd">    but, for now, we don't see the need to propose them.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    fitting_results : FittingResults or None</span>
+<span class="sd">        Fitting results, None if the process is not fitted.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">rate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">shape_rate</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">shape_power</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">rate</span><span class="p">,</span> <span class="n">shape_rate</span><span class="p">,</span> <span class="n">shape_power</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_power</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">CoercibleFloat64_ND</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64_ND</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""``time**shape_power``, equal to 0 at ``time = 0`` whatever the power."""</span>
+        <span class="n">time</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">shape_power</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span>
+        <span class="n">positive</span> <span class="o">=</span> <span class="n">time</span> <span class="o">&gt;</span> <span class="mi">0</span>
+        <span class="n">safe</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">positive</span><span class="p">,</span> <span class="n">time</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">positive</span><span class="p">,</span> <span class="n">safe</span><span class="o">**</span><span class="n">shape_power</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_power_log</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">CoercibleFloat64_ND</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64_ND</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""``time**shape_power * log(time)``, equal to 0 at ``time = 0``."""</span>
+        <span class="n">time</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">shape_power</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span>
+        <span class="n">positive</span> <span class="o">=</span> <span class="n">time</span> <span class="o">&gt;</span> <span class="mi">0</span>
+        <span class="n">safe</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">positive</span><span class="p">,</span> <span class="n">time</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">positive</span><span class="p">,</span> <span class="n">safe</span><span class="o">**</span><span class="n">shape_power</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">safe</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">)</span>
+
+<div class="viewcode-block" id="GammaProcess.shape_function">
+<a class="viewcode-back" href="../../../api/stochastic_process/assetlife.stochastic_processes.GammaProcess.html#assetlife.stochastic_processes.GammaProcess.shape_function">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">shape_function</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">CoercibleFloat64_ND</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64_ND</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""Shape function :math:`a(t) = \alpha t^\beta` of the process.</span>
+
+<span class="sd">        The increment :math:`X(t) - X(s)` follows a gamma distribution of shape</span>
+<span class="sd">        :math:`a(t) - a(s)` and rate :math:`u`, so the mean degradation at time</span>
+<span class="sd">        :math:`t` is :math:`a(t) / u`.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        time : float or np.ndarray</span>
+<span class="sd">            Time value(s) at which to compute the function. Must be non-negative.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        out : np.float64 or np.ndarray</span>
+<span class="sd">            Values of the shape function. Equal to 0 at ``time = 0``.</span>
+<span class="sd">        """</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">shape_rate</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">shape_rate</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_power</span><span class="p">(</span><span class="n">time</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="GammaProcess.jac_shape_function">
+<a class="viewcode-back" href="../../../api/stochastic_process/assetlife.stochastic_processes.GammaProcess.html#assetlife.stochastic_processes.GammaProcess.jac_shape_function">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">jac_shape_function</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">CoercibleFloat64_ND</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64_ND</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Jacobian of the shape function with respect to the parameters.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        np.ndarray</span>
+<span class="sd">            Array of shape ``(3, n)``, one row per parameter ``(rate,</span>
+<span class="sd">            shape_rate, shape_power)``. The shape function does not depend on</span>
+<span class="sd">            ``rate``, so its row is null.</span>
+<span class="sd">        """</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">shape_rate</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span>
+        <span class="n">power</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_power</span><span class="p">(</span><span class="n">time</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">power</span><span class="p">),</span>
+            <span class="n">power</span><span class="p">,</span>
+            <span class="n">shape_rate</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_power_log</span><span class="p">(</span><span class="n">time</span><span class="p">),</span>
+        <span class="p">])</span></div>
+
+
+<div class="viewcode-block" id="GammaProcess.crossing_probability_function">
+<a class="viewcode-back" href="../../../api/stochastic_process/assetlife.stochastic_processes.GammaProcess.html#assetlife.stochastic_processes.GammaProcess.crossing_probability_function">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">crossing_probability_function</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">CoercibleFloat64_ND</span><span class="p">,</span> <span class="n">threshold</span><span class="p">:</span> <span class="n">CoercibleFloat64_ND</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64_ND</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""Probability that the degradation reached ``threshold`` at ``time``.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        time : float or np.ndarray</span>
+<span class="sd">            Time value(s) :math:`t`, non-negative.</span>
+<span class="sd">        threshold : float or np.ndarray</span>
+<span class="sd">            Degradation threshold(s) :math:`x`, strictly positive. Broadcast</span>
+<span class="sd">            with ``time``.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        np.float64 or np.ndarray</span>
+<span class="sd">            Crossing probabilities, between 0 and 1.</span>
+<span class="sd">        """</span>
+        <span class="n">rate</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">gammaincc</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shape_function</span><span class="p">(</span><span class="n">time</span><span class="p">),</span> <span class="n">rate</span> <span class="o">*</span> <span class="n">threshold</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="GammaProcess.conditional_crossing_probability_function">
+<a class="viewcode-back" href="../../../api/stochastic_process/assetlife.stochastic_processes.GammaProcess.html#assetlife.stochastic_processes.GammaProcess.conditional_crossing_probability_function">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">conditional_crossing_probability_function</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">current_state</span><span class="p">:</span> <span class="n">CoercibleFloat64_ND</span><span class="p">,</span>
+        <span class="n">time</span><span class="p">:</span> <span class="n">CoercibleFloat64_ND</span><span class="p">,</span>
+        <span class="n">threshold</span><span class="p">:</span> <span class="n">CoercibleFloat64_ND</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float64_ND</span><span class="p">:</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">"""Probability that the degradation reached ``threshold`` at ``time``,</span>
+<span class="sd">        starting from ``current_state``.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        current_state : float or np.ndarray</span>
+<span class="sd">            Degradation values at the current state.</span>
+<span class="sd">        time : float or np.ndarray</span>
+<span class="sd">            Time value(s) :math:`t`, non-negative.</span>
+<span class="sd">        threshold : float or np.ndarray</span>
+<span class="sd">            Degradation threshold(s) :math:`x`, strictly greater than</span>
+<span class="sd">            ``current_state``.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        np.float64 or np.ndarray</span>
+<span class="sd">            Crossing probabilities, between 0 and 1.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">crossing_probability_function</span><span class="p">(</span>
+            <span class="n">time</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="n">threshold</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">(</span><span class="n">current_state</span><span class="p">))</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="GammaProcess.get_params_bounds">
+<a class="viewcode-back" href="../../../api/stochastic_process/assetlife.stochastic_processes.GammaProcess.html#assetlife.stochastic_processes.GammaProcess.get_params_bounds">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_params_bounds</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Bounds</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Bounds of the parameters ``(rate, shape_rate, shape_power)``.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        out : scipy.optimize.Bounds</span>
+<span class="sd">            Parameters are strictly positive.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">Bounds</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">_EPS</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="GammaProcess.fit">
+<a class="viewcode-back" href="../../../api/stochastic_process/assetlife.stochastic_processes.GammaProcess.html#assetlife.stochastic_processes.GammaProcess.fit">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">measurements</span><span class="p">:</span> <span class="n">IntoDataFrame</span><span class="p">,</span>
+        <span class="n">assets</span><span class="p">:</span> <span class="n">IntoDataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Estimate the process parameters from degradation measurements.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        measurements : DataFrame</span>
+<span class="sd">            Degradation measurements, one row per measurement, as any eager</span>
+<span class="sd">            dataframe supported by narwhals (polars, pandas, pyarrow...).</span>
+<span class="sd">            Columns are ``id``, the asset id, ``time``, the measurement time as</span>
+<span class="sd">            float, and ``value``, the measured degradation as float. For each</span>
+<span class="sd">            asset, ``time`` and ``value`` must be strictly increasing. Other</span>
+<span class="sd">            columns are ignored.</span>
+<span class="sd">        assets : DataFrame, optional</span>
+<span class="sd">            Assets, one row per asset, as any eager dataframe. Columns are</span>
+<span class="sd">            ``id``, the unique asset id, and optionally ``start_time``, the time from</span>
+<span class="sd">            which the asset is observed, and ``start_value``, its degradation</span>
+<span class="sd">            at ``start_time``. Both default to 0, as do all assets if ``assets`` is</span>
+<span class="sd">            not given. Each measurement id must be an asset id. Other columns</span>
+<span class="sd">            are ignored.</span>
+<span class="sd">        **kwargs</span>
+<span class="sd">            Extra keyword arguments passed to `scipy.optimize.minimize</span>
+<span class="sd">            &lt;https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html&gt;`_,</span>
+<span class="sd">            which searches for the parameters minimizing the negative</span>
+<span class="sd">            log-likelihood (e.g. ``x0``, ``bounds``, ``method``).</span>
+
+<span class="sd">            The additional keyword ``covariance_method`` controls how the</span>
+<span class="sd">            covariance matrix of the estimated parameters is computed. Allowed</span>
+<span class="sd">            values are ``"cs"``, ``"2point"``, ``"exact"`` or ``False``. If</span>
+<span class="sd">            ``False``, the covariance is not estimated. If ``"exact"``, ``hess``</span>
+<span class="sd">            must also be provided. Default is ``"cs"``.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        self : GammaProcess</span>
+<span class="sd">            The fitted process. Estimated parameters are set in place.</span>
+
+<span class="sd">        Examples</span>
+<span class="sd">        --------</span>
+<span class="sd">        &gt;&gt;&gt; import polars as pl</span>
+<span class="sd">        &gt;&gt;&gt; from assetlife.stochastic_processes import GammaProcess</span>
+<span class="sd">        &gt;&gt;&gt; measurements = pl.DataFrame({</span>
+<span class="sd">        ...     "id": ["A", "A", "A", "B", "C"],</span>
+<span class="sd">        ...     "time": [2.0, 5.0, 9.0, 4.0, 6.0],</span>
+<span class="sd">        ...     "value": [0.8, 2.1, 3.4, 1.7, 1.6],</span>
+<span class="sd">        ... })</span>
+<span class="sd">        &gt;&gt;&gt; assets = pl.DataFrame({</span>
+<span class="sd">        ...     "id": ["A", "B", "C"],</span>
+<span class="sd">        ...     "start_time": [0.0, 0.0, 3.0],</span>
+<span class="sd">        ...     "start_value": [0.0, 0.0, 0.5],</span>
+<span class="sd">        ... })</span>
+<span class="sd">        &gt;&gt;&gt; gp = GammaProcess().fit(measurements, assets)</span>
+<span class="sd">        """</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">validate_gamma_process_data</span><span class="p">(</span><span class="n">measurements</span><span class="p">,</span> <span class="n">assets</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">GammaProcessLikelihood</span><span class="o">.</span><span class="n">from_model</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
+</div>
+
+
+
+<span class="nd">@final</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">GammaProcessLikelihood</span><span class="p">(</span>
+    <span class="n">MaximumLikelihoodOptimizer</span><span class="p">[</span><span class="n">GammaProcess</span><span class="p">,</span> <span class="n">GammaProcessData</span><span class="p">]</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    Likelihood of a gamma process given degradation measurements.</span>
+
+<span class="sd">    With :math:`\Delta x_i` the increments of the degradation and</span>
+<span class="sd">    :math:`\Delta a_i = a(t_i) - a(t_{i-1})` the increments of the shape</span>
+<span class="sd">    function, the negative log-likelihood is</span>
+
+<span class="sd">    .. math::</span>
+
+<span class="sd">        \sum_i -\Delta a_i \log\beta + \log\Gamma(\Delta a_i)</span>
+<span class="sd">        - (\Delta a_i - 1)\log\Delta x_i + \beta\,\Delta x_i.</span>
+
+<span class="sd">    Use ``from_model`` to build it from a model.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    model : GammaProcess</span>
+<span class="sd">        Process whose parameters are optimized.</span>
+<span class="sd">    data : GammaProcessData</span>
+<span class="sd">        Validated degradation increments.</span>
+<span class="sd">    config : FitConfig</span>
+<span class="sd">        Configuration used by the optimizer.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">model</span><span class="p">:</span> <span class="n">GammaProcess</span><span class="p">,</span>
+        <span class="n">data</span><span class="p">:</span> <span class="n">GammaProcessData</span><span class="p">,</span>
+        <span class="n">config</span><span class="p">:</span> <span class="n">FitConfig</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">data</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">config</span> <span class="o">=</span> <span class="n">config</span>
+        <span class="k">if</span> <span class="s2">"jac"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">scipy_minimize_options</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">scipy_minimize_options</span><span class="p">[</span><span class="s2">"jac"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">jac_negative_log</span>
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_model</span><span class="p">(</span>
+        <span class="bp">cls</span><span class="p">,</span>
+        <span class="n">model</span><span class="p">:</span> <span class="n">GammaProcess</span><span class="p">,</span>
+        <span class="n">data</span><span class="p">:</span> <span class="n">GammaProcessData</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Likelihood of ``model`` given ``data``.</span>
+
+<span class="sd">        The likelihood works on a copy of ``model``, so ``model`` is not changed</span>
+<span class="sd">        by the optimization: use ``.fit(model)`` to set the optimal parameters.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        model : GammaProcess</span>
+<span class="sd">            Process whose parameters are optimized.</span>
+<span class="sd">        data : GammaProcessData</span>
+<span class="sd">            Validated degradation increments.</span>
+<span class="sd">        **kwargs</span>
+<span class="sd">            Extra keyword arguments passed to `scipy.optimize.minimize</span>
+<span class="sd">            &lt;https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html&gt;`_</span>
+<span class="sd">            (e.g. ``x0``, ``bounds``, ``method``) and ``covariance_method``.</span>
+<span class="sd">            Defaults are parameters initialized by moments, strictly positive</span>
+<span class="sd">            bounds, ``method="L-BFGS-B"`` and ``covariance_method="cs"``.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        GammaProcessLikelihood</span>
+<span class="sd">        """</span>
+        <span class="n">config</span> <span class="o">=</span> <span class="n">FitConfig</span><span class="p">(</span><span class="n">kwargs</span><span class="p">[</span><span class="s2">"x0"</span><span class="p">]</span> <span class="k">if</span> <span class="s2">"x0"</span> <span class="ow">in</span> <span class="n">kwargs</span> <span class="k">else</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_init_params</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+        <span class="n">config</span><span class="o">.</span><span class="n">scipy_minimize_options</span><span class="p">[</span><span class="s2">"bounds"</span><span class="p">]</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="s2">"bounds"</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">get_params_bounds</span><span class="p">()</span>
+        <span class="p">)</span>
+        <span class="n">config</span><span class="o">.</span><span class="n">scipy_minimize_options</span><span class="p">[</span><span class="s2">"method"</span><span class="p">]</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"method"</span><span class="p">,</span> <span class="s2">"L-BFGS-B"</span><span class="p">)</span>
+        <span class="n">config</span><span class="o">.</span><span class="n">covariance_method</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"covariance_method"</span><span class="p">,</span> <span class="s2">"cs"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"jac"</span><span class="p">,</span> <span class="s2">"hess"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+                <span class="n">config</span><span class="o">.</span><span class="n">scipy_minimize_options</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">kwargs</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">model</span><span class="p">),</span> <span class="n">data</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_init_params</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">GammaProcessData</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Initial ``(rate, shape_rate, shape_power)`` by moments, for ``p = 1``.</span>
+
+<span class="sd">        With ``p = 1``, increments have mean ``alpha/beta * dt`` and variance</span>
+<span class="sd">        ``alpha/beta**2 * dt``.</span>
+<span class="sd">        """</span>
+        <span class="n">dt</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">time_end</span> <span class="o">-</span> <span class="n">data</span><span class="o">.</span><span class="n">time_start</span>
+        <span class="n">mean_rate</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">increments</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">dt</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">variance_rate</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">data</span><span class="o">.</span><span class="n">increments</span> <span class="o">-</span> <span class="n">mean_rate</span> <span class="o">*</span> <span class="n">dt</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="n">dt</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">variance_rate</span><span class="p">)</span> <span class="ow">or</span> <span class="n">variance_rate</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">rate</span> <span class="o">=</span> <span class="mf">1.0</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">rate</span> <span class="o">=</span> <span class="n">mean_rate</span> <span class="o">/</span> <span class="n">variance_rate</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">rate</span><span class="p">,</span> <span class="n">mean_rate</span> <span class="o">*</span> <span class="n">rate</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
+
+    <span class="nd">@property</span>
+    <span class="nd">@override</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">nb_observations</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">increments</span><span class="o">.</span><span class="n">size</span>
+
+    <span class="nd">@override</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">negative_log</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">set_params</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+        <span class="n">rate</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span>  <span class="c1"># unpacking is better typed</span>
+        <span class="n">da</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">shape_function</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">time_end</span><span class="p">)</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">shape_function</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">time_start</span>
+        <span class="p">)</span>
+        <span class="n">dx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">increments</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">gammaln</span><span class="p">(</span><span class="n">da</span><span class="p">)</span> <span class="o">-</span> <span class="n">da</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">rate</span> <span class="o">*</span> <span class="n">dx</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">dx</span><span class="p">)</span> <span class="o">+</span> <span class="n">rate</span> <span class="o">*</span> <span class="n">dx</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">jac_negative_log</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">onp</span><span class="o">.</span><span class="n">Array1D</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">set_params</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+        <span class="n">rate</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">get_params</span><span class="p">()</span>
+        <span class="n">da</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">shape_function</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">time_end</span><span class="p">)</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">shape_function</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">time_start</span>
+        <span class="p">)</span>
+        <span class="n">jac_da</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">jac_shape_function</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">time_end</span>
+        <span class="p">)</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">jac_shape_function</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">time_start</span><span class="p">)</span>
+        <span class="n">dx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">increments</span>
+        <span class="c1"># derivative of each term with respect to the shape increment</span>
+        <span class="n">d_da</span> <span class="o">=</span> <span class="n">digamma</span><span class="p">(</span><span class="n">da</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">rate</span> <span class="o">*</span> <span class="n">dx</span><span class="p">)</span>
+        <span class="n">jac</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">d_da</span> <span class="o">*</span> <span class="n">jac_da</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="c1"># the rate is the only parameter that is not carried by the shape</span>
+        <span class="k">return</span> <span class="n">jac</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dx</span> <span class="o">-</span> <span class="n">da</span> <span class="o">/</span> <span class="n">rate</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2007 - 2026, AssetLife developers (Apache 2.0 License).
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

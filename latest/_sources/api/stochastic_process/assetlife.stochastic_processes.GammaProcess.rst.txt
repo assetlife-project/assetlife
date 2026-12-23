@@ -1,0 +1,60 @@
+﻿
+
+
+
+GammaProcess
+============
+
+.. currentmodule:: assetlife.stochastic_processes
+
+.. autoclass:: GammaProcess
+    :members:
+    :inherited-members:
+    :exclude-members: __init__, __new__
+    :member-order: alphabetical
+
+    
+    .. rubric:: Methods
+
+    .. autosummary::
+        :nosignatures:
+
+    
+        
+        
+            ~GammaProcess.conditional_crossing_probability_function
+        
+        
+            ~GammaProcess.crossing_probability_function
+        
+        
+            ~GammaProcess.fit
+        
+        
+            ~GammaProcess.get_params
+        
+        
+            ~GammaProcess.get_params_bounds
+        
+        
+            ~GammaProcess.is_fitted
+        
+        
+            ~GammaProcess.is_parametrized
+        
+        
+            ~GammaProcess.jac_shape_function
+        
+        
+            ~GammaProcess.load
+        
+        
+            ~GammaProcess.save
+        
+        
+            ~GammaProcess.set_params
+        
+        
+            ~GammaProcess.shape_function
+        
+    
