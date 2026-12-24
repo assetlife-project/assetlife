@@ -1,0 +1,627 @@
+Which cables are exposed to broken strands?
+===========================================
+
+This example walks through a complete survival study of **broken strands** on the cables of
+overhead lines, from the definition of the event to the ranking of its explanatory factors.
+
+.. plot::
+    :context: reset
+    :nofigs:
+    :include-source: false
+    :show-source-link: false
+
+    >>> import sqlite3
+    >>> import numpy as np
+    >>> import polars as pl
+    >>> db = sqlite3.connect(":memory:")
+    >>> for name in ("sections", "spans", "climate", "vibration_model", "notices"):
+    ...     table = pl.read_csv(f"broken_strands_data/{name}.csv")
+    ...     _ = db.execute(f"CREATE TABLE {name} ({', '.join(table.columns)})")
+    ...     _ = db.executemany(
+    ...         f"INSERT INTO {name} VALUES ({', '.join('?' * table.width)})", table.rows()
+    ...     )
+
+The study relies on an asset database, ``db``, with the following tables:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 20 80
+
+    * - Table
+      - Content
+    * - ``sections``
+      - One row per homogeneous section: cable nature (``conductor`` or ``ground_wire``),
+        technology, geographic zone, installation date
+    * - ``spans``
+      - One row per span: section, coordinates, span length, elevation difference between the
+        two towers, number of anchor towers at its ends
+    * - ``climate``
+      - Climate at each span: yearly mean and standard deviation of temperature, wind speed 
+        perpendicular to the cable, snow depth, sunshine duration
+    * - ``vibration_model``
+      - Probability of harmful aeolian vibrations on each span, computed by a separate model
+    * - ``notices``
+      - Maintenance notices: span, date and code (``BROKEN_STRAND``, ``VEGETATION``, ...)
+
+The event of interest
+---------------------
+
+The cables of an overhead line, the phase **conductors** that carry the current and the
+**ground wires** that protect the line from lightning, are made of stranded wires. 
+A **broken strand** is the rupture of a small part of these wires. It is found during an
+inspection (helicopter patrol, drone) and recorded as a **maintenance notice**. 
+
+A broken strand rarely has an immediate effect, but it is the first visible sign of a cable
+that loses its normal state. It matters because of its eventual consequences such as a 
+start of fire created by the link between the strand and its environment.
+
+The event studied here is the *first* broken strand on a unit, and the model treats it as if
+the cable were replaced right after. Maintenance does not work this way: in reality, the
+broken strands are repaired and the cable stays in place. The modeling choice follows from
+the question we want to answer: when does the **first** broken strand appear? A repaired cable
+is no longer a new cable, so the notices that follow the first one do not describe the same
+phenomenon. Each unit therefore contributes a single lifetime, from its installation to its
+first broken strand, and the later notices are left out.
+
+Choosing the geographic mesh
+----------------------------
+
+The mesh is the unit that carries the event: each unit gives one row of lifetime data. For
+cables, two meshes are natural:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 20 20 30 30
+
+    * - Mesh
+      - Description
+      - Pros
+      - Cons
+    * - **Span**
+      - All cables between two towers
+      - Many units with local covariates (elevation difference, span length, anchor towers) that are
+        known exactly
+      - Few events per unit and neighbouring spans share the same cable and climate (redundancy)
+    * - **Homogeneous section**
+      - All cables unrolled over several kilometers with the same technology and installation date
+      - Longer section which means more events per unit
+      - Local covariates must be aggregated
+
+The choice changes the meaning of the event: the lifetime of a section is the time until the
+first broken strand on *any* of its spans, so it is shorter than the lifetime of a span. Also,
+all covariates about cables is aggregated for each mesh.
+
+Checking the mandatory data
+---------------------------
+
+Two pieces of data are mandatory for a survival study, and the study cannot go further without
+them:
+
+- the **notices of the event**, attached to a unit to date the events;
+- the **installation dates** of the units to turn dates into ages.
+
+Start by listing the notice codes, to find the one that describes the event, and count the
+notices that cannot be used because they are not attached to a span. Each row reads
+``(code, number of notices, number of notices without span)``:
+
+.. code-block:: python
+
+    >>> import polars as pl
+    >>> pl.read_database(
+    ...     """
+    ...     SELECT code, COUNT(*) AS n, SUM(span_id IS NULL) AS without_span
+    ...     FROM notices GROUP BY code ORDER BY n DESC
+    ...     """,
+    ...     db,
+    ... ).rows()
+    [('BROKEN_STRAND', 1095, 39), ('VEGETATION', 506, 14), ('INSULATOR', 502, 9), ('CORROSION', 492, 21)]
+
+The code of the event is ``BROKEN_STRAND``. About 4 % of its notices have no span, and cannot
+be used. Then count the sections without an installation date:
+
+.. code-block:: python
+
+    >>> pl.read_database(
+    ...     "SELECT COUNT(*) FROM sections WHERE install_date IS NULL", db
+    ... ).item()
+    17
+
+These rows are dropped. Check that the share of dropped data stays small, and that it does not
+concentrate on a technology or a zone: otherwise, the study would be biased.
+
+Choosing the observation window
+-------------------------------
+
+Maintenance notices are rarely reliable over the whole history of the database: old notices
+were often recorded on paper and only partly digitized. Plot the number of notices of the event
+per year:
+
+.. plot::
+    :context: close-figs
+
+    >>> import matplotlib.pyplot as plt
+    >>> import polars as pl
+    >>> per_year = pl.read_database(
+    ...     """
+    ...     SELECT CAST(strftime('%Y', notice_date) AS INTEGER) AS year, COUNT(*) AS n
+    ...     FROM notices WHERE code = 'BROKEN_STRAND' GROUP BY year
+    ...     """,
+    ...     db,
+    ... )
+    >>> fig, ax = plt.subplots(figsize=(10, 4))
+    >>> _ = ax.bar(per_year["year"], per_year["n"])
+    >>> _ = ax.axvspan(2004.5, 2024.5, color="C2", alpha=0.15, label="observation window")
+    >>> _ = ax.set_xlabel("Year of the notice")
+    >>> _ = ax.set_ylabel("Number of broken strand notices")
+    >>> _ = ax.legend(loc="upper left")
+    >>> plt.show()
+
+The number of notices grows steadily until 2005, then stays at a level consistent with the
+aging of the fleet: notices are reliable **from 2005**. The extraction was made in March 2025,
+so 2025 is incomplete and the window stops **at the end of 2024**. The window has three
+consequences on the data (see :doc:`../user_guides/unique_events/censoring_and_truncation`):
+
+- units installed before 2005 only enter the observation at their age in 2005: they are
+  **left-truncated**, and this age is their ``entry``;
+- units without a broken strand at the end of 2024 are **right-censored** at their age at that
+  date.
+- units with a notice before 2005 had the event before the window opened: they are removed.
+
+There is an inherent limit of doing this: units with an unrecorded event before 2005 cannot be 
+detected and may still be in the dataset.
+
+Building the lifetime data
+--------------------------
+
+Each span is described by its cable (nature, technology, installation date), its
+geographic zone and position, its local characteristics (length, elevation difference, anchor
+towers), its climate and the probability of vibration given by the external model. To this
+description, add the date of the **first** broken strand notice of the span, if any: later
+notices on the same span, such as a follow-up after the repair, are ignored (see
+`The event of interest`_). Units without an installation date, and notices not attached to a
+unit, cannot be used and are dropped. The section mesh is built from the same rows: each
+section takes the earliest first notice of its spans, sums the anchor towers and the lengths,
+and averages the other covariates.
+
+For both meshes, the same function then turns dates into ages, in years, and applies the
+observation window: it removes the units with an event before 2005, computes ``entry`` for the
+units installed before 2005, and censors the others at the end of 2024. The resulting
+``time``, ``event`` and ``entry`` columns are the ones AssetLife looks for in a dataframe. The
+code below can be downloaded and adapted to your own database:
+
+.. plot::
+    :context: close-figs
+    :nofigs:
+    :include-source: false
+
+    >>> query = """
+    ... SELECT s.span_id, s.section_id, c.nature, c.technology, c.zone, c.install_date,
+    ...        s.span_length_m AS length_m, s.elevation_diff_m, s.nb_anchor_towers,
+    ...        w.temp_mean, w.temp_std, w.wind_perp, w.snow_depth, w.sunshine, v.p_vibration,
+    ...        n.first_notice
+    ... FROM spans s
+    ... JOIN sections c ON c.section_id = s.section_id
+    ... JOIN climate w ON w.span_id = s.span_id
+    ... JOIN vibration_model v ON v.span_id = s.span_id
+    ... LEFT JOIN (
+    ...     SELECT span_id, MIN(notice_date) AS first_notice FROM notices
+    ...     WHERE code = 'BROKEN_STRAND' AND span_id IS NOT NULL
+    ...     GROUP BY span_id
+    ... ) n ON n.span_id = s.span_id
+    ... WHERE c.install_date IS NOT NULL
+    ... ORDER BY s.span_id
+    ... """
+    >>> raw = pl.read_database(query, db).with_columns(
+    ...     pl.col("install_date", "first_notice").str.to_date(),
+    ...     pl.col("nb_anchor_towers").cast(pl.Float64),
+    ... )
+    >>> COVARIATES = [
+    ...     "nb_anchor_towers", "elevation_diff_m", "length_m", "temp_mean", "temp_std",
+    ...     "wind_perp", "snow_depth", "sunshine", "p_vibration",
+    ... ]
+    >>> raw_sections = raw.group_by("section_id", maintain_order=True).agg(
+    ...     pl.col("nature", "technology", "zone", "install_date").first(),
+    ...     pl.col("first_notice").min(),
+    ...     pl.col("nb_anchor_towers", "length_m").sum(),
+    ...     pl.col("elevation_diff_m", "temp_mean", "temp_std", "wind_perp", "snow_depth",
+    ...            "sunshine", "p_vibration").mean(),
+    ... )
+    >>> from datetime import date
+    >>> START, END = date(2005, 1, 1), date(2024, 12, 31)
+    >>> def years_since_installation(day):
+    ...     return (day - pl.col("install_date")).dt.total_days() / 365.25
+    >>> def to_lifetime_data(df):
+    ...     return (
+    ...         df.filter(pl.col("first_notice").is_null() | (pl.col("first_notice") >= START))
+    ...         .with_columns(event=pl.col("first_notice").is_not_null()
+    ...                       & (pl.col("first_notice") <= END))
+    ...         .with_columns(
+    ...             time=years_since_installation(
+    ...                 pl.when("event").then("first_notice").otherwise(pl.lit(END))
+    ...             ),
+    ...             entry=years_since_installation(pl.lit(START)).clip(lower_bound=0.),
+    ...         )
+    ...         .filter(pl.col("time") > pl.col("entry"))
+    ...     )
+    >>> spans_data = to_lifetime_data(raw)
+    >>> sections_data = to_lifetime_data(raw_sections)
+    >>> for mesh, data in (("span", spans_data), ("section", sections_data)):
+    ...     print(mesh, data.group_by("nature").agg(
+    ...         size=pl.len(), events=pl.col("event").sum()
+    ...     ).sort("nature").rows())
+    span [('conductor', 2518, 399), ('ground_wire', 1724, 348)]
+    section [('conductor', 267, 124), ('ground_wire', 181, 100)]
+
+The span mesh has about ten times more units than the section mesh, with a lower share of
+units having the event, since each span covers a much shorter length of cable.
+
+Descriptive analysis
+--------------------
+
+Before fitting a model, see what's inside the dataset to check for any specificity. The 
+histograms below check the installation years, the technologies and where the events are 
+located:
+
+.. plot::
+    :context: close-figs
+
+    >>> zones = sorted(spans_data["zone"].unique())
+    >>> fig, axes = plt.subplots(1, 3, figsize=(15, 4.5))
+    >>> for nature, color in (("conductor", "C0"), ("ground_wire", "C1")):
+    ...     d = sections_data.filter(pl.col("nature") == nature)
+    ...     _ = axes[0].hist(d["install_date"].dt.year(), bins=range(1955, 2020, 5),
+    ...                         alpha=0.6, color=color, label=nature)
+    >>> _ = axes[0].set_xlabel("Installation year")
+    >>> _ = axes[0].set_ylabel("Number of sections")
+    >>> _ = axes[0].legend()
+    >>> counts = sections_data.group_by("technology").len().sort("technology")
+    >>> _ = axes[1].bar(counts["technology"], counts["len"],
+    ...                    color=["C0", "C0", "C1", "C1"])
+    >>> _ = axes[1].set_ylabel("Number of sections")
+    >>> _ = axes[1].set_title("Technologies (conductors in blue, ground wires in orange)")
+    >>> broken = spans_data.filter("event")
+    >>> for i, (nature, color) in enumerate((("conductor", "C0"), ("ground_wire", "C1"))):
+    ...     counts = [broken.filter((pl.col("zone") == z) & (pl.col("nature") == nature)).height
+    ...               for z in zones]
+    ...     _ = axes[2].bar(np.arange(3) + 0.4 * i - 0.2, counts, width=0.4, color=color,
+    ...                        label=nature)
+    >>> _ = axes[2].set_xticks(range(3), zones)
+    >>> _ = axes[2].set_xlabel("Zone")
+    >>> _ = axes[2].set_ylabel("Number of broken strands in the window")
+    >>> _ = axes[2].legend(loc="upper left")
+    >>> fig.tight_layout()
+    >>> plt.show()
+
+Climate covariates are often correlated with each other, since they all depend on the zone.
+Strong correlations make the effects of the covariates hard to separate, so check them before
+fitting a model:
+
+.. plot::
+    :context: close-figs
+
+    >>> corr = spans_data.select(COVARIATES).corr().to_numpy()
+    >>> fig, ax = plt.subplots(figsize=(8, 7))
+    >>> image = ax.imshow(corr, cmap="RdBu_r", vmin=-1., vmax=1.)
+    >>> _ = ax.set_xticks(range(len(COVARIATES)), COVARIATES, rotation=90)
+    >>> _ = ax.set_yticks(range(len(COVARIATES)), COVARIATES)
+    >>> for i in range(len(COVARIATES)):
+    ...     for j in range(len(COVARIATES)):
+    ...         _ = ax.text(j, i, f"{round(corr[i, j], 1) + 0.:.1f}", ha="center",
+    ...                     va="center", fontsize=8)
+    >>> _ = fig.colorbar(image)
+    >>> fig.tight_layout()
+    >>> plt.show()
+
+The temperature, the snow, the sunshine and the elevation difference are moderately
+correlated, because the mountain zone is colder, snowier and steeper. The wind and the output
+of the vibration model are strongly correlated (0.8), since the model uses the wind: their
+effects will be hard to tell apart and dropping one or the other covariate might be useful.
+
+Survival analysis with Kaplan-Meier
+-----------------------------------
+
+The Kaplan-Meier estimator (see :doc:`../user_guides/unique_events/non_parametric_models`)
+gives the probability that a unit has no broken strand up to a given age, without assuming
+any shape. It reads the ``time``, ``event`` and ``entry`` columns of the dataframe, and so
+accounts for the censoring and the truncation defined by the window. Start with the cable
+nature, for both meshes:
+
+.. plot::
+    :context: close-figs
+
+    >>> from assetlife.lifetime_models import KaplanMeier
+    >>> def kaplan_meier(data, ax, column):
+    ...     for value in sorted(data[column].unique()):
+    ...         km = KaplanMeier(data.filter(pl.col(column) == value))
+    ...         _ = km.plot("sf", ax=ax, label=value)
+    ...     _ = ax.set_xlabel("Age (years)")
+    ...     _ = ax.set_ylabel("Probability of no broken strand")
+    ...     _ = ax.legend()
+    >>> fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.5), sharey=True)
+    >>> kaplan_meier(spans_data, ax1, "nature")
+    >>> _ = ax1.set_title("Span mesh")
+    >>> kaplan_meier(sections_data, ax2, "nature")
+    >>> _ = ax2.set_title("Section mesh")
+    >>> plt.show()
+
+At the span mesh, ground wires get their first broken strand earlier than conductors. As
+expected, the curves of the sections drop much faster than those of the spans: a section has
+many spans, and its first broken strand is the first one among all of them. At this mesh, the
+difference between the natures shrinks and the confidence bands overlap: there are ten times
+fewer units.
+
+The same estimator then compares the technologies and the zones, at the span mesh:
+
+.. plot::
+    :context: close-figs
+
+    >>> fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.5), sharey=True)
+    >>> kaplan_meier(spans_data, ax1, "technology")
+    >>> _ = ax1.set_title("By technology")
+    >>> kaplan_meier(spans_data, ax2, "zone")
+    >>> _ = ax2.set_title("By zone")
+    >>> plt.show()
+
+The technologies differ little, apart from the galvanized steel ground wires (GSW), slightly
+below the others: the technology does not explain much beyond the nature. The zones differ
+much more: spans in the mountain zone get broken strands far earlier. Kaplan-Meier curves only
+compare one factor at a time, and the zones differ by several climate variables at once: a
+regression is needed to separate them.
+
+Adding covariates
+-----------------
+
+The known mechanisms of broken strands guide the choice of covariates: fatigue due to
+**aeolian vibrations** near **anchor towers**, mechanical effects from **wind** or 
+**temperature**. Some describe the line itself, some its environment, and one comes 
+from a separate model:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 22 40 38
+
+    * - Covariate
+      - Description
+      - Why it may matter
+    * - ``nb_anchor_towers``
+      - Number of anchor towers at the ends of the span (summed over the section)
+      - Broken strands are known to occur near the clamps of anchor towers
+    * - ``elevation_diff_m``
+      - Elevation difference between the two towers, in m
+      - Unbalanced tensions on the clamps
+    * - ``length_m``
+      - Span length, or section length, in m
+      - Longer spans vibrate at lower frequencies, with larger amplitudes
+    * - ``temp_mean``
+      - Yearly mean temperature, in °C
+      - Corrosion, creep
+    * - ``temp_std``
+      - Standard deviation of the temperature over the year, in °C
+      - Thermal cycling of the wires
+    * - ``wind_perp``
+      - Mean wind speed perpendicular to the cable, in m/s
+      - Aeolian vibrations and galloping
+    * - ``snow_depth``
+      - Mean snow depth in winter, in cm
+      - Snow and ice loads
+    * - ``sunshine``
+      - Yearly sunshine duration, in h
+      - Heating of the cable, ageing of the grease
+    * - ``p_vibration``
+      - Probability of harmful aeolian vibrations, computed by a separate model
+      - Fatigue of the strands
+
+The covariates have different units, so their coefficients cannot be compared as is. They are
+**standardized** within each fitted dataset: a one-unit change then means a change of one
+standard deviation, and the coefficients become comparable (see
+:doc:`../user_guides/unique_events/parametric_regressions`).
+
+Hazard ratios with the Cox model
+--------------------------------
+
+The Cox model (see :doc:`../user_guides/unique_events/semi_parametric_regressions`) estimates
+the effect of the covariates without assuming the shape of the baseline hazard. The function 
+below standardizes the covariates, fits the model with ``entry`` for the truncation, and 
+returns for each covariate:
+
+- the coefficient, on the log-hazard scale, and its standard error, from the covariance matrix
+  of the fit;
+- the **hazard ratio** :math:`HR = e^{\beta}` and its 95 % confidence interval
+  :math:`e^{\beta \pm 1.96 \, \sigma}`: one standard deviation more of the covariate
+  multiplies the hazard of a broken strand by :math:`HR`, all others held fixed;
+- the Wald statistic :math:`z = \beta / \sigma`: a covariate with :math:`|z| > 1.96` has a
+  significant effect at the 5 % level.
+
+.. plot::
+    :context: close-figs
+    :nofigs:
+
+    >>> from assetlife.lifetime_models import SemiParametricProportionalHazard
+    >>> def cox(data):
+    ...     standardized = data.with_columns(
+    ...         (pl.col(c) - pl.col(c).mean()) / pl.col(c).std() for c in COVARIATES
+    ...     )
+    ...     model = SemiParametricProportionalHazard(standardized, COVARIATES)
+    ...     coef = model.get_params()
+    ...     se = np.sqrt(np.diag(model.fitting_results.covariance_matrix))
+    ...     return pl.DataFrame({
+    ...         "covariate": COVARIATES, "coef": coef, "se": se, "hr": np.exp(coef),
+    ...         "hr_low": np.exp(coef - 1.96 * se), "hr_high": np.exp(coef + 1.96 * se),
+    ...         "z": coef / se,
+    ...     })
+    >>> results = {
+    ...     (mesh, nature): cox(data.filter(pl.col("nature") == nature))
+    ...     for mesh, data in (("span", spans_data), ("section", sections_data))
+    ...     for nature in ("conductor", "ground_wire")
+    ... }
+    >>> results["span", "conductor"].with_columns(pl.selectors.float().round(2))
+    shape: (9, 7)
+    ┌──────────────────┬───────┬──────┬──────┬────────┬─────────┬───────┐
+    │ covariate        ┆ coef  ┆ se   ┆ hr   ┆ hr_low ┆ hr_high ┆ z     │
+    │ ---              ┆ ---   ┆ ---  ┆ ---  ┆ ---    ┆ ---     ┆ ---   │
+    │ str              ┆ f64   ┆ f64  ┆ f64  ┆ f64    ┆ f64     ┆ f64   │
+    ╞══════════════════╪═══════╪══════╪══════╪════════╪═════════╪═══════╡
+    │ nb_anchor_towers ┆ 0.23  ┆ 0.05 ┆ 1.25 ┆ 1.14   ┆ 1.38    ┆ 4.76  │
+    │ elevation_diff_m ┆ 0.17  ┆ 0.05 ┆ 1.18 ┆ 1.07   ┆ 1.31    ┆ 3.24  │
+    │ length_m         ┆ 0.12  ┆ 0.06 ┆ 1.13 ┆ 1.01   ┆ 1.26    ┆ 2.08  │
+    │ temp_mean        ┆ -0.01 ┆ 0.07 ┆ 0.99 ┆ 0.86   ┆ 1.15    ┆ -0.08 │
+    │ temp_std         ┆ 0.27  ┆ 0.06 ┆ 1.31 ┆ 1.18   ┆ 1.46    ┆ 4.85  │
+    │ wind_perp        ┆ 0.07  ┆ 0.09 ┆ 1.07 ┆ 0.9    ┆ 1.28    ┆ 0.78  │
+    │ snow_depth       ┆ -0.07 ┆ 0.07 ┆ 0.93 ┆ 0.81   ┆ 1.07    ┆ -1.02 │
+    │ sunshine         ┆ -0.02 ┆ 0.06 ┆ 0.98 ┆ 0.86   ┆ 1.1     ┆ -0.39 │
+    │ p_vibration      ┆ 0.23  ┆ 0.09 ┆ 1.26 ┆ 1.05   ┆ 1.5     ┆ 2.5   │
+    └──────────────────┴───────┴──────┴──────┴────────┴─────────┴───────┘
+    >>> results["span", "ground_wire"].with_columns(pl.selectors.float().round(2))
+    shape: (9, 7)
+    ┌──────────────────┬───────┬──────┬──────┬────────┬─────────┬───────┐
+    │ covariate        ┆ coef  ┆ se   ┆ hr   ┆ hr_low ┆ hr_high ┆ z     │
+    │ ---              ┆ ---   ┆ ---  ┆ ---  ┆ ---    ┆ ---     ┆ ---   │
+    │ str              ┆ f64   ┆ f64  ┆ f64  ┆ f64    ┆ f64     ┆ f64   │
+    ╞══════════════════╪═══════╪══════╪══════╪════════╪═════════╪═══════╡
+    │ nb_anchor_towers ┆ 0.23  ┆ 0.05 ┆ 1.26 ┆ 1.14   ┆ 1.39    ┆ 4.48  │
+    │ elevation_diff_m ┆ 0.06  ┆ 0.05 ┆ 1.07 ┆ 0.96   ┆ 1.18    ┆ 1.22  │
+    │ length_m         ┆ 0.11  ┆ 0.06 ┆ 1.12 ┆ 0.99   ┆ 1.26    ┆ 1.82  │
+    │ temp_mean        ┆ -0.08 ┆ 0.07 ┆ 0.92 ┆ 0.8    ┆ 1.06    ┆ -1.11 │
+    │ temp_std         ┆ -0.05 ┆ 0.06 ┆ 0.95 ┆ 0.84   ┆ 1.08    ┆ -0.74 │
+    │ wind_perp        ┆ 0.27  ┆ 0.1  ┆ 1.31 ┆ 1.08   ┆ 1.6     ┆ 2.75  │
+    │ snow_depth       ┆ 0.19  ┆ 0.07 ┆ 1.2  ┆ 1.05   ┆ 1.38    ┆ 2.64  │
+    │ sunshine         ┆ 0.04  ┆ 0.08 ┆ 1.04 ┆ 0.9    ┆ 1.21    ┆ 0.52  │
+    │ p_vibration      ┆ 0.16  ┆ 0.1  ┆ 1.17 ┆ 0.96   ┆ 1.43    ┆ 1.57  │
+    └──────────────────┴───────┴──────┴──────┴────────┴─────────┴───────┘
+
+For conductors, one standard deviation more of the temperature amplitude multiplies the hazard
+of a broken strand by 1.31, with a 95 % confidence interval of 1.18 to 1.46. For ground wires,
+the same change has no significant effect (:math:`|z| = 0.74`).
+
+.. note::
+
+    The standard errors are computed from ``fitting_results.covariance_matrix``.
+    ``fitting_results.se`` and ``fitting_results.ci`` are not filled after a Cox fit in the
+    current version of AssetLife.
+
+Ranking the covariates
+----------------------
+
+The size of the hazard ratio says how strong an effect is, and the Wald statistic how sure we 
+are that it exists. The forest plot below shows both at once, for the span mesh: each point 
+is a hazard ratio, each bar its 95 % confidence interval, and a bar that does not cross 1 is 
+a significant effect. Covariates are sorted by :math:`|z|`, the most influential at the top:
+
+.. plot::
+    :context: close-figs
+
+    >>> fig, axes = plt.subplots(1, 2, figsize=(12, 5), sharex=True)
+    >>> for ax, nature in zip(axes, ("conductor", "ground_wire")):
+    ...     r = results["span", nature].sort(pl.col("z").abs())
+    ...     _ = ax.errorbar(
+    ...         r["hr"], range(r.height),
+    ...         xerr=[r["hr"] - r["hr_low"], r["hr_high"] - r["hr"]],
+    ...         fmt="o", color="C0" if nature == "conductor" else "C1", capsize=3,
+    ...     )
+    ...     _ = ax.axvline(1., color="gray", linestyle="--")
+    ...     _ = ax.set_yticks(range(r.height), r["covariate"])
+    ...     _ = ax.set_xlabel("Hazard ratio per standard deviation")
+    ...     _ = ax.set_title(f"{nature}, span mesh")
+    >>> fig.tight_layout()
+    >>> plt.show()
+
+The ranking reads as a list of priorities: for each nature, the first covariates are the ones
+to look at first, both to understand the mechanism and to target inspections. For conductors,
+the temperature amplitude and the anchor towers come first, followed by the elevation
+difference, the vibration model and the span length. For ground wires, the anchor towers come
+first, followed by the perpendicular wind and the snow depth.
+
+Conclusions per cable nature and mesh
+-------------------------------------
+
+Fitting the same model on each combination of cable nature and mesh tells which effects hold
+everywhere and which are specific. The heatmap below shows the hazard ratio of each covariate
+in each case; a star marks a significant effect (:math:`|z| > 1.96`):
+
+.. plot::
+    :context: close-figs
+
+    >>> cases = list(results)
+    >>> hr = np.column_stack([results[case]["hr"] for case in cases])
+    >>> significant = np.column_stack([results[case]["z"].abs() > 1.96 for case in cases])
+    >>> fig, ax = plt.subplots(figsize=(9, 7))
+    >>> image = ax.imshow(np.log(hr), cmap="RdBu_r", vmin=-0.5, vmax=0.5)
+    >>> _ = ax.set_xticks(
+    ...     range(len(cases)), [f"{n.replace('_', ' ')}\n{m}" for m, n in cases], fontsize=8
+    ... )
+    >>> _ = ax.set_yticks(range(len(COVARIATES)), COVARIATES)
+    >>> for i in range(len(COVARIATES)):
+    ...     for j in range(len(cases)):
+    ...         star = "*" if significant[i, j] else ""
+    ...         _ = ax.text(j, i, f"{hr[i, j]:.2f}{star}", ha="center", va="center",
+    ...                     fontsize=9)
+    >>> _ = fig.colorbar(image, label="log hazard ratio")
+    >>> fig.tight_layout()
+    >>> plt.show()
+
+Counting the cases where each covariate is significant separates the general effects from the
+specific ones:
+
+.. plot::
+    :context: close-figs
+    :nofigs:
+
+    >>> nb_cases = significant.sum(axis=1)
+    >>> for i in np.argsort(-nb_cases, kind="stable"):
+    ...     print(f"{COVARIATES[i]:<18}{nb_cases[i]}")
+    nb_anchor_towers  2
+    length_m          2
+    temp_std          2
+    elevation_diff_m  1
+    wind_perp         1
+    snow_depth        1
+    p_vibration       1
+    temp_mean         0
+    sunshine          0
+
+No covariate is significant in all four cases, mostly because nothing is significant for the
+ground wires at the section mesh.
+
+The conclusions of this study, per cable nature and per mesh, are:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 22 39 39
+
+    * - Case
+      - Influential covariates
+      - Reading
+    * - Conductor, span mesh
+      - ``temp_std``, ``nb_anchor_towers``, ``elevation_diff_m``, ``p_vibration``,
+        ``length_m``
+      - Thermal cycling and the fatigue at the clamps dominate
+    * - Ground wire, span mesh
+      - ``nb_anchor_towers``, ``wind_perp``, ``snow_depth``
+      - Ground wires sit at the top of the towers, exposed to wind and snow loads
+    * - Conductor, section mesh
+      - ``temp_std``, ``length_m``
+      - Only the large-scale effects remain, and longer sections expose more spans
+    * - Ground wire, section mesh
+      - None
+      - Too few sections to conclude
+
+Several lessons hold across the cases:
+
+- **The anchor towers matter for all cables.** They are the only covariate significant for both
+  natures at the span mesh, which matches the known mechanism of broken strands near the
+  clamps. Spans next to anchor towers are the first to inspect, whatever the cable.
+- **Vibrations matter for all cables too, under two names.** The vibration model is significant
+  for conductors, the perpendicular wind for ground wires. Both covariates describe the same
+  mechanism and are strongly correlated, so the model keeps one or the other: read them
+  together, not separately.
+- **Some effects are specific to a nature.** The temperature amplitude only matters for
+  conductors, which carry the current and heat up with the load: it is the most robust
+  conductor-specific factor, significant at both meshes. The snow depth only matters for ground
+  wires.
+- **The zone itself explains nothing.** The mean temperature and the sunshine are never
+  significant: the mountain zone has more broken strands, as Kaplan-Meier showed, because it
+  is steeper, snowier and has larger temperature amplitudes.
+- **Local factors need a fine mesh.** At the section mesh, there are ten times fewer units and
+  the local covariates are averaged over many spans, so only the strongest effects survive.
+  Study the factors at the span mesh, and use the section mesh for decisions taken at the
+  scale of a section, like a replacement.
